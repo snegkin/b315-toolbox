@@ -131,7 +131,7 @@ le() { h=$($BB printf %04X $1); echo "${h#??} ${h%??}"; }
 cfg() { at 'AT^SYSCFGEX?' | sed -n 's/^^SYSCFGEX: *//p' | head -n 1 | tr -cd '0-9A-Fa-f,'; }
 setcfg() { at "AT^SYSCFGEX=\"$1\",3FFFFFFF,1,2,$2,," > /dev/null; [ "$(cfg)" = "$1,3FFFFFFF,1,2,$2" ]; }
 # именно AT^RESET: при обычной перезагрузке модем теряет запись о закреплении
-restart() { ( sleep 2; sync; atc 'AT^RESET'; sleep 25; reboot ) < /dev/null > /dev/null 2>&1 & }
+restart() { ( sleep 2; [ -x /data/entware.sh ] && /data/entware.sh halt; sync; atc 'AT^RESET'; sleep 25; reboot ) < /dev/null > /dev/null 2>&1 & }
 PREV=$DATA/prevcfg
 FW=$DATA/fw
 CTL=/online/b315/b315ctl
@@ -332,7 +332,7 @@ a=vpnupdate)
 a=usb)
   need
   o=0; [ "$(cat $DATA/usb 2>/dev/null)" = 1 ] && o=1
-  r=0; [ -n "$($BB pgrep -f '^/opt/sbin/smbd ')" ] && r=1
+  r=0; [ -n "$($BB pgrep -f '^/o[pb]t/sbin/smbd ')" ] && r=1
   s=0; [ -s $DATA/smbpasswd ] && s=1
   l=$($BB df -k | awk '{if(NF==1){getline x; $0=$0" "x} if($6 ~ /^\/mnt\/usb\/[a-z0-9]+$/){n=$6; sub(/.*\//,"",n); printf "%s{\"dev\":\"%s\",\"size\":%d,\"free\":%d,\"ro\":%d}",(c++?",":""),n,$2,$4,index(ro," " n " ")>0}}' ro=" $(awk '$2 ~ /^\/mnt\/usb\// && $4 ~ /^ro(,|$)/ {n=$2; sub(/.*\//,"",n); printf "%s ",n}' /proc/mounts)")
   p=$(ls /dev/block/sd* 2>/dev/null | head -n 1); [ -n "$p" ] && p=1 || p=0
@@ -352,8 +352,49 @@ a=usbset)
   /data/usb_share.sh apply < /dev/null > /dev/null 2>&1
   out '{"ok":1}' ;;
 
+a=ent)
+  need; E=/var/entware
+  [ -x /online/b315/ew/fuse2fs ] || out '{"none":1}'
+  o=0; [ "$(cat $DATA/entware 2>/dev/null)" = 1 ] && o=1
+  s=""; l=""; up=0; $BB grep -q ' /opt fuse' /proc/mounts && up=1
+  if [ $up = 1 ]; then
+    s=$($BB df -k /opt | awk 'END{printf ",\"size\":%d,\"free\":%d",$(NF-4),$(NF-2)}')
+    # свои пакеты: базовые и поставленные ради других не показываем
+    l=$(awk -F': ' 'FNR==NR{b[$1]=1;next} $1=="Package"{p=$2} $1=="Version"{v=$2} $1=="Status"&&$2~/ user installed$/&&!(p in b){gsub(/["\\]/,"",v); printf "%s{\"n\":\"%s\",\"v\":\"%s\"}",(c++?",":""),p,v}' /opt/etc/b315-base /opt/lib/opkg/status)
+  fi
+  z=$(printf '\001') # sed здесь не понимает \x01
+  t() { cat $E/$1 2>/dev/null | $BB tail -c 3000 | tr '\t\n\r' ' \001 ' | tr -d '\000\002-\037' | sed 's/\\/\\\\/g; s/"/\\"/g' | sed "s/$z/\\\\n/g"; }
+  out "{\"on\":$o,\"up\":$up,\"state\":\"$(t state | sed 's/\\n//g')\",\"error\":\"$(t error)\",\"job\":\"$(t job | sed 's/\\n//g')\",\"result\":\"$(t result | sed 's/\\n//g')\",\"log\":\"$(t log)\",\"pkgs\":[$l]$s}" ;;
+
+a=entset)
+  csrf; v=$(arg on); case "$v" in 0|1) ;; *) err "Неверная настройка" ;; esac
+  [ -f /var/entware/job ] && err "Дождитесь окончания установки пакета"
+  lock; echo $v > $DATA/entware; sync
+  ( [ $v = 1 ] && /data/usb_share.sh mount; /data/entware.sh apply; [ $v = 0 ] && /data/usb_share.sh apply ) < /dev/null > /dev/null 2>&1 &
+  out '{"ok":1}' ;;
+
+a=entpkg)
+  csrf; c=$(arg act); p=$(arg pkg)
+  case "$c" in
+    install|remove) case "$p" in ""|-*|*[!A-Za-z0-9+._-]*) err "Неверное имя пакета" ;; esac ;;
+    update|upgrade) p="" ;;
+    *) err "Неизвестное действие" ;;
+  esac
+  [ "$c" = remove ] && $BB grep -qxF "$p" /opt/etc/b315-base && err "Это часть самой системы Entware"
+  $BB grep -q ' /opt fuse' /proc/mounts || err "Сначала включите Entware"
+  [ -f /var/entware/job ] && err "Дождитесь окончания предыдущей операции"
+  echo "$c $p" > /var/entware/job; : > /var/entware/log
+  /data/entware.sh job "$c" "$p" < /dev/null > /dev/null 2>&1 &
+  out '{"ok":1}' ;;
+
+a=entfind)
+  csrf; q=$(arg q); case "$q" in ""|*[!A-Za-z0-9+._-]*) err "Поиск: латиница и цифры" ;; esac
+  f=$($BB ls /opt/var/opkg-lists/* 2>/dev/null | head -n 1); [ -n "$f" ] || err "Сначала обновите список пакетов"
+  if [ "$($BB hexdump -n 2 -v -e '1/1 "%02x"' $f)" = 1f8b ]; then g="$BB gzip -dc"; else g="$BB cat"; fi
+  out "{\"list\":[$($g $f | awk -v q="$q" 'BEGIN{q=tolower(q)} function e(){if(p!=""&&(index(tolower(p),q)||index(tolower(d),q))){r=(tolower(p)==q?0:index(tolower(p),q)==1?1:index(tolower(p),q)?2:3); gsub(/["\\]/,"",d); gsub(/[\001-\037]/," ",d); if(k[r]++<40) o[r]=o[r] ",{\"n\":\"" p "\",\"v\":\"" v "\",\"d\":\"" substr(d,1,160) "\"}"} p="";d=""} /^Package: /{e();p=$2} /^Version: /{v=$2} /^Description: /{d=substr($0,14)} END{e(); s=o[0] o[1] o[2] o[3]; print substr(s,2)}')]}" ;;
+
 a=usbeject)
-  csrf; d=$(arg dev); case "$d" in ""|*[!a-z0-9]*) err "Диск не найден" ;; esac
+  csrf; [ -f /var/entware/job ] && err "Дождитесь окончания установки пакета"; d=$(arg dev); case "$d" in ""|*[!a-z0-9]*) err "Диск не найден" ;; esac
   lock; /data/usb_share.sh eject "$d" < /dev/null > /dev/null 2>&1 || err "Диск занят, попробуйте ещё раз"
   out '{"ok":1}' ;;
 

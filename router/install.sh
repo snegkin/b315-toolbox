@@ -9,7 +9,7 @@ W=/app/webroot
 H=$W/httpd_root
 O=/online/b315/orig
 MJ=$W/WebApp/common/js/main.js.gz
-SCRIPTS="dhcp_static router_access firewall_web extras usb_share vpn"
+SCRIPTS="dhcp_static router_access firewall_web extras usb_share vpn entware"
 die() { echo "ERR $1"; exit 1; }
 rw() { mount -o remount,rw $1 || die "Раздел $1 не открылся для записи"; }
 ro() { sync; mount -o remount,ro $1; }
@@ -34,7 +34,7 @@ stocklink() {
 }
 stopall() { for s in $SCRIPTS; do killf "^/system/bin/busybox sh /data/$s.sh"; done; sleep 1; }
 startall() {
-  for s in firewall_web extras usb_share vpn; do ( /data/$s.sh watch < /dev/null > /dev/null 2>&1 & ); done
+  for s in firewall_web extras usb_share vpn entware; do ( /data/$s.sh watch < /dev/null > /dev/null 2>&1 & ); done
   ( /data/dhcp_static.sh < /dev/null > /dev/null 2>&1 & )
 }
 case "$1" in
@@ -44,7 +44,8 @@ check)
   echo "MODEL $m"
   echo "FREE $(free /online) $(free /data) $(free $W)"
   echo "VER $(cat /online/b315/version 2>/dev/null)"
-  echo "HAVE$([ -x /online/agh/AdGuardHome ] && echo ' agh')$([ -x /online/opt/sbin/smbd ] && echo ' usb')"
+  echo "HAVE$([ -x /online/agh/AdGuardHome ] && echo ' agh')$([ -x /online/opt/sbin/smbd ] && echo ' usb')$([ -x /online/b315/ew/fuse2fs ] && echo ' entware')"
+  [ -f /online/opt/.obt ] && echo "OBT 1"
   echo "OK" ;;
 base)
   B=$UP/base
@@ -90,11 +91,39 @@ agh)
   [ -f /data/webui/agh ] || echo 0 > /data/webui/agh
   echo OK ;;
 usb)
-  for p in $(pgrep -f '^/opt/sbin/smbd '); do kill $p; done
-  mkdir -p /online/opt
+  for p in $(pgrep -f '^/o[pb]t/sbin/smbd '); do kill $p; done
+  mkdir -p /online/opt; [ -L /opt ] && rm /opt
   gzip -dc $UP/usb.tgz | tar x -C /online/opt -f - || die "Не хватило места для поддержки дисков"
   [ -f /data/webui/usb ] || echo 0 > /data/webui/usb
   echo OK ;;
+entware)
+  [ -f /online/opt/.obt ] || die "Сначала установите поддержку USB-дисков"
+  /data/entware.sh halt; mkdir -p /online/b315
+  gzip -dc $UP/entware.tgz | tar x -C /online/b315 -f - || die "Не хватило места для Entware"
+  E=/online/b315/ew; chmod 755 $E/fuse2fs $E/mke2fs $E/e2fsck
+  /data/usb_share.sh mount > /dev/null 2>&1
+  i=$(ls /mnt/usb/*/b315/entware.img 2>/dev/null | head -n 1)
+  if [ -z "$i" ]; then
+    for d in /mnt/usb/*; do
+      [ -d $d ] && grep -q " $d .*rw" /proc/mounts || continue
+      # NTFS keeps the empty part of the file free, FAT and exFAT take it at once
+      z=512; [ "$($BB dd if=/dev/block/${d##*/} bs=1 skip=3 count=4 2>/dev/null)" = NTFS ] && z=2048
+      [ "$(free $d)" -gt $(((z + 100) * 1024)) ] || { z=512; [ "$(free $d)" -gt 626688 ] || continue; }
+      mkdir -p $d/b315; i=$d/b315/entware.img; break
+    done
+    [ -n "$i" ] || die "Нужна USB-флешка (FAT32, exFAT или NTFS), вставленная в роутер, со свободными 650 МБ"
+    $BB dd if=/dev/zero of=$i.new bs=1 count=0 seek=${z}M 2>/dev/null && $E/mke2fs -q -F -t ext4 -O ^has_journal,^metadata_csum,^64bit -m 0 -N $((z * 80)) $i.new > /dev/null 2>&1 || { rm $i.new; die "Не удалось создать файл на флешке"; }
+    mv $i.new $i
+  fi
+  /data/entware.sh mount || { /data/entware.sh umount; die "$(cat /var/entware/error)"; }
+  if [ ! -f /opt/etc/.b315-ok ]; then
+    gzip -dc $E/root.tgz | tar x -C /opt -f - && : > /opt/etc/.b315-ok || { /data/entware.sh umount; die "Не удалось распаковать Entware"; }
+  fi
+  rm -f $E/root.tgz
+  /data/entware.sh umount
+  [ -f /data/webui/entware ] || echo 0 > /data/webui/entware
+  [ "$(cat /data/webui/entware)" = 1 ] && ( /data/entware.sh apply < /dev/null > /dev/null 2>&1 & )
+  echo "IMG $i"; echo OK ;;
 place) # where a VPN core $3 of $2 KB fits
   o=/online/b315/$3 # the copy in the internal memory is the one used: update it in place
   if [ -n "$3" ] && [ -f "$o" ]; then
@@ -130,8 +159,9 @@ remove)
   [ -f $O/webui_init.sh ] || die "Копия заводских файлов не найдена, удалять нечего"
   echo 0 > /data/webui/agh; echo 0 > /data/webui/usb; echo 0 > /data/webui/ttl; echo 1 > /data/webui/sip
   [ -x /data/vpn.sh ] && /data/vpn.sh stop
+  [ -x /data/entware.sh ] && { echo 0 > /data/webui/entware; /data/entware.sh halt; }
   stopall
-  for p in $($BB pidof AdGuardHome xray sing-box) $(pgrep -f '^/opt/sbin/smbd '); do kill $p; done
+  for p in $($BB pidof AdGuardHome xray sing-box) $(pgrep -f '^/o[pb]t/sbin/smbd '); do kill $p; done
   rm -f /var/agh_ok /var/vpn/active; /data/firewall_web.sh apply > /dev/null 2>&1
   /data/usb_share.sh apply > /dev/null 2>&1
   # open telnet as the firmware does
@@ -141,7 +171,7 @@ remove)
   [ -s $O/main.js.gz ] && cat $O/main.js.gz > $MJ; ro $W
   [ -s $O/fix_ttl ] && { rw /system; cat $O/fix_ttl > /system/etc/fix_ttl; ro /system; }
   for s in $SCRIPTS; do rm -f /data/$s.sh; done
-  rm -rf /online/agh /online/opt /online/b315 $UP; [ -L /opt ] && rm /opt
+  rm -rf /online/agh /online/opt /online/b315 $UP; for l in /opt /obt; do [ -L $l ] && rm $l; done
   [ "$2" = all ] && rm -rf /data/webui
   sync; echo OK ;;
 *) die "Неизвестное действие" ;;

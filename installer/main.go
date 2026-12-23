@@ -34,6 +34,7 @@ var parts = []part{
 	{"base", "Страница управления: модем, SMS, AT-команды, сеть, файрвол, TTL, доступ", ""},
 	{"agh", "Блокировка рекламы AdGuard Home", "agh.tgz"},
 	{"usb", "Общий доступ к USB-диску, NTFS и exFAT", "usb.tgz"},
+	{"entware", "Entware: дополнительные программы, нужна флешка", "entware.tgz"},
 	{"xray", "VPN: xray (рекомендуется)", "xray.gz"},
 	{"sing-box", "VPN: sing-box", "sing-box.gz"},
 }
@@ -83,7 +84,7 @@ func filesDir() string {
 
 func main() {
 	host := flag.String("host", "192.168.8.1", "адрес роутера")
-	sel := flag.String("parts", "", "части через запятую: base,agh,usb,xray,sing-box; без вопросов")
+	sel := flag.String("parts", "", "части через запятую: base,agh,usb,entware,xray,sing-box; без вопросов")
 	del := flag.Bool("remove", false, "удалить всё и вернуть заводские файлы; без вопросов")
 	pw := flag.String("pass", "", "пароль telnet, если он включён")
 	flag.Parse()
@@ -172,6 +173,14 @@ func main() {
 			return
 		}
 	}
+	if todo["entware"] { // нужны свежие службы и поддержка дисков, освобождающая /opt
+		if v["VER"] != version {
+			todo["base"] = true
+		}
+		if v["OBT"] != "1" {
+			todo["usb"] = true
+		}
+	}
 	install(r, todo)
 }
 
@@ -228,12 +237,17 @@ func install(r *router, todo map[string]bool) {
 			if err == nil {
 				_, err = r.step("base "+version, 2*time.Minute)
 			}
-		case "agh", "usb":
+		case "agh", "usb", "entware":
 			var f *os.File
 			if f, err = os.Open(filepath.Join(filesDir(), p.file)); err == nil {
 				st, _ := f.Stat()
 				if _, err = r.send(f, st.Size(), up+"/"+p.file, "файлы"); err == nil {
-					_, err = r.step(p.id, 3*time.Minute)
+					t := 3 * time.Minute
+					if p.id == "entware" {
+						fmt.Println("  Создаём файл на флешке, это может занять несколько минут")
+						t = 15 * time.Minute
+					}
+					_, err = r.step(p.id, t)
 				}
 				f.Close()
 				r.run("/system/bin/busybox rm "+up+"/"+p.file, 10*time.Second)

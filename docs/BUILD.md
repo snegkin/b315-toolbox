@@ -16,11 +16,29 @@
 |---|---|
 | `ca.crt` | корневые сертификаты в формате PEM |
 | `agh.tgz` | `AdGuardHome` (linux/armv7), `ca.crt`, `data/filters/1.txt` со списком AdGuard DNS filter |
-| `usb.tgz` | содержимое `/opt`: `sbin/smbd`, `bin/smbpasswd`, `bin/ntfs-3g`, `bin/ntfsfix`, `sbin/mount.exfat-fuse`, `sbin/fsck.fat`, их библиотеки из Entware armv7 и `etc/smb.conf` |
+| `usb.tgz` | содержимое `/obt` и метка `.obt`: `sbin/smbd`, `bin/smbpasswd`, `bin/ntfs-3g`, `bin/ntfsfix`, `sbin/mount.exfat-fuse`, `sbin/fsck.fat`, их библиотеки из Entware armv7 и `etc/smb.conf` |
+| `entware.tgz` | `ew/fuse2fs`, `ew/mke2fs`, `ew/e2fsck` и `ew/root.tgz` с начальным набором `/opt` |
 | `xray.gz` | программа xray для armv7 |
 | `sing-box.gz` | программа sing-box для armv7 |
 
+Программы в `usb.tgz` взяты из Entware, где собраны для `/opt`. Эта папка нужна самому Entware, поэтому внутри файлов `/opt/` и `/opt:` заменены на `/obt/` и `/obt:` той же длины.
+
 Samba нужна именно 4.13: версии 4.14 и новее не работают на ядре 3.4 этого роутера.
+
+В ядре роутера нет ext4, поэтому образ Entware подключает `fuse2fs`. Программы собраны статически компилятором `zig cc -target arm-linux-musleabi -mcpu=generic+v7a`:
+
+```
+# libfuse 2.9.9, исправление tools/libfuse-2.9.9-nopath.patch: иначе остаются файлы .fuse_hidden
+./configure --host=arm-linux-musleabi --prefix=ПАПКА --disable-shared --enable-static --disable-util --disable-example \
+  CFLAGS="-Os -D_FILE_OFFSET_BITS=64"
+# e2fsprogs 1.47.3, исправление tools/fuse2fs-1.47.3-musl.patch
+./configure --host=arm-linux-musleabi --enable-fuse2fs --disable-nls --disable-uuidd --disable-debugfs --disable-imager \
+  --disable-resizer --disable-defrag --disable-e2initrd-helper --without-libarchive LIBS=-lpthread \
+  CFLAGS="-Os -ffunction-sections -fdata-sections -IПАПКА/include -D_FILE_OFFSET_BITS=64" LDFLAGS="-static -LПАПКА/lib -Wl,--gc-sections -s"
+# в конец lib/config.h: #define _LARGEFILE64_SOURCE, HAVE_LSEEK64 и HAVE_LSEEK64_PROTOTYPE
+```
+
+Начальный набор: `opkg`, `entware-opt`, `wget-nossl` и `busybox` с зависимостями из `bin.entware.net/armv7sf-k3.2`, `/opt/bin/sh` указывает на `busybox`, у `root` в `/opt/etc/passwd` пароль закрыт. В `/opt/etc/b315-base` список пакетов, которые страница не даёт удалить.
 
 xray собран из исходников v26.10.31 с исправлением: без него на 32-битных системах он падает при запуске WireGuard.
 

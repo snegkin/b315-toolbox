@@ -85,7 +85,7 @@ case "$1" in
       t=$(cat $D/reboot 2>/dev/null)
       if [ -n "$t" ] && [ "$($BB date +%H:%M)" = "$t" ] && [ "$($BB date +%Y)" -ge 2026 ]; then
         read -r u z < /proc/uptime
-        if [ "${u%%.*}" -gt 600 ]; then sync; atc 'AT^RESET'; $BB sleep 25; reboot; fi
+        if [ "${u%%.*}" -gt 600 ]; then [ -x /data/entware.sh ] && /data/entware.sh halt; sync; atc 'AT^RESET'; $BB sleep 25; reboot; fi
       fi
       $BB sleep 10
     done ;;

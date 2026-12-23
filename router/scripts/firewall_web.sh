@@ -67,7 +67,7 @@ vpn() {
   else iptables -t mangle -A WEB_MARK -i br0 -j WEB_VPNM; iptables -t nat -A WEB_PRE -i br0 -p tcp -j WEB_VPN; fi
 }
 rules() {
-  chain iptables filter WEB_FORWARD; chain ip6tables filter WEB_FORWARD; chain iptables nat WEB_PRE; chain iptables filter WEB_INPUT
+  chain iptables filter WEB_FORWARD; chain ip6tables filter WEB_FORWARD; chain iptables nat WEB_PRE; chain iptables filter WEB_INPUT; chain ip6tables filter WEB_INPUT
   chain iptables mangle WEB_TTL; chain ip6tables mangle WEB_TTL
   if ttl; then
     iptables -t mangle -A WEB_TTL -o wan0 -j TTL --ttl-set $v
@@ -80,6 +80,11 @@ rules() {
     for p in 5060 7070:7079 56005:56020; do
       iptables -A WEB_INPUT -i wan0 -p udp --dport $p -m state --state NEW -j DROP
     done
+  fi
+  # services of Entware listen on all interfaces
+  if [ -f /var/entware/up ]; then
+    iptables -A WEB_INPUT -i wan0 -p tcp -m state --state NEW -j DROP
+    ip6tables -A WEB_INPUT -i wan0 -p tcp -m state --state NEW -j DROP
   fi
   if [ -s $R ]; then
     while read -r id k a b c d n; do
@@ -109,11 +114,11 @@ rules() {
   sipoff && iptables -t nat -A WEB_PRE -i br0 -p udp --dport 5060 -j ACCEPT
   vpn
   jump iptables mangle WEB_MARK PREROUTING
-  jump iptables filter WEB_FORWARD FORWARD; jump ip6tables filter WEB_FORWARD FORWARD; jump iptables nat WEB_PRE PREROUTING; jump iptables filter WEB_INPUT INPUT
+  jump iptables filter WEB_FORWARD FORWARD; jump ip6tables filter WEB_FORWARD FORWARD; jump iptables nat WEB_PRE PREROUTING; jump iptables filter WEB_INPUT INPUT; jump ip6tables filter WEB_INPUT INPUT
   jump iptables mangle WEB_TTL POSTROUTING; jump ip6tables mangle WEB_TTL POSTROUTING
 }
 first() { [ "$($1 -t $2 -S $4 | $BB sed -n '2p')" = "-A $4 -j $3" ]; }
-ok() { first iptables filter WEB_FORWARD FORWARD && first ip6tables filter WEB_FORWARD FORWARD && first iptables nat WEB_PRE PREROUTING && first iptables filter WEB_INPUT INPUT && first iptables mangle WEB_MARK PREROUTING && first iptables mangle WEB_TTL POSTROUTING && first ip6tables mangle WEB_TTL POSTROUTING; }
+ok() { first iptables filter WEB_FORWARD FORWARD && first ip6tables filter WEB_FORWARD FORWARD && first iptables nat WEB_PRE PREROUTING && first iptables filter WEB_INPUT INPUT && first ip6tables filter WEB_INPUT INPUT && first iptables mangle WEB_MARK PREROUTING && first iptables mangle WEB_TTL POSTROUTING && first ip6tables mangle WEB_TTL POSTROUTING; }
 case "$1" in
   apply) apply; ok ;;
   sip) sip; apply; ok ;;

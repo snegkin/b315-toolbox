@@ -13,6 +13,9 @@
 | usb.tgz | exfat-fuse | GPL-2.0 | https://github.com/relan/exfat |
 | usb.tgz | dosfstools (fsck.fat) | GPL-3.0 | https://github.com/dosfstools/dosfstools |
 | usb.tgz | библиотеки Entware (glibc, GnuTLS, libfuse, libiconv и другие) | LGPL, GPL и другие | https://github.com/Entware/Entware |
+| entware.tgz | fuse2fs, mke2fs, e2fsck из e2fsprogs 1.47.3 с исправлением `tools/fuse2fs-1.47.3-musl.patch` | GPL-2.0, LGPL-2.0 | https://git.kernel.org/pub/scm/fs/ext2/e2fsprogs.git |
+| entware.tgz | libfuse 2.9.9 с исправлением `tools/libfuse-2.9.9-nopath.patch` | LGPL-2.1 | https://github.com/libfuse/libfuse |
+| entware.tgz | начальный набор пакетов Entware (opkg, busybox, wget, glibc и другие) | GPL, LGPL и другие | https://github.com/Entware/Entware |
 | ca.crt | корневые сертификаты Mozilla | MPL-2.0 | https://curl.se/docs/caextract.html |
 
 Правила отбора серверов из подписок Happ взяты из [RF5G Toolbox](https://github.com/snegkin/rf5g-toolbox) (MIT). Справочник AT-команд составлен по ответам самого модема и обсуждению B315 на 4PDA.

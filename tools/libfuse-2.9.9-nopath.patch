@@ -1,0 +1,11 @@
+--- a/lib/fuse.c
++++ b/lib/fuse.c
+@@ -3161,7 +3161,7 @@
+ 	if(unlink_hidden) {
+ 		if (path) {
+ 			fuse_fs_unlink(f->fs, path);
+-		} else if (f->conf.nopath) {
++		} else if (f->nullpath_ok || f->conf.nopath) {
+ 			char *unlinkpath;
+ 
+ 			if (get_path(f, ino, &unlinkpath) == 0)

@@ -1,0 +1,21 @@
+--- a/misc/fuse2fs.c
++++ b/misc/fuse2fs.c
+@@ -4402,14 +4402,14 @@
+ 			perror(logfile);
+ 			goto out;
+ 		}
+-		stderr = fp;
+-		stdout = fp;
++		(void) 0;
++		(void) 0;
+ 	} else if (fctx.kernel) {
+ 		/* in kernel mode, try to log errors to the kernel log */
+ 		FILE *fp = fopen("/dev/ttyprintk", "a");
+ 		if (fp) {
+-			stderr = fp;
+-			stdout = fp;
++			(void) 0;
++			(void) 0;
+ 		}
+ 	}
+ 

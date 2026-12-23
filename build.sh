@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VENDOR_FROM=1.2.0   # выпуск, из которого берутся чужие программы, если папки vendor нет
+VENDOR_FROM=1.3.0   # выпуск, из которого берутся чужие программы, если папки vendor нет
 REPO=snegkin/b315-toolbox
 die() { echo "Ошибка: $*" >&2; exit 1; }
 
@@ -60,7 +60,7 @@ N=b315-toolbox-$V; P=dist/$N
 [ ! -d "$P" ] || rm -r "$P"
 mkdir -p "$P/files" "$P/firmware"
 echo "Сюда кладут прошивки для роутера с заводской прошивкой, см. README.md" > "$P/firmware/ПРОЧТИ.txt"
-cp vendor/agh.tgz vendor/usb.tgz vendor/xray.gz vendor/sing-box.gz "$P/files/"
+cp vendor/agh.tgz vendor/usb.tgz vendor/entware.tgz vendor/xray.gz vendor/sing-box.gz "$P/files/"
 cp README.md LICENSE THIRD-PARTY.md "$P/"
 for t in linux/amd64/b315-setup-linux linux/arm64/b315-setup-linux-arm64 windows/amd64/b315-setup.exe; do
   IFS=/ read -r os arch name <<< "$t"

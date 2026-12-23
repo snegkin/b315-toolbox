@@ -24,12 +24,12 @@
 | `b315ctl/sms.go` | клиент заводского API HiLink |
 | `router/web/` | `index.html`, `api.cgi` (busybox httpd, порт 5080), `stock-link.js` (пункт «Toolbox» в заводском меню) |
 | `router/scripts/` | службы, на роутере в `/data` |
-| `router/install.sh` | установка на роутере: `check base agh usb place core finish remove` |
+| `router/install.sh` | установка на роутере: `check base agh usb entware place core finish remove` |
 | `installer/` | установщик для Linux и Windows, `unlock.go` готовит заводской роутер |
 | `build.sh` | сборка и выпуск, `./build.sh 1.2.0 [--publish]` |
 | `vendor/` | чужие программы, не в git, суммы в `vendor.sha256` |
 
-На роутере: `/online/b315/` (b315ctl, xray, sing-box, ca.crt, version, `orig/` с заводскими файлами), `/online/opt` (Samba, драйверы дисков), `/online/agh`, настройки в `/data/webui` (`vpn/conf.json`, `vpn/cores.sum`, `smbpasswd`, `hilink`), состояние в `/var/vpn`. Автозапуск: `/app/webroot/webui_init.sh`.
+На роутере: `/online/b315/` (b315ctl, xray, sing-box, ca.crt, version, `orig/` с заводскими файлами), `/online/opt` (Samba, драйверы дисков, доступна как `/obt`), `/online/b315/ew` (fuse2fs, mke2fs, e2fsck), `/online/agh`, настройки в `/data/webui` (`vpn/conf.json`, `vpn/cores.sum`, `smbpasswd`, `hilink`), состояние в `/var/vpn`. Автозапуск: `/app/webroot/webui_init.sh`.
 
 ## Роутер
 
@@ -54,6 +54,17 @@
 - `allowInsecure` в свежем xray удалён, `b315ctl` его выбрасывает. xhttp умеет только xray.
 - SIM с белым списком: часть сайтов напрямую не открывается (ya.ru да, example.com и GitHub нет). Этим удобно проверять, что трафик идёт через VPN.
 
+## Entware
+
+- `/data/entware.sh`: `watch apply halt lost job mount umount`. Включатель `/data/webui/entware`, состояние в `/var/entware`. Образ `b315/entware.img` на флешке подключается в `/opt`; NTFS: разреженный 2 ГБ, FAT/exFAT: 512 МБ.
+- В ядре нет ext2/3/4, squashfs и overlay, есть FUSE. `fuse2fs` свой, только однопоточный (`-s`): с потоками и без правки libfuse копятся `.fuse_hidden*`. Около 5 МБ памяти, запись 3 МБ/с, чтение 8 МБ/с.
+- Журнала у образа нет. После обрыва во время записи `e2fsck -p` сдаётся, поэтому следом идёт `-y`. Проверено дважды через `kill -9`.
+- `/opt` раньше был ссылкой на `/online/opt`. С 1.3.0 Samba работает из `/obt` (метка `/online/opt/.obt`), старые файлы продолжают работать из `/opt`, пока не обновят часть `usb`.
+- Samba 4.13 сверяет `veto files` только с последним именем пути: скрытая папка `b315` не закрывала файлы внутри, поэтому образ указан отдельно.
+- `opkg` требует `/opt/bin` в PATH (внешний `gzip`), `wget` из Entware и `unset LD_LIBRARY_PATH`. `opkg remove --autoremove` возвращает ошибку и при успехе. Обрыв загрузки одного пакета срывает всю установку, поэтому три попытки.
+- Репозиторий закрыт белым списком SIM. Прокси 127.0.0.1:7896 (xray и sing-box) принимает и HTTP, через него и качаем.
+- `busybox sed` на роутере не понимает `\x01`.
+
 ## Заводской API (SMS, прошивка)
 
 - Программа отвечает данными только при **своём адресе в Host**. На `Host: 127.0.0.1` даёт 307 на страницу HTML, отсюда была ошибка «XML syntax error» при входе в SMS. `sms.go` подключается к 127.0.0.1, а в Host пишет адрес `br0`.
@@ -77,8 +88,8 @@
 
 ## Не проверено
 
-Подготовка настоящего заводского роутера (только имитация), установщик в Windows, удаление на живом роутере, вход и отправка SMS до конца, подписки владельца, WireGuard через мобильную сеть, вход на USB-диск с коротким паролем.
+Подготовка настоящего заводского роутера (только имитация), установщик в Windows, удаление на живом роутере, вход и отправка SMS до конца, подписки владельца, WireGuard через мобильную сеть, вход на USB-диск с коротким паролем, загрузка пакетов Entware через VPN на самом роутере (проверено через прокси на компьютере), образ на FAT32 и exFAT, выдёргивание флешки на ходу.
 
 ## Идеи
 
-AmneziaWG (`amneziawg-go`, мало памяти, только вместо xray), Entware на флешке, сообщить об ошибке WireGuard авторам xray.
+AmneziaWG (`amneziawg-go`, мало памяти, только вместо xray), сообщить об ошибке WireGuard авторам xray.
