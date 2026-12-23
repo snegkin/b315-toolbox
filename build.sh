@@ -1,0 +1,97 @@
+#!/bin/bash
+# Сборка и выпуск B315 Toolbox.
+#   ./build.sh                    собрать версию из файла VERSION
+#   ./build.sh 1.2.0              собрать версию 1.2.0
+#   ./build.sh 1.2.0 --publish    собрать, затем коммит, отправка и выпуск на GitHub (с подтверждением)
+set -euo pipefail
+cd "$(dirname "$0")"
+
+VENDOR_FROM=1.1.0   # выпуск, из которого берутся чужие программы, если папки vendor нет
+REPO=snegkin/b315-toolbox
+die() { echo "Ошибка: $*" >&2; exit 1; }
+
+V=""; PUBLISH=0
+for a in "$@"; do
+  case "$a" in
+    --publish) PUBLISH=1 ;;
+    -h|--help) sed -n '2,5s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    -*) die "неизвестный ключ $a" ;;
+    *) [ -z "$V" ] || die "версия указана дважды"; V=$a ;;
+  esac
+done
+V=${V:-$(cat VERSION)}
+[[ $V =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "версия должна быть вида 1.2.0"
+for c in go tar gzip python3 sha256sum curl; do command -v $c > /dev/null || die "не найдена программа $c"; done
+
+if [ $PUBLISH = 1 ]; then # всё, что может помешать, проверяем до сборки
+  command -v gh > /dev/null && gh auth status > /dev/null 2>&1 || die "для публикации нужен GitHub CLI: gh auth login"
+  [ "$(git branch --show-current)" = main ] || die "публиковать можно только из ветки main"
+  git fetch -q --tags origin main
+  [ -z "$(git rev-list HEAD..origin/main)" ] || die "на GitHub есть новые коммиты, сначала git pull"
+  [ -z "$(git tag -l "v$V")" ] || die "версия $V уже выпущена"
+fi
+
+T=$(mktemp -d)
+trap 'rm -r "$T"' EXIT
+
+if ! (cd vendor 2> /dev/null && sha256sum --quiet -c ../vendor.sha256 > /dev/null 2>&1); then
+  [ ! -d vendor ] || die "файлы в vendor не совпадают с vendor.sha256. Если вы их обновили: (cd vendor && sha256sum ca.crt *.tgz *.gz) > vendor.sha256. Иначе уберите папку vendor, и она скачается заново"
+  echo "Папки vendor нет, скачиваю файлы из выпуска $VENDOR_FROM"
+  N=b315-toolbox-$VENDOR_FROM
+  curl -fL --retry 3 --progress-bar -o "$T/v.tgz" "https://github.com/$REPO/releases/download/v$VENDOR_FROM/$N-linux.tar.gz"
+  mkdir "$T/vendor"
+  tar xzf "$T/v.tgz" -C "$T/vendor" --strip-components=2 "$N/files"
+  tar xzf "$T/vendor/agh.tgz" -C "$T/vendor" ca.crt
+  (cd "$T/vendor" && sha256sum --quiet -c "$OLDPWD/vendor.sha256") || die "скачанные файлы повреждены"
+  mv "$T/vendor" vendor
+fi
+
+echo "Проверка"
+for f in router/scripts/*.sh router/install.sh router/web/api.cgi; do sh -n "$f"; done
+mkdir -p "$T/base" dist
+cp router/scripts/*.sh router/web/index.html router/web/api.cgi vendor/ca.crt "$T/base/"
+(cd b315ctl && go vet . && go test . && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags "-s -w" -o "$T/base/b315ctl" .)
+tar --owner=0 --group=0 --numeric-owner --sort=name -C "$T" -cf - base | gzip -9n > installer/base.tgz
+cp router/install.sh installer/install.sh
+(cd installer && go vet . && go test .)
+
+echo "Сборка $V"
+N=b315-toolbox-$V; P=dist/$N
+[ ! -d "$P" ] || rm -r "$P"
+mkdir -p "$P/files" "$P/firmware"
+echo "Сюда кладут прошивки для роутера с заводской прошивкой, см. README.md" > "$P/firmware/ПРОЧТИ.txt"
+cp vendor/agh.tgz vendor/usb.tgz vendor/xray.gz vendor/sing-box.gz "$P/files/"
+cp README.md LICENSE THIRD-PARTY.md "$P/"
+for t in linux/amd64/b315-setup-linux linux/arm64/b315-setup-linux-arm64 windows/amd64/b315-setup.exe; do
+  IFS=/ read -r os arch name <<< "$t"
+  (cd installer && CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$V" -o "../$P/$name" .)
+done
+cd dist
+tar --owner=0 --group=0 -czf "$N-linux.tar.gz" --exclude='*.exe' "$N"
+python3 - "$N" <<'PY'
+import os, sys, zipfile
+n = sys.argv[1]
+with zipfile.ZipFile(n + "-windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for d, _, fs in os.walk(n):
+        for f in sorted(fs):
+            if "linux" not in f:
+                z.write(os.path.join(d, f))
+PY
+sha256sum "$N-linux.tar.gz" "$N-windows.zip" | tee SHA256SUMS
+cd ..
+[ "$(cat VERSION)" = "$V" ] || echo "$V" > VERSION
+echo "Готово: dist/$N-linux.tar.gz и dist/$N-windows.zip"
+[ $PUBLISH = 1 ] || exit 0
+
+echo; echo "Войдёт в выпуск $V:"
+git status --short
+git log --oneline "$(git describe --tags --abbrev=0 2> /dev/null || git rev-list --max-parents=0 HEAD)..HEAD"
+read -r -p "Что изменилось (одной строкой): " NOTES
+[ -n "$NOTES" ] || die "без описания не публикую"
+read -r -p "Отправить на GitHub и выпустить $V? (да/нет): " a
+[ "$a" = да ] || { echo "Не опубликовано, архивы остались в dist/"; exit 0; }
+git add -A
+git diff --cached --quiet || git commit -q -m "$V: $NOTES"
+git push -q origin main
+gh release create "v$V" "dist/$N-linux.tar.gz" "dist/$N-windows.zip" dist/SHA256SUMS \
+  --repo "$REPO" --target "$(git rev-parse HEAD)" --title "$V" --notes "$NOTES"
