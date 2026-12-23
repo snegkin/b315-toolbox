@@ -134,7 +134,7 @@ fieldset label{margin:0;color:var(--tx);font-size:15px;display:flex;gap:9px;alig
 <div class="act"><button class="p" id="ab">Сохранить</button></div><p class="msg bad" id="am" role="alert"></p></form>
 <form class="card" id="pf"><h2>Сменить пароль</h2>
 <label for="o">Текущий пароль</label><input id="o" type="password" autocomplete="current-password" required>
-<label for="n1">Новый пароль, от 8 символов</label><input id="n1" type="password" autocomplete="new-password" minlength="8" required>
+<label for="n1">Новый пароль, от 4 символов</label><input id="n1" type="password" autocomplete="new-password" minlength="4" required>
 <label for="n2">Повторите новый пароль</label><input id="n2" type="password" autocomplete="new-password" required>
 <div class="act"><button class="p">Сменить пароль</button></div><p class="msg bad" id="pm" role="alert"></p></form></div></section>
 </main></div>
@@ -160,7 +160,7 @@ async function api(a,d){let r;try{r=await fetch('/cgi-bin/api.cgi?a='+a,d?{metho
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4500)}
 function login(s){setup=s;clearInterval(timer);for(const i of['dlg','fd'])if($(i).open)$(i).close();$('app').hidden=true;$('login').hidden=false;$('p2w').hidden=!s;$('p2').required=s;
  $('p1').autocomplete=s?'new-password':'current-password';$('p1').value=$('p2').value='';$('lm').textContent='';$('lt').textContent=s?'Задайте пароль':'Вход';
- $('lh').textContent=s?'Он нужен для входа на эту страницу. Не короче 8 символов.':'Роутер Huawei B315s-22';$('lb').textContent=s?'Сохранить и войти':'Войти';$('p1').focus()}
+ $('lh').textContent=s?'Он нужен для входа на эту страницу. Не короче 4 символов.':'Роутер Huawei B315s-22';$('lb').textContent=s?'Сохранить и войти':'Войти';$('p1').focus()}
 $('lf').onsubmit=async e=>{e.preventDefault();if(setup&&$('p1').value!==$('p2').value)return $('lm').textContent='Пароли не совпадают';
  $('lb').disabled=true;$('lm').textContent='';try{await api(setup?'setup':'login',{pass:$('p1').value});start()}catch(x){$('lm').textContent=x.message}$('lb').disabled=false};
 function start(){$('login').hidden=true;$('app').hidden=false;$('old').href='http://'+location.hostname+'/';show(tab);clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!$('dlg').open&&!$('fd').open)load()},8000)}

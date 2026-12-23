@@ -8,6 +8,7 @@ UP=/online/b315up
 W=/app/webroot
 H=$W/httpd_root
 O=/online/b315/orig
+MJ=$W/WebApp/common/js/main.js.gz
 SCRIPTS="dhcp_static router_access firewall_web extras usb_share vpn"
 die() { echo "ERR $1"; exit 1; }
 rw() { mount -o remount,rw $1 || die "Раздел $1 не открылся для записи"; }
@@ -20,6 +21,16 @@ line() { # script name -> autostart line
     router_access) echo "[ -x /data/$1.sh ] && /data/$1.sh boot < /dev/null > /dev/null 2>&1" ;;
     *) echo "[ -x /data/$1.sh ] && /data/$1.sh watch < /dev/null > /dev/null 2>&1 &" ;;
   esac
+}
+# link to the new page in the menu of the factory one: appended to its main.js, original kept in $O
+stocklink() {
+  [ -f $MJ ] || return
+  gzip -dc $MJ > $UP/main.js && [ -s $UP/main.js ] || return
+  if grep -q 'b315-toolbox: ' $UP/main.js; then sed '/b315-toolbox: /,$d' $UP/main.js > $UP/main.js2 && mv $UP/main.js2 $UP/main.js
+  else cp $MJ $O/main.js.gz || return; fi
+  { echo; cat $UP/base/stock-link.js; } >> $UP/main.js
+  gzip -c $UP/main.js > $UP/main.js.gz && gzip -t $UP/main.js.gz || return
+  cat $UP/main.js.gz > $MJ; chmod 644 $MJ
 }
 stopall() { for s in $SCRIPTS; do killf "^/system/bin/busybox sh /data/$s.sh"; done; sleep 1; }
 startall() {
@@ -59,6 +70,7 @@ base)
   [ -n "$(tail -c 1 $UP/init)" ] && echo >> $UP/init
   for s in $SCRIPTS; do grep -qF "/data/$s.sh" $UP/init || line $s >> $UP/init; done
   $BB sh -n $UP/init && cat $UP/init > $W/webui_init.sh
+  stocklink
   ro $W
   # the TTL patch of the firmware would override the page setting: move its value there
   t=$(cat /system/etc/fix_ttl 2>/dev/null | tr -cd '0-9')
@@ -116,7 +128,8 @@ remove)
   # open telnet as the firmware does
   rm -f /data/webui/access
   rw $W; cat $O/webui_init.sh > $W/webui_init.sh
-  rm -f $H/cgi-bin/api.cgi $H/index.html; [ -f $O/index.html ] && cp $O/index.html $H/index.html; ro $W
+  rm -f $H/cgi-bin/api.cgi $H/index.html; [ -f $O/index.html ] && cp $O/index.html $H/index.html
+  [ -s $O/main.js.gz ] && cat $O/main.js.gz > $MJ; ro $W
   [ -s $O/fix_ttl ] && { rw /system; cat $O/fix_ttl > /system/etc/fix_ttl; ro /system; }
   for s in $SCRIPTS; do rm -f /data/$s.sh; done
   rm -rf /online/agh /online/opt /online/b315 $UP; [ -L /opt ] && rm /opt

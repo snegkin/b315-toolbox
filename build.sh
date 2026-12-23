@@ -49,7 +49,7 @@ fi
 echo "Проверка"
 for f in router/scripts/*.sh router/install.sh router/web/api.cgi; do sh -n "$f"; done
 mkdir -p "$T/base" dist
-cp router/scripts/*.sh router/web/index.html router/web/api.cgi vendor/ca.crt "$T/base/"
+cp router/scripts/*.sh router/web/index.html router/web/api.cgi router/web/stock-link.js vendor/ca.crt "$T/base/"
 (cd b315ctl && go vet . && go test . && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags "-s -w" -o "$T/base/b315ctl" .)
 tar --owner=0 --group=0 --numeric-owner --sort=name -C "$T" -cf - base | gzip -9n > installer/base.tgz
 cp router/install.sh installer/install.sh

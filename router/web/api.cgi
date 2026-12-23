@@ -147,7 +147,7 @@ a=hello)
 a=setup)
   post
   [ -s $PW ] && err "Пароль уже задан"
-  p=$(arg pass); [ ${#p} -ge 8 ] || err "Пароль должен быть не короче 8 символов"
+  p=$(arg pass); [ ${#p} -ge 4 ] || err "Пароль должен быть не короче 4 символов"
   setpw "$p"; session; out "{\"ok\":1,\"csrf\":\"$CSRF\"}" ;;
 
 a=login)
@@ -160,7 +160,7 @@ a=logout)
 
 a=passwd)
   csrf; guard; checkpw "$(arg old)" || fail
-  p=$(arg pass); [ ${#p} -ge 8 ] || err "Пароль должен быть не короче 8 символов"
+  p=$(arg pass); [ ${#p} -ge 4 ] || err "Пароль должен быть не короче 4 символов"
   setpw "$p"; rm -f $RUN/fails $RUN/s_*
   # у telnet тот же пароль
   [ -s $DATA/access ] && /data/router_access.sh < /dev/null > /dev/null 2>&1
