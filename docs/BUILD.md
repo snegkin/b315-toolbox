@@ -1,0 +1,31 @@
+# Сборка
+
+Нужны Go 1.24+, bash, tar, gzip, Python 3. Команда `tools/build.sh` собирает архивы в `dist/`.
+
+Крупные чужие программы в репозиторий не входят, их нужно положить в `vendor/`:
+
+| Файл | Что внутри |
+|---|---|
+| `ca.crt` | корневые сертификаты в формате PEM |
+| `agh.tgz` | `AdGuardHome` (linux/armv7), `ca.crt`, `data/filters/1.txt` со списком AdGuard DNS filter |
+| `usb.tgz` | содержимое `/opt`: `sbin/smbd`, `bin/smbpasswd`, `bin/ntfs-3g`, `bin/ntfsfix`, `sbin/mount.exfat-fuse`, `sbin/fsck.fat`, их библиотеки из Entware armv7 и `etc/smb.conf` |
+| `xray.gz` | программа xray для armv7 |
+| `sing-box.gz` | программа sing-box для armv7 |
+
+Samba нужна именно 4.13: версии 4.14 и новее не работают на ядре 3.4 этого роутера.
+
+sing-box собран из исходников v1.14.11:
+
+```
+CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath \
+  -ldflags "-s -w -checklinkname=0 -X github.com/sagernet/sing-box/constant.Version=1.14.11" \
+  -tags with_utls,with_quic,with_wireguard,with_clash_api ./cmd/sing-box
+```
+
+## Устройство
+
+- `router/scripts`: службы роутера, лежат в `/data`, запускаются из `/app/webroot/webui_init.sh`.
+- `router/web`: страница и её API (busybox httpd, порт 5080).
+- `router/install.sh`: установка и удаление, выполняется на роутере.
+- `b315ctl`: помощник на Go для подписок и настроек VPN, SMS и AT-команд.
+- `installer`: установщик для компьютера. Проверка передачи на живом роутере: `B315_HOST=192.168.8.1 go test -run Live -v .`

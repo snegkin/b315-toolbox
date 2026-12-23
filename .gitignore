@@ -1,0 +1,4 @@
+/dist/
+/vendor/
+/installer/base.tgz
+/installer/install.sh

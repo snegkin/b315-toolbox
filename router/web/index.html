@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Роутер B315</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--tx:#1f2a37;--mut:#64707f;--line:#e1e6ec;--acc:#0a7cc4;--acctx:#fff;--soft:#e6f2fa;--ok:#1b8a4b;--bad:#c0362c;--side:#17324a;--sidetx:#c9d8e5}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--card:#1b232c;--tx:#e4eaf0;--mut:#94a2b1;--line:#2c3743;--acc:#3ba3e6;--acctx:#08131c;--soft:#1d3547;--ok:#4cc27f;--bad:#f0776d;--side:#0d141b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}button.p{background:var(--acc);border-color:var(--acc);color:var(--acctx)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+label{display:block;margin:14px 0 5px;color:var(--mut);font-size:14px}
+#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+aside{background:var(--side);color:var(--sidetx);padding:22px 12px;display:flex;flex-direction:column;gap:4px}
+aside b{color:#fff;font-size:17px;padding:0 12px 18px}
+aside button,aside a{background:none;border:0;color:inherit;text-align:left;padding:10px 12px;border-radius:6px;text-decoration:none}
+aside button:hover,aside a:hover{background:#ffffff14}aside button.on{background:#ffffff22;color:#fff}
+aside .sp{flex:1}
+main{padding:28px;max-width:1080px;width:100%;min-width:0}
+h1{font-size:23px;font-weight:600;margin:0 0 20px}h2{font-size:16px;font-weight:600;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 16px}dt{color:var(--mut)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.big{font-size:19px;font-weight:600;margin:0 0 14px}.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.tw{overflow-x:auto;padding:4px 0}table{border-collapse:collapse;width:100%}
+th{font-weight:500;color:var(--mut);font-size:13px;text-align:left}td,th{padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}td small{display:block;color:var(--mut)}td:last-child{text-align:right}
+td.n{white-space:normal;min-width:170px}.tag{background:var(--soft);color:var(--acc);border-radius:4px;padding:1px 7px;font-size:13px;margin-left:6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}.top h1{margin:0}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}#login .card{width:100%;max-width:370px}
+#login h1{margin-bottom:8px}#login button{width:100%;margin-top:18px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);padding:24px;width:min(430px,92vw)}
+dialog::backdrop{background:#0008}.act{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}.act .l{margin-right:auto}
+.msg{min-height:21px;margin:12px 0 0}
+fieldset{border:0;padding:0;margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:9px}legend{color:var(--mut);font-size:14px;padding:0 0 7px}
+fieldset label{margin:0;color:var(--tx);font-size:15px;display:flex;gap:9px;align-items:center}input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:none}
+#cl dd{white-space:nowrap}
+.m{margin-bottom:13px}.m div{display:flex;justify-content:space-between}.m i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.m i b{display:block;height:100%;background:var(--acc)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:8px;max-width:92vw}
+@media(max-width:720px){#app{display:block}aside{flex-direction:row;overflow-x:auto;padding:8px}aside b,aside .sp{display:none}aside button,aside a{white-space:nowrap}main{padding:18px 14px}}
+</style></head><body>
+<div id="login" hidden><form class="card" id="lf"><h1 id="lt"></h1><p class="mut" id="lh"></p>
+<label for="p1">Пароль</label><input id="p1" type="password" required>
+<div id="p2w"><label for="p2">Повторите пароль</label><input id="p2" type="password" autocomplete="new-password"></div>
+<button class="p" id="lb"></button><p class="msg bad" id="lm" role="alert"></p></form></div>
+<div id="app" hidden><aside><b>B315s-22</b>
+<button data-t="home">Главная</button><button data-t="modem">Модем</button><button data-t="sms">SMS</button><button data-t="net">Домашняя сеть</button><button data-t="fw">Файрвол</button><button data-t="vpn">VPN</button><button data-t="ext">Дополнения</button><button data-t="atc">AT-команды</button><button data-t="sys">Доступ</button>
+<span class="sp"></span><a id="old" href="/">Заводской интерфейс</a><button id="lo">Выйти</button></aside>
+<main>
+<section id="home"><h1>Главная</h1><div class="cards">
+<div class="card"><h2>Интернет</h2><p class="big" id="inet">…</p><dl><dt>SIM-карта</dt><dd id="sim">…</dd><dt>Принято</dt><dd id="rx">…</dd><dt>Отправлено</dt><dd id="tx">…</dd></dl></div>
+<div class="card"><h2>Домашняя сеть</h2><p class="big" id="cnt">…</p><dl><dt>Адрес роутера</dt><dd id="rip">…</dd><dt>Раздаёт адреса</dt><dd id="pool">…</dd><dt>Закреплено</dt><dd id="fx">…</dd></dl></div>
+<div class="card"><h2>Роутер</h2><p class="big" id="model">…</p><dl><dt>Работает</dt><dd id="up">…</dd><dt>Память</dt><dd id="mem">…</dd><dt>Нагрузка</dt><dd id="load">…</dd></dl></div>
+</div></section>
+<section id="modem" hidden><h1>Модем</h1><div class="cards">
+<div class="card"><h2>Сигнал</h2><p class="big" id="sq">…</p><div id="mt"></div></div>
+<div class="card"><h2>Сота</h2><p class="big" id="op">…</p><dl id="cl"></dl></div>
+<form class="card" id="bf"><h2>Диапазоны</h2><label for="mode" style="margin-top:0">Режим сети</label><select id="mode"><option value="00">Автоматически</option><option value="03">Только LTE</option><option value="02">Только 3G</option><option value="01">Только 2G</option></select>
+<fieldset id="bl"><legend>Диапазоны LTE</legend></fieldset><p class="mut">После сохранения интернет прервётся на несколько секунд.</p>
+<div class="act"><button type="button" class="l" id="ba">Выбрать все</button><button class="p" id="bs" disabled>Сохранить</button></div><p class="msg bad" id="bm" role="alert"></p></form>
+<form class="card" id="kf"><h2>Закрепление на соте</h2><p class="big" id="ks">…</p><p class="mut" id="kh"></p>
+<div id="ki"><label for="kb">Диапазон</label><select id="kb"></select><label for="kp">PCI</label><input id="kp" inputmode="numeric" autocomplete="off" required>
+<label for="kq">Частота приёма, МГц</label><input id="kq" inputmode="decimal" autocomplete="off" required></div>
+<div class="act"><button type="button" class="l" id="kc">Текущая сота</button><button type="button" id="ku">Снять закрепление</button><button class="p" id="kg">Закрепить</button></div><p class="msg bad" id="km" role="alert"></p></form>
+</div></section>
+<section id="net" hidden><div class="top"><h1>Домашняя сеть</h1><button id="addb">Добавить по MAC</button></div>
+<div class="card tw"><table><thead><tr><th>Устройство</th><th>IP-адрес</th><th>Подключение</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="mut">Новый закреплённый адрес устройство получит при следующем подключении к сети.</p></section>
+<section id="fw" hidden><h1>Файрвол</h1>
+<div class="card" style="margin-bottom:24px"><p class="big" id="fg" style="margin-bottom:4px">…</p><p class="mut" id="fi" style="margin:0"></p></div>
+<div class="card" style="margin-bottom:24px"><label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin:0 0 4px"><input type="checkbox" id="sp" disabled>SIP-телефония</label><p class="mut" style="margin:0">Нужна только SIP-телефонам в домашней сети. Если выключить, порты телефонии закроются снаружи, а посредник siproxd остановится.</p></div>
+<div class="top"><h2 style="margin:0">Блокировки</h2><button id="fb">Добавить блокировку</button></div>
+<div class="card tw"><table><thead><tr><th>Устройство</th><th>Куда</th><th>Протокол и порт</th><th></th></tr></thead><tbody id="tB"></tbody></table></div>
+<div class="top" style="margin-top:28px"><h2 style="margin:0">Проброс портов</h2><button id="ff">Добавить проброс</button></div>
+<div class="card tw"><table><thead><tr><th>Название</th><th>Внешний порт</th><th>Устройство</th><th></th></tr></thead><tbody id="tF"></tbody></table></div>
+<p class="mut" id="fc"></p></section>
+<section id="sms" hidden><h1>SMS</h1>
+<form class="card" id="sl" hidden style="max-width:440px"><h2>Вход</h2><p class="mut">Сообщения хранит заводская программа роутера. Введите пароль от заводской страницы (http://192.168.8.1).</p><label for="spw">Пароль</label><input id="spw" type="password" autocomplete="off" required><div class="act"><button class="p">Войти</button></div><p class="msg bad" role="alert"></p></form>
+<div id="sb" hidden><form class="card" id="sf" style="margin-bottom:24px"><h2>Новое сообщение</h2><label for="sn">Номер</label><input id="sn" type="tel" autocomplete="off" placeholder="+79…" required><label for="sx">Текст</label><textarea id="sx" rows="3" maxlength="600" required style="width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--tx);resize:vertical"></textarea><p class="mut" id="sc"></p><div class="act"><button class="p">Отправить</button></div><p class="msg bad" role="alert"></p></form>
+<div class="act" id="sg" style="justify-content:flex-start;flex-wrap:wrap;margin:0 0 12px"></div><div id="sm"></div><div class="act" id="spg" style="justify-content:flex-start"></div>
+<p class="mut"><button type="button" class="l" id="so">Забыть пароль заводской страницы</button></p></div></section>
+<section id="atc" hidden><h1>AT-команды</h1><form class="card" id="atf" style="margin-bottom:24px"><label for="ac" style="margin-top:0">Команда</label><input id="ac" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AT^HCSQ?" required style="font-family:monospace"><div class="act"><button class="p">Выполнить</button></div><p class="msg bad" role="alert"></p>
+<pre id="ao" hidden style="margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto"></pre></form>
+<h2>Справочник</h2><p class="mut">Нажмите на команду, чтобы подставить её. Вопросительный знак в конце — прочитать значение, «=?» — узнать допустимые параметры.</p>
+<input id="aq" type="search" placeholder="Поиск: сигнал, SIM, NVRD…" autocomplete="off" aria-label="Поиск команды" style="margin-bottom:12px"><div id="al"></div></section>
+<section id="vpn" hidden><h1>VPN</h1><div class="cards" style="margin-bottom:24px">
+<form class="card" id="vf"><h2>Подключение</h2><p class="big" id="vs">…</p><p class="mut" id="vm"></p>
+<label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin-top:0"><input type="checkbox" id="vo">VPN</label>
+<label for="vc">Программа</label><select id="vc"><option value="xray">xray</option><option value="sing-box">sing-box</option></select>
+<label for="vw">Когда</label><select id="vw"><option value="0">Всегда</option><option value="1">Только при белых списках</option></select>
+<label for="vb">Если VPN не работает</label><select id="vb"><option value="0">Интернет напрямую</option><option value="1">Закрыть интернет</option></select>
+<label for="va">Устройства</label><select id="va"><option value="0">Все</option><option value="1">Выбранные</option></select><div id="vd"></div>
+<div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
+<form class="card" id="vh"><h2>Подписки и ссылки</h2><div id="vl"></div>
+<label for="vu">Подписка или ссылка на сервер</label><textarea id="vu" rows="2" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--tx);resize:vertical"></textarea>
+<div class="act"><button type="button" class="l" id="vr">Обновить подписки</button><button class="p">Добавить</button></div><p class="msg bad" role="alert"></p>
+<details><summary>Устройство Happ</summary><p class="mut">Нужно, если подписка привязана к устройству. Данные должны совпадать с устройством, которое уже есть в подписке.</p>
+<label for="h_hwid" id="hh">HWID</label><input id="h_hwid" autocomplete="off"><label for="h_ua">User-Agent</label><input id="h_ua" autocomplete="off" placeholder="Happ/4.13.0/Android/…">
+<label for="h_os">Система</label><input id="h_os" autocomplete="off" placeholder="Android"><label for="h_ver">Версия системы</label><input id="h_ver" autocomplete="off"><label for="h_model">Модель</label><input id="h_model" autocomplete="off"><label for="h_locale">Язык</label><input id="h_locale" autocomplete="off" placeholder="ru">
+<div class="act"><button type="button" id="hs">Сохранить устройство</button></div></details></form></div>
+<h2>Серверы</h2><div class="act" id="vg" style="justify-content:flex-start;flex-wrap:wrap;margin:0 0 12px"></div>
+<div class="card tw"><table><thead><tr><th>Сервер</th><th>Протокол</th><th>Задержка</th><th></th></tr></thead><tbody id="vt"></tbody></table></div>
+<p class="mut">Проверка серверов идёт при запуске и каждые 15 минут.</p></section>
+<section id="ext" hidden><h1>Дополнения</h1><div class="cards">
+<form class="card" id="tf"><h2>Блокировка рекламы</h2><p class="big" id="gs">…</p>
+<label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin-top:0"><input type="checkbox" id="gc">AdGuard Home</label>
+<label for="ga">Не блокировать сайты, по одному в строке</label><textarea id="ga" rows="3" spellcheck="false" style="width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--tx);resize:vertical"></textarea>
+<p class="mut">Работает для всех устройств сети. Рекламу внутри YouTube и приложений с собственным DNS не убирает.</p>
+<div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
+<form class="card" id="tl"><h2>Фиксация TTL</h2><p class="big" id="ls">…</p>
+<label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin-top:0"><input type="checkbox" id="lc">Фиксировать TTL</label>
+<label for="lv">Значение, от 1 до 255</label><input id="lv" inputmode="numeric" autocomplete="off">
+<p class="mut">Обычно 64. Слишком малое значение оставит без интернета. Для IPv6 меняется Hop Limit.</p>
+<div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
+<form class="card" id="uf"><h2>USB-диск в сети</h2><p class="big" id="us">…</p><dl id="ul"></dl>
+<label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin-top:0"><input type="checkbox" id="uc">Общий доступ</label>
+<label for="upw" id="uh">Пароль диска, от 8 символов</label><input id="upw" type="password" autocomplete="new-password">
+<p class="mut" id="ut"></p>
+<div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
+<form class="card" id="rf"><h2>Перезагрузка по расписанию</h2><p class="big" id="rs">…</p>
+<label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin-top:0"><input type="checkbox" id="rc">Перезагружать каждый день</label>
+<label for="rv">Время</label><input id="rv" type="time">
+<p class="mut" id="rh"></p>
+<div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
+</div></section>
+<section id="sys" hidden><h1>Доступ</h1><div class="cards"><form class="card" id="af"><h2>Telnet и ADB</h2><p class="big" id="as">…</p>
+<label for="at">Telnet</label><select id="at"><option value="off">Выключен</option><option value="pass">Включён, вход по паролю</option></select>
+<p class="mut">Логин root, пароль тот же, что у этой страницы.</p>
+<label style="display:flex;gap:9px;align-items:center;color:var(--tx)"><input type="checkbox" id="ad">ADB (вход без пароля)</label>
+<p class="mut">Нужен редко, обычно держите выключенным.</p>
+<div class="act"><button class="p" id="ab">Сохранить</button></div><p class="msg bad" id="am" role="alert"></p></form>
+<form class="card" id="pf"><h2>Сменить пароль</h2>
+<label for="o">Текущий пароль</label><input id="o" type="password" autocomplete="current-password" required>
+<label for="n1">Новый пароль, от 8 символов</label><input id="n1" type="password" autocomplete="new-password" minlength="8" required>
+<label for="n2">Повторите новый пароль</label><input id="n2" type="password" autocomplete="new-password" required>
+<div class="act"><button class="p">Сменить пароль</button></div><p class="msg bad" id="pm" role="alert"></p></form></div></section>
+</main></div>
+<dialog id="dlg"><form id="df"><h2 id="dt"></h2>
+<div id="mw"><label for="dm">MAC-адрес</label><input id="dm" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off"></div>
+<label for="dn">Название</label><input id="dn" maxlength="32" autocomplete="off">
+<label for="di">Постоянный IP-адрес</label><input id="di" inputmode="decimal" autocomplete="off"><small class="mut" id="dh"></small>
+<p class="msg bad" id="de" role="alert"></p>
+<div class="act"><button type="button" class="l" id="du">Открепить адрес</button><button type="button" id="dc">Отмена</button><button class="p" id="ds">Сохранить</button></div></form></dialog>
+<dialog id="fd"><form id="fo"><h2 id="fh"></h2>
+<label for="xd">Устройство</label><select id="xd"></select>
+<div id="xw"><label for="xa">Адрес назначения, пусто = любой</label><input id="xa" placeholder="1.2.3.4 или 1.2.3.0/24" autocomplete="off"></div>
+<label for="xp">Протокол</label><select id="xp"></select>
+<label for="xo" id="xl"></label><input id="xo" autocomplete="off">
+<div id="xv"><label for="xi">Порт на устройстве, пусто = такой же</label><input id="xi" autocomplete="off"></div>
+<label for="xn">Название</label><input id="xn" maxlength="32" autocomplete="off">
+<p class="msg bad" id="xe" role="alert"></p><div class="act"><button type="button" id="xc">Отмена</button><button class="p" id="xs">Добавить</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=i=>document.getElementById(i);let csrf='',net=null,cur=null,tab='home',setup=false,timer=0,busy=false;
+async function api(a,d){let r;try{r=await fetch('/cgi-bin/api.cgi?a='+a,d?{method:'POST',body:new URLSearchParams({...d,csrf})}:{});r=await r.json()}catch(e){throw Error('Роутер не отвечает')}
+ if(r.auth===0&&r.err){login(false);throw Error(r.err)}if(r.err)throw Error(r.err);if(r.csrf)csrf=r.csrf;return r}
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4500)}
+function login(s){setup=s;clearInterval(timer);for(const i of['dlg','fd'])if($(i).open)$(i).close();$('app').hidden=true;$('login').hidden=false;$('p2w').hidden=!s;$('p2').required=s;
+ $('p1').autocomplete=s?'new-password':'current-password';$('p1').value=$('p2').value='';$('lm').textContent='';$('lt').textContent=s?'Задайте пароль':'Вход';
+ $('lh').textContent=s?'Он нужен для входа на эту страницу. Не короче 8 символов.':'Роутер Huawei B315s-22';$('lb').textContent=s?'Сохранить и войти':'Войти';$('p1').focus()}
+$('lf').onsubmit=async e=>{e.preventDefault();if(setup&&$('p1').value!==$('p2').value)return $('lm').textContent='Пароли не совпадают';
+ $('lb').disabled=true;$('lm').textContent='';try{await api(setup?'setup':'login',{pass:$('p1').value});start()}catch(x){$('lm').textContent=x.message}$('lb').disabled=false};
+function start(){$('login').hidden=true;$('app').hidden=false;$('old').href='http://'+location.hostname+'/';show(tab);clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!$('dlg').open&&!$('fd').open)load()},8000)}
+function show(t){tab=t;for(const i of['home','modem','net','fw','vpn','ext','sys','sms','atc'])$(i).hidden=i!==t;document.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});load()}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
+const size=b=>{const u=['Б','КБ','МБ','ГБ','ТБ'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toFixed(i>1?1:0).replace('.',',')+' '+u[i]};
+const dur=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+' дн. ':'')+(d||h?h+' ч ':'')+m+' мин'};
+const plur=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+async function load(){if(busy)return;busy=true;try{if(tab==='ext'){extra(await api('extra'));disks(await api('usb'));busy=false;return}if(tab==='sys'){access(await api('access'));busy=false;return}if(tab==='sms'){if(!ed.sms)await smsLoad();busy=false;return}if(tab==='atc'){atList();busy=false;return}if(tab==='modem'){modem(await api('modem'));busy=false;return}net=await api('clients');render();if(tab==='fw')fwall(await api('fw'));if(tab==='vpn')vpn(await api('vpn'));if(tab==='home'){const s=await api('status');
+ $('inet').textContent=s.wan?'Подключён':'Нет подключения';$('inet').className='big '+(s.wan?'ok':'bad');
+ $('sim').textContent={ready:'Готова',pin:'Нужен PIN-код',puk:'Нужен PUK-код',none:'Не вставлена или не читается'}[s.sim]||'Нет данных';
+ $('rx').textContent=s.wan?size(s.rx):'—';$('tx').textContent=s.wan?size(s.tx):'—';$('rip').textContent=s.ip;$('model').textContent=s.model;$('up').textContent=dur(s.uptime);
+ $('mem').textContent=Math.round(s.memused/1024)+' из '+Math.round(s.memtotal/1024)+' МБ';$('load').textContent=s.load.replace('.',',')}}catch(x){if(!$('app').hidden)toast(x.message)}busy=false}
+const BN={1:'2100',3:'1800',7:'2600',8:'900',20:'800',38:'2600 TDD'};let dirty=false;
+for(const b in BN){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.value=b;l.append(i,'B'+b+' · '+BN[b]);$('bl').append(l)}
+const boxes=()=>[...$('bl').querySelectorAll('input')];
+$('bf').oninput=()=>{dirty=true;$('bs').disabled=false};
+$('ba').onclick=()=>{boxes().forEach(i=>i.checked=true);$('bf').oninput()};
+$('bf').onsubmit=async e=>{e.preventDefault();$('bm').textContent='';$('bs').disabled=true;$('bs').textContent='Сохраняем…';
+ try{await api('bands',{mode:$('mode').value,bands:boxes().filter(i=>i.checked).map(i=>i.value).join()});dirty=false;toast('Сохранено. Модем заново ищет сеть');setTimeout(load,6000)}catch(x){$('bm').textContent=x.message;$('bs').disabled=false}$('bs').textContent='Сохранить'};
+let last=null,kd=false;for(const b in BN){const o=document.createElement('option');o.value=b;o.textContent='B'+b+' · '+BN[b];$('kb').append(o)}
+const mhz=x=>(x/10).toFixed(1).replace('.',',');
+function fillCell(){const f=last?last.freq.split(','):[];if(!last||last.mode!=='7'||f.length<8||!last.pci)return false;$('kb').value=f[2];$('kp').value=last.pci;$('kq').value=mhz(f[4]);return true}
+function lockView(d){last=d;const n=d.lock.split(' ').map(x=>parseInt(x,16)),ok=n.length===16,on=ok&&n.some(x=>x);
+ $('ks').textContent=!ok?'Нет данных':on?'B'+n[4]+', PCI '+(n[8]+n[9]*256)+', '+mhz(n[10]+n[11]*256)+' МГц':'Не закреплено';$('ki').hidden=on;$('kc').hidden=on;$('kg').hidden=on||!ok;$('ku').hidden=!on;
+ $('bl').disabled=$('mode').disabled=$('ba').disabled=on;
+ $('kh').textContent=on?'Роутер подключается только к этой соте. Если она пропадёт, интернета не будет, пока вы не снимете закрепление.':'Роутер останется только на этой соте и только в LTE. Для применения он перезагрузится, это около минуты.';
+ if(!on&&!kd)fillCell()}
+$('kf').oninput=()=>{kd=true};$('kc').onclick=()=>{$('km').textContent=fillCell()?'':'Сейчас нет подключения к LTE'};
+async function lk(a,d){$('km').textContent='';$('kg').disabled=$('ku').disabled=true;try{await api(a,d);kd=dirty=false;clearInterval(timer);toast('Роутер перезагружается. Страница откроется сама');wait()}catch(x){$('km').textContent=x.message}$('kg').disabled=$('ku').disabled=false}
+function wait(){setTimeout(async()=>{for(;;){try{const h=await api('hello');h.auth?start():login(!!h.setup);return}catch(e){toast('Ждём роутер…')}await new Promise(r=>setTimeout(r,3000))}},20000)}
+$('kf').onsubmit=e=>{e.preventDefault();const f=Math.round(parseFloat($('kq').value.replace(',','.'))*10);if(!f)return $('km').textContent='Проверьте частоту';
+ if(confirm('Закрепить роутер на соте B'+$('kb').value+', PCI '+$('kp').value.trim()+'? Роутер перезагрузится.'))lk('lock',{band:$('kb').value,pci:$('kp').value.trim(),freq:f})};
+$('ku').onclick=()=>{if(confirm('Снять закрепление? Роутер перезагрузится.'))lk('unlock',{x:1})};
+const Q=['слабый','средний','хороший','отличный'],num=s=>{const m=/-?\d+(\.\d+)?/.exec(s);return m?+m[0]:null};
+function modem(d){lockView(d);const lte=d.mode==='7',M=lte?[['RSRP',d.rsrp,'дБм',-120,-70,[-100,-90,-80]],['SINR',d.sinr,'дБ',-5,30,[0,13,20]],['RSRQ',d.rsrq,'дБ',-20,-3,[-20,-15,-10]],['RSSI',d.rssi,'дБм',-100,-50,[-85,-75,-65]]]
+ :[['RSCP',d.rscp,'дБм',-115,-60,[-95,-85,-75]],['Ec/Io',d.ecio,'дБ',-20,-2,[-14,-10,-6]],['RSSI',d.rssi,'дБм',-105,-50,[-95,-85,-70]]];
+ $('mt').textContent='';let q=null;for(const[n,s,u,a,b,g]of M){const v=num(s);if(v===null)continue;const k=g.filter(x=>v>=x).length;if(n==='RSRP'||n==='SINR'||!lte&&n!=='Ec/Io')q=q===null?k:Math.min(q,k);
+  const w=document.createElement('div'),r=document.createElement('div'),t=document.createElement('span'),z=document.createElement('span'),i=document.createElement('i'),f=document.createElement('b');w.className='m';t.textContent=n;z.textContent=(''+v).replace('-','−')+' '+u;
+  f.style.width=Math.max(3,Math.min(100,(v-a)/(b-a)*100))+'%';r.append(t,z);i.append(f);w.append(r,i);$('mt').append(w)}
+ $('sq').textContent=q===null?'Нет сигнала':'Сигнал '+Q[q];$('sq').className='big '+(q===null||q===0?'bad':q>1?'ok':'');
+ const f=d.freq.split(','),id=+d.cell_id,R=[['Сеть',{7:'LTE',2:'3G',0:'2G'}[d.mode]]],dec=x=>(x/10).toFixed(1).replace('.',',');
+ if(f.length>7&&d.mode!=='')R.push(['Диапазон',(lte?'B':'Band ')+f[2]+(lte&&BN[f[2]]?' · '+BN[f[2]]+' МГц':'')],['EARFCN',f[3]],['Частота приёма',dec(f[4])+' МГц'],['Ширина канала',f[5]/1000+' МГц']);
+ if(d.pci)R.push(['PCI',d.pci]);if(id)R.push(['Cell ID',d.cell_id]);if(lte&&id)R.push(['БС / сектор',(id>>8)+' / '+(id&255)]);if(d.plmn)R.push(['Код оператора',d.plmn]);
+ $('op').textContent=d.op||'Нет сети';$('cl').textContent='';for(const[a,b]of R)if(b){const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=a;v.textContent=b;$('cl').append(t,v)}
+ const c=d.cfg.split(',');if(!dirty&&c.length>4){$('mode').value=c[0];const m=BigInt('0x'+c[4]);boxes().forEach(i=>i.checked=!!(m>>BigInt(i.value-1)&1n))}}
+const title=c=>c.name||c.host||'Без имени';
+function render(){const l=net.list;$('cnt').textContent=plur(l.filter(c=>c.online).length,'устройство','устройства','устройств')+' в сети';$('pool').textContent=net.net+'.'+net.from+'–'+net.to;
+ $('fx').textContent=l.filter(c=>c.fixed).length+' из '+net.max;l.sort((a,b)=>b.online-a.online||title(a).localeCompare(title(b)));const tb=$('tb');tb.textContent='';
+ for(const c of l){const tr=tb.insertRow(),add=(t,k)=>{const d=tr.insertCell();d.textContent=t;if(k)d.className=k;return d},el=(d,t,n,k)=>{const e=document.createElement(n);e.textContent=t;if(k)e.className=k;d.append(e);return e};
+  const n=add(title(c),'n');if(c.me)el(n,'это устройство','span','tag');el(n,c.mac,'small');
+  const i=add(c.ip||c.fixed);if(c.fixed){el(i,'закреплён','span','tag');if(c.ip&&c.ip!==c.fixed)el(i,'после переподключения: '+c.fixed,'small')}
+  add(c.online?(c.kind==='wifi'?'Wi-Fi':'Кабель'):'Не в сети',c.online?'ok':'mut');
+  const b=el(tr.insertCell(),c.fixed?'Изменить':'Закрепить IP','button');b.onclick=()=>edit(c);if(!c.online){const w=el(b.parentNode,'Разбудить','button');w.style.marginLeft='8px';w.title='Wake-on-LAN';w.onclick=async()=>{w.disabled=true;try{await api('wake',{mac:c.mac});toast('Сигнал отправлен')}catch(x){toast(x.message)}w.disabled=false}}}
+ if(!l.length){const d=tb.insertRow().insertCell();d.colSpan=4;d.textContent='Подключённых устройств нет';d.className='mut'}}
+function edit(c){cur=c;$('dt').textContent=c?title(c):'Новое устройство';$('mw').hidden=!!c;$('dm').value=c?c.mac:'';$('dn').value=c?c.name||c.host:'';$('di').value=c?c.fixed||c.ip:net.net+'.';
+ $('dh').textContent='От '+net.net+'.'+net.from+' до '+net.net+'.'+net.to;$('du').hidden=!(c&&c.fixed);$('de').textContent='';$('dlg').showModal();$(c?'di':'dm').focus()}
+async function act(f){$('ds').disabled=$('du').disabled=true;$('de').textContent='';try{const m=await f();$('dlg').close();toast(m);load()}catch(x){$('de').textContent=x.message}$('ds').disabled=$('du').disabled=false}
+$('df').onsubmit=e=>{e.preventDefault();act(async()=>{const mac=$('dm').value.trim(),ip=$('di').value.trim(),n=$('dn').value.trim();
+ if(!cur||cur.fixed!==ip)await api('fix',{mac,ip});if(n!==(cur?cur.name:''))await api('name',{mac,name:n});return 'Сохранено'})};
+$('du').onclick=()=>act(async()=>{await api('unfix',{mac:cur.mac});return 'Адрес откреплён'});
+$('dc').onclick=()=>$('dlg').close();$('addb').onclick=()=>net&&edit(null);
+$('lo').onclick=async()=>{try{await api('logout',{x:1});login(false)}catch(x){toast(x.message)}};
+let fk='B';const PN={any:'Любой',tcp:'TCP',udp:'UDP',both:'TCP и UDP'},rng=s=>s.replace(':','–');
+function fwall(d){const g=d.guard&&d.guard6;$('fg').textContent=g?'Входящие из интернета закрыты':d.guard?'Входящие по IPv6 не закрыты':'Входящие из интернета не закрыты';$('fg').className='big '+(g?'ok':'bad');
+ $('fi').textContent=g?'По IPv4 и IPv6. Исключения: проброшенные порты из списка ниже'+(d.sip?' и UDP-порты телефонии 5060, 7070–7079, 56005–56020.':'.'):'Включите файрвол в заводском интерфейсе.';
+ if(!sb){$('sp').checked=!!d.sip;$('sp').disabled=false}
+ const o=d.wanip.split('.').map(Number),cg=o[0]===10||o[0]===100&&o[1]>63&&o[1]<128||o[0]===172&&o[1]>15&&o[1]<32||o[0]===192&&o[1]===168;
+ $('fc').textContent=!d.wanip?'Сейчас нет подключения к интернету.':cg?'Оператор выдал внутренний адрес '+d.wanip+', поэтому из интернета проброшенные порты недоступны. Нужна услуга «белый IP».':'Внешний адрес: '+d.wanip;
+ const dev=f=>{const c=net.list.find(f);return c&&title(c)};
+ for(const k of['B','F']){const tb=$('t'+k),L=d.rules.filter(r=>r.k===k);tb.textContent='';for(const r of L){const tr=tb.insertRow(),add=(t,s,c)=>{const x=tr.insertCell();x.textContent=t;if(c)x.className=c;if(s){const e=document.createElement('small');e.textContent=s;x.append(e)}};
+   if(k==='B'){add(r.a==='-'?'Все устройства':dev(c=>c.mac===r.a)||r.a,r.name,'n');add(r.b==='-'?'Весь интернет':r.b);add(r.d==='-'?(r.c==='any'?'Любой':PN[r.c]):(r.c==='any'?PN.both:PN[r.c])+', '+rng(r.d))}
+   else{add(r.name||'Без названия','','n');add((PN[r.a])+', '+rng(r.b));add(r.c+(r.b===r.d?'':':'+r.d),dev(c=>c.ip===r.c||c.fixed===r.c)||'')}
+   const b=document.createElement('button');b.textContent='Удалить';b.onclick=async()=>{b.disabled=true;try{await api('fwdel',{id:r.id});toast('Правило удалено');load()}catch(x){toast(x.message);b.disabled=false}};tr.insertCell().append(b)}
+  if(!L.length){const x=tb.insertRow().insertCell();x.colSpan=4;x.className='mut';x.style.textAlign='left';x.textContent=k==='B'?'Блокировок нет':'Проброшенных портов нет'}}}
+function fopen(k){if(!net)return;fk=k;const B=k==='B',s=$('xd');$('fo').reset();s.textContent='';$('xe').textContent='';const op=(p,v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;p.append(o)};
+ $('fh').textContent=B?'Новая блокировка':'Новый проброс порта';if(B)op(s,'','Все устройства');for(const c of net.list){const ip=c.fixed||c.ip;if(B)op(s,c.mac,title(c)+(ip?' · '+ip:''));else if(ip)op(s,ip,title(c)+' · '+ip+(c.fixed?'':' (адрес не закреплён)'))}
+ $('xp').textContent='';for(const p of B?['any','tcp','udp']:['tcp','udp','both'])op($('xp'),p,PN[p]);$('xw').hidden=!B;$('xv').hidden=B;$('xl').textContent=B?'Порт или диапазон, пусто = любой':'Внешний порт или диапазон';$('xo').placeholder=B?'':'8080 или 5000-5010';$('xo').required=!B;$('fd').showModal()}
+let sb=false;$('sp').onchange=async()=>{const on=$('sp').checked;sb=true;$('sp').disabled=true;try{await api('sip',{on:on?1:0});toast(on?'SIP включён':'SIP выключен')}catch(x){toast(x.message)}sb=false;$('sp').disabled=false;load()};
+$('fb').onclick=()=>fopen('B');$('ff').onclick=()=>fopen('F');$('xc').onclick=()=>$('fd').close();
+$('fo').onsubmit=async e=>{e.preventDefault();$('xe').textContent='';$('xs').disabled=true;const v=i=>$(i).value.trim(),d={k:fk,proto:v('xp'),port:v('xo'),name:v('xn')};Object.assign(d,fk==='B'?{mac:v('xd'),dst:v('xa')}:{ip:v('xd'),iport:v('xi')});
+ try{await api('fwadd',d);$('fd').close();toast('Правило добавлено');load()}catch(x){$('xe').textContent=x.message}$('xs').disabled=false};
+const ed={};
+const ATC=[["Связь и сигнал",[["AT^HCSQ?","Уровень сигнала: сеть, RSSI, RSRP, SINR, RSRQ (в условных единицах)"],["AT^HFREQINFO?","Текущий диапазон: band, EARFCN, частота и ширина канала приёма и передачи"],["AT^CERSSI?","Сигнал LTE подробно: RSRP и RSRQ в дБ, SINR"],["AT+CSQ","Уровень сигнала от 0 до 31, 99 — неизвестно"],["AT^EARFCN?","Частоты приёма и передачи: 26300 — это 2630,0 МГц"],["AT^TXPOWER?","Мощность передатчика"],["AT^MCS?","Схема модуляции: чем больше число, тем выше скорость"],["AT^LTECS?","Состояние соединения LTE"],["AT^SYSINFOEX","Состояние сети: регистрация, роуминг, SIM, режим"],["AT^CHIPTEMP?","Температура модема, десятые доли градуса; 65535 — нет датчика"]]],["Сеть и оператор",[["AT+COPS?","Текущий оператор"],["AT+COPS=?","Поиск операторов вокруг. До двух минут, интернет на это время пропадёт",120],["AT+COPS=0","Автоматический выбор оператора"],["AT+CREG?","Регистрация в сети 2G/3G, код зоны и соты"],["AT+CEREG?","Регистрация в сети LTE"],["AT+CGATT?","Подключение к передаче данных: 1 — есть"],["AT^PLMN?","Код страны и оператора"],["AT^NETSCAN=20,-100,1","Поиск сот 3G: число строк 1–20, порог сигнала от −110 до −47 дБм, вид сети 0 или 1. Мобильный интернет надо сначала выключить, иначе ошибка",120],["AT+CGDCONT?","Точки доступа (APN) в модеме"],["AT+CGDCONT=1,\"IP\",\"internet\"","Задать APN: номер профиля, IP / IPV6 / IPV4V6, имя точки доступа"],["AT+CGPADDR","IP-адрес, выданный оператором"],["AT^DSFLOWQRY","Счётчики трафика: время, передано, принято (шестнадцатеричные числа)"]]],["Режим и диапазоны",[["AT^SYSCFGEX?","Текущие режим сети и диапазоны"],["AT^SYSCFGEX=?","Какие режимы и диапазоны поддерживаются"],["AT^SYSCFGEX=\"00\",3FFFFFFF,1,2,7FFFFFFFFFFFFFFF,,","Все сети и диапазоны (по умолчанию). Первое поле: 00 — авто, 01 — 2G, 02 — 3G, 03 — 4G"],["AT^SYSCFGEX=\"03\",3FFFFFFF,1,2,7FFFFFFFFFFFFFFF,,","Только 4G. Последнее число — маска диапазонов: B1=1, B3=4, B7=40, B8=80, B20=80000, складываются в шестнадцатеричном виде"],["AT^FREQLOCK?","Закреплена ли частота 3G"],["AT^FREQLOCK=1,10737","Закрепить частоту 3G по номеру канала (UARFCN), нужна перезагрузка"],["AT^FREQLOCK=0","Снять закрепление частоты 3G"],["AT^NVRD=53810","Закрепление соты 4G: все нули — не закреплена. Менять удобнее во вкладке «Модем»"],["AT+CFUN?","Режим работы радио"],["AT+CFUN=0","Выключить радио: связь пропадёт"],["AT+CFUN=1","Включить радио"]]],["SIM-карта",[["AT+CPIN?","Нужен ли PIN-код"],["AT^CPIN?","Состояние PIN и число оставшихся попыток"],["AT^ICCID?","Номер SIM-карты"],["AT+CIMI","IMSI: номер абонента в сети"],["AT+CNUM","Телефонный номер, если записан на SIM"],["AT+CLCK=\"SC\",2","Включён ли запрос PIN-кода"],["AT+CSCA?","Номер SMS-центра"],["AT^CARDLOCK?","Привязка к оператору: 1 — есть, 2 — снята; затем число попыток"]]],["Сведения о модеме",[["ATI","Производитель, модель, версия, IMEI"],["AT^VERSION?","Версии прошивки и платы, дата сборки"],["AT^FHVER","Версия прошивки и платы одной строкой"],["AT+CGSN","IMEI"],["AT+CGMR","Версия прошивки"],["AT+CLAC","Все команды, которые знает модем"]]],["Обслуживание",[["AT^RESET","Перезапустить модем. Интернет вернётся после перезагрузки роутера"],["AT^INFORBU","Сохранить копию номеров и ключей модема, чтобы пережить сброс настроек"],["AT^NVBACKUP","Резервная копия настроек модема (NV)"]]],["Опасные",[["AT^NVRSTSTTS","Сбросить настройки модема (NV) к заводским",0,1],["AT^NVWR=","Записать ячейку NV: номер, длина, байты. Ошибка может лишить связи",0,1],["AT^SETPORT=","Состав USB-портов модема. Неверное значение отключит доступ по USB",0,1],["AT^SFM=1","Режим прошивки: после перезапуска роутер ждёт прошивку по сети и сам не загрузится",0,1],["AT^GODLOAD","Перейти в загрузчик для прошивки по USB",0,1]]]];
+let sbox=1,spage=1;
+async function smsLoad(){const d=await api('smslist',{box:sbox,page:spage});$('sl').hidden=!d.login;$('sb').hidden=!!d.login;if(d.login){if(d.msg)$('sl').querySelector('.msg').textContent=d.msg;return}
+ const g=$('sg');g.textContent='';[['Входящие',1],['Отправленные',2],['Черновики',3]].forEach(([t,n])=>{const b=document.createElement('button');b.textContent=t;if(n===sbox)b.className='p';b.onclick=()=>{sbox=n;spage=1;load()};g.append(b)});
+ const l=$('sm');l.textContent='';for(const m of d.list){const c=document.createElement('div'),h=document.createElement('p'),n=document.createElement('strong'),t=document.createElement('p'),a=document.createElement('div');c.className='card';c.style.marginBottom='12px';h.style.margin='0 0 6px';n.textContent=m.phone;
+  h.append(n,' · '+m.date+(m.unread?' · ':''));if(m.unread){const u=document.createElement('span');u.className='ok';u.textContent='новое';h.append(u)}t.style.cssText='margin:0;white-space:pre-wrap;overflow-wrap:anywhere';t.textContent=m.text;a.className='act';
+  const B=(x,f)=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>f(b);a.append(b)};
+  if(m.unread)B('Прочитано',b=>vact('smsread',{id:m.id},'',b));if(/^\+?\d+$/.test(m.phone))B('Ответить',()=>{$('sn').value=m.phone;$('sx').focus();scrollTo(0,0)});B('Удалить',b=>{if(confirm('Удалить сообщение от '+m.date+'?'))vact('smsdel',{id:m.id},'Удалено',b)});
+  c.append(h,t,a);l.append(c)}
+ if(!d.list.length){l.textContent='Сообщений нет';l.className='mut'}else l.className='';
+ const q=$('spg');q.textContent='';if(spage>1){const b=document.createElement('button');b.textContent='Новее';b.onclick=()=>{spage--;load()};q.append(b)}if(d.list.length===20){const b=document.createElement('button');b.textContent='Старее';b.onclick=()=>{spage++;load()};q.append(b)}}
+async function sform(f,a,d,ok){const m=f.querySelector('.msg'),b=f.querySelector('button.p');m.textContent='';b.disabled=true;try{await api(a,d);ok()}catch(x){m.textContent=x.message}b.disabled=false}
+$('sl').onsubmit=e=>{e.preventDefault();sform($('sl'),'smslogin',{pass:$('spw').value},()=>{$('spw').value='';load()})};
+$('sf').onsubmit=e=>{e.preventDefault();sform($('sf'),'smssend',{phone:$('sn').value,text:$('sx').value},()=>{$('sx').value='';$('sc').textContent='';toast('Отправлено');load()})};
+$('sx').oninput=()=>{const n=$('sx').value.length,u=/[^\x00-\x7f]/.test($('sx').value),k=u?(n>70?67:70):(n>160?153:160);$('sc').textContent=n?n+' знаков, сообщений: '+Math.ceil(n/k):''};
+$('so').onclick=()=>vact('smslogout',{},'Пароль удалён',$('so'));
+function atList(){const l=$('al');if(l.dataset.q===$('aq').value)return;const q=(l.dataset.q=$('aq').value).trim().toLowerCase();l.textContent='';for(const [g,c] of ATC){const r=c.filter(x=>!q||(g+x[0]+x[1]).toLowerCase().includes(q));if(!r.length)continue;
+  const d=document.createElement('div'),h=document.createElement('h2');d.className='card';d.style.marginBottom='16px';h.textContent=g;d.append(h);for(const x of r){const p=document.createElement('p'),b=document.createElement('button'),s=document.createElement('span');p.style.margin='0 0 12px';b.type='button';b.className='l';b.style.cssText='font-family:monospace;overflow-wrap:anywhere;text-align:left;padding:0;display:block';b.textContent=x[0];b.onclick=()=>{$('ac').value=x[0];$('ac').focus();scrollTo(0,0)};s.className=x[3]?'bad':'mut';s.textContent=x[1];p.append(b,s);d.append(p)}l.append(d)}
+ if(!l.childNodes.length)l.textContent='Ничего не найдено'}
+$('aq').oninput=atList;
+$('atf').onsubmit=async e=>{e.preventDefault();const m=$('atf').querySelector('.msg'),b=$('atf').querySelector('button.p'),o=$('ao'),c=$('ac').value.trim(),k=ATC.flatMap(x=>x[1]).find(x=>x[0].toUpperCase()===c.toUpperCase()),d={cmd:c,wait:k&&k[2]||10};m.textContent='';b.disabled=true;o.hidden=false;o.textContent='Ждём ответ модема…';
+ try{let r=await api('at',d);if(r.risk){if(!confirm('Команда может лишить роутер связи или настроек. Выполнить '+c+'?')){o.hidden=true;b.disabled=false;return}r=await api('at',{...d,sure:1})}o.textContent=r.out||'Пустой ответ'}catch(x){o.hidden=true;m.textContent=x.message}b.disabled=false};
+const VG={auto:'Авто',whitelist:'Обход белых списков',regular:'Обычные'};
+async function vact(a,d,m,el){if(el)el.disabled=true;try{await api(a,d);if(m)toast(m);load();return true}catch(x){toast(x.message)}finally{if(el)el.disabled=false}}
+function vpn(d){if(d.none){$('vs').textContent='Не установлен';return}
+ $('vs').textContent={off:'Выключен',vpn:'Работает',direct:'Напрямую, белых списков нет',starting:'Запускается…',nocore:'Нет программы на флешке',error:'Ошибка'}[d.state]||'Выключен';
+ $('vs').className='big '+(d.state==='vpn'||d.state==='direct'?'ok':d.state==='error'||d.state==='nocore'?'bad':'');
+ $('vm').textContent=d.state==='error'?d.error:d.state==='nocore'?'Вставьте флешку с папкой b315.':d.updating?'Подписки обновляются…':'';
+ for(const o of $('vc').options)o.textContent=o.value+(d.cores[o.value]?'':' (нет на флешке)');
+ if(!ed.vf){$('vo').checked=d.on;$('vc').value=d.core;$('vw').value=d.only_wl?1:0;$('vb').value=d.block?1:0;$('va').value=d.devs.length?1:0;
+  const b=$('vd');b.textContent='';const L=net.list.map(c=>[c.mac,title(c)]);for(const m of d.devs)if(!L.some(x=>x[0]===m))L.push([m,m]);
+  for(const [m,t] of L){const l=document.createElement('label'),i=document.createElement('input');l.style.cssText='display:flex;gap:9px;align-items:center;color:var(--tx);margin:8px 0 0';i.type='checkbox';i.value=m;i.checked=d.devs.includes(m);l.append(i,t);b.append(l)}b.hidden=!d.devs.length}
+ const l=$('vl');l.textContent='';for(const s of d.sources){const r=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');r.style.cssText='display:flex;gap:9px;align-items:center;justify-content:space-between;margin:0 0 8px';
+  t.style.overflowWrap='anywhere';t.textContent=s.name+' · '+(s.sub?({ok:plur(s.count,'сервер','сервера','серверов'),fail:'не скачалась',empty:'серверов нет, проверьте HWID'}[s.status]||'ещё не скачана'):s.proto);if(s.status==='fail'||s.status==='empty')t.className='bad';
+  b.type='button';b.textContent='Удалить';b.onclick=()=>vact('vpndel',{id:s.id},'Удалено',b);r.append(t,b);l.append(r)}
+ if(!d.sources.length){l.textContent='Пока ничего не добавлено';l.className='mut'}else l.className='';
+ $('hh').textContent=d.headers.hwid?'HWID (задан, пусто = не менять)':'HWID';if(!ed.hd)for(const k of ['ua','os','ver','model','locale'])$('h_'+k).value=d.headers[k];
+ const g=$('vg');g.textContent='';const has={auto:d.servers.length,whitelist:d.servers.some(s=>s.wl),regular:d.servers.some(s=>!s.wl)};
+ for(const k in VG)if(has[k]){const b=document.createElement('button');b.textContent=VG[k];if(d.select===k)b.className='p';b.onclick=()=>vact('vpnset',{select:k},'Выбрано: '+VG[k],b);g.append(b)}
+ const tb=$('vt');tb.textContent='';for(const s of d.servers){const tr=tb.insertRow(),c=(t,k)=>{const x=tr.insertCell();x.textContent=t;if(k)x.className=k;return x};c(s.tag.slice(3),'n');c(s.proto);
+  c(!s.ok?'нужен xray':s.delay===undefined?'—':s.delay<0?'не отвечает':s.delay+' мс',s.delay<0||!s.ok?'bad':s.delay!==undefined?'ok':'mut');const x=tr.insertCell();if(d.select===s.tag)x.textContent='Выбран';else if(s.ok){const b=document.createElement('button');b.textContent='Выбрать';b.onclick=()=>vact('vpnset',{select:s.tag},'Сервер выбран',b);x.append(b)}}
+ if(!d.servers.length){const x=tb.insertRow().insertCell();x.colSpan=4;x.className='mut';x.style.textAlign='left';x.textContent='Добавьте подписку или ссылку'}}
+$('va').onchange=()=>{$('vd').hidden=$('va').value==='0'};
+$('vf').oninput=()=>{ed.vf=true};
+$('vf').onsubmit=async e=>{e.preventDefault();const m=$('vf').querySelector('.msg'),b=$('vf').querySelector('button.p'),L=[...$('vd').querySelectorAll('input:checked')].map(i=>i.value);m.textContent='';
+ if($('va').value==='1'&&!L.length){m.textContent='Выберите хотя бы одно устройство';return}b.disabled=true;
+ try{await api('vpnset',{on:$('vo').checked?1:0,core:$('vc').value,only_wl:$('vw').value,block:$('vb').value,devs:$('va').value==='1'?L.join(','):''});ed.vf=false;toast('Сохранено');load()}catch(x){m.textContent=x.message}b.disabled=false};
+$('vh').onsubmit=async e=>{e.preventDefault();const m=$('vh').querySelector('.msg'),b=$('vh').querySelector('button.p');m.textContent='';b.disabled=true;try{await api('vpnadd',{url:$('vu').value});$('vu').value='';toast('Добавлено');load()}catch(x){m.textContent=x.message}b.disabled=false};
+$('vr').onclick=()=>vact('vpnupdate',{},'Подписки обновляются',$('vr'));
+for(const k of ['hwid','ua','os','ver','model','locale'])$('h_'+k).oninput=()=>{ed.hd=true};
+$('hs').onclick=async()=>{const o={};for(const k of ['hwid','ua','os','ver','model','locale'])o['h_'+k]=$('h_'+k).value;if(await vact('vpnset',o,'Сохранено',$('hs'))){ed.hd=false;$('h_hwid').value='';load()}};
+function extra(d){
+ $('gs').textContent=['Выключена','Включена, но ещё не работает','Работает'][d.agh];$('gs').className='big '+(d.agh===2?'ok':'');
+ $('ls').textContent=d.ttl?'Включена, TTL '+d.ttl:'Выключена';$('ls').className='big '+(d.ttl?'ok':'');
+ $('rs').textContent=d.reboot?'Каждый день в '+d.reboot:'Выключена';$('rs').className='big '+(d.reboot?'ok':'');$('rh').textContent='На роутере сейчас '+d.clock+'. Интернет пропадёт примерно на минуту.';
+ if(!ed.tf){$('gc').checked=d.agh>0;$('ga').value=d.allow.join('\n')}
+ if(!ed.tl){$('lc').checked=d.ttl>0;$('lv').value=d.ttl||64}
+ if(!ed.rf){$('rc').checked=!!d.reboot;$('rv').value=d.reboot||'04:30'}}
+function disks(d){const gb=k=>(k/1048576).toFixed(1).replace('.',',')+' ГБ';
+ $('us').textContent=!d.on?'Выключен':d.disks.length?(d.run?'Работает':'Запускается…'):d.plugged?'Диск не подключён или извлечён':'Диск не вставлен';$('us').className='big '+(d.on&&d.run&&d.disks.length?'ok':'');
+ const l=$('ul');l.textContent='';for(const x of d.disks){const a=document.createElement('dt'),b=document.createElement('dd'),e=document.createElement('button');a.textContent=x.dev;b.textContent='свободно '+gb(x.free)+' из '+gb(x.size)+(x.ro?', только чтение':'')+' ';e.type='button';e.textContent='Извлечь';e.onclick=async()=>{e.disabled=true;try{await api('usbeject',{dev:x.dev});toast('Диск можно вынимать')}catch(y){toast(y.message)}load()};b.append(e);l.append(a,b)}
+ $('uh').textContent=d.pw?'Новый пароль, пусто = не менять':'Пароль диска, от 8 символов';
+ $('ut').textContent='Адрес \\\\'+d.ip+'\\usb, на Mac и Linux smb://'+d.ip+'/usb. Логин usb. Диски FAT32, NTFS и exFAT.'+(d.disks.some(x=>x.ro)?' Диск только для чтения: Windows на нём в гибернации или файлы повреждены. Полностью выключите Windows или проверьте диск на компьютере.':'');
+ if(!ed.uf)$('uc').checked=!!d.on}
+for(const [f,a,g] of [['uf','usbset',()=>{const o={on:$('uc').checked?1:0,pass:$('upw').value};return o}],['tf','agh',()=>({on:$('gc').checked?1:0,allow:$('ga').value})],['tl','ttl',()=>({on:$('lc').checked?1:0,val:$('lv').value.trim()})],['rf','autoreboot',()=>({on:$('rc').checked?1:0,time:$('rv').value})]]){
+ const F=$(f),b=F.querySelector('button.p'),m=F.querySelector('.msg');F.oninput=()=>{ed[f]=true};
+ F.onsubmit=async e=>{e.preventDefault();m.textContent='';b.disabled=true;try{await api(a,g());ed[f]=false;if(f==='uf')$('upw').value='';toast('Сохранено');load()}catch(x){m.textContent=x.message}b.disabled=false}}
+let ac=false;function access(d){const bad=d.telnet==='open'||d.adb;$('as').textContent=d.telnet==='open'?'Telnet открыт без пароля':d.adb?'ADB открыт без пароля':d.telnet==='pass'?'Telnet под паролем':'Всё закрыто';$('as').className='big '+(bad?'bad':'ok');
+ if(!ac){$('at').value=d.telnet==='open'?'off':d.telnet;$('ad').checked=d.telnet!=='open'&&!!d.adb}}
+$('af').oninput=()=>{ac=true};
+$('af').onsubmit=async e=>{e.preventDefault();$('am').textContent='';$('ab').disabled=true;try{const d=await api('access',{telnet:$('at').value,adb:$('ad').checked?1:0});ac=false;access(d);toast('Сохранено')}catch(x){$('am').textContent=x.message}$('ab').disabled=false};
+$('pf').onsubmit=async e=>{e.preventDefault();$('pm').textContent='';if($('n1').value!==$('n2').value)return $('pm').textContent='Пароли не совпадают';
+ try{await api('passwd',{old:$('o').value,pass:$('n1').value});e.target.reset();toast('Пароль изменён')}catch(x){$('pm').textContent=x.message}};
+api('hello').then(h=>h.auth?start():login(!!h.setup)).catch(e=>{login(false);$('lm').textContent=e.message});
+</script></body></html>
