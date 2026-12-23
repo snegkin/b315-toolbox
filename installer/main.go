@@ -34,7 +34,7 @@ var parts = []part{
 	{"base", "Страница управления: модем, SMS, AT-команды, сеть, файрвол, TTL, доступ", ""},
 	{"agh", "Блокировка рекламы AdGuard Home", "agh.tgz"},
 	{"usb", "Общий доступ к USB-диску, NTFS и exFAT", "usb.tgz"},
-	{"entware", "Entware: дополнительные программы, нужна флешка", "entware.tgz"},
+	{"entware", "Entware: дополнительные программы", "entware.tgz"},
 	{"xray", "VPN: xray (рекомендуется)", "xray.gz"},
 	{"sing-box", "VPN: sing-box", "sing-box.gz"},
 }
@@ -86,9 +86,13 @@ func main() {
 	host := flag.String("host", "192.168.8.1", "адрес роутера")
 	sel := flag.String("parts", "", "части через запятую: base,agh,usb,entware,xray,sing-box; без вопросов")
 	del := flag.Bool("remove", false, "удалить всё и вернуть заводские файлы; без вопросов")
+	where = flag.String("place", "", "куда ставить Entware и VPN: int (внутренняя память) или usb (флешка); по умолчанию выбирается сама")
 	pw := flag.String("pass", "", "пароль telnet, если он включён")
 	flag.Parse()
 	auto = *sel != "" || *del
+	if *where != "" && *where != "int" && *where != "usb" {
+		must(errors.New(*where), "Неизвестное место, нужно int или usb")
+	}
 	fmt.Printf("B315 Toolbox %s — установка на Huawei B315s-22\n\n", version)
 
 	tries := 0
@@ -173,11 +177,11 @@ func main() {
 			return
 		}
 	}
-	if todo["entware"] { // нужны свежие службы и поддержка дисков, освобождающая /opt
+	if todo["entware"] { // нужны свежие службы, а старая поддержка дисков занимает /opt
 		if v["VER"] != version {
 			todo["base"] = true
 		}
-		if v["OBT"] != "1" {
+		if strings.Contains(v["HAVE"], "usb") && v["OBT"] != "1" {
 			todo["usb"] = true
 		}
 	}
@@ -223,12 +227,21 @@ func or(a, b string) string {
 func install(r *router, todo map[string]bool) {
 	fmt.Println()
 	bad, noBase := 0, false
+	var plan map[string]choice
 	for _, p := range parts {
 		if !todo[p.id] {
 			continue
 		}
+		if placed(p.id) && plan == nil { // после поддержки дисков: без неё флешку не видно
+			plan = choose(r, todo)
+		}
 		fmt.Println(p.title)
 		var err error
+		if c := plan[p.id]; placed(p.id) && c.err != nil {
+			bad++
+			fmt.Printf("  Не установлено: %v\n", c.err)
+			continue
+		}
 		switch p.id {
 		case "base":
 			if _, err = r.send(bytes.NewReader(base), int64(len(base)), up+"/base.tgz", "файлы"); err == nil {
@@ -243,17 +256,19 @@ func install(r *router, todo map[string]bool) {
 				st, _ := f.Stat()
 				if _, err = r.send(f, st.Size(), up+"/"+p.file, "файлы"); err == nil {
 					t := 3 * time.Minute
+					cmd := p.id
 					if p.id == "entware" {
-						fmt.Println("  Создаём файл на флешке, это может занять несколько минут")
+						fmt.Println("  Распаковка, это может занять несколько минут")
 						t = 15 * time.Minute
+						cmd += " " + plan[p.id].at
 					}
-					_, err = r.step(p.id, t)
+					_, err = r.step(cmd, t)
 				}
 				f.Close()
 				r.run("/system/bin/busybox rm "+up+"/"+p.file, 10*time.Second)
 			}
 		default:
-			err = core(r, p)
+			err = core(r, p, plan[p.id])
 		}
 		if err != nil {
 			bad++
@@ -279,8 +294,8 @@ func install(r *router, todo map[string]bool) {
 	finish(0)
 }
 
-// core — программа VPN: во внутреннюю память, а если не помещается, на флешку
-func core(r *router, p part) error {
+// core — программа VPN в выбранном месте
+func core(r *router, p part, c choice) error {
 	f, err := os.Open(filepath.Join(filesDir(), p.file))
 	if err != nil {
 		return err
@@ -294,7 +309,7 @@ func core(r *router, p part) error {
 	if err != nil {
 		return err
 	}
-	s, err := r.step(fmt.Sprintf("place %d %s", len(b)>>10, p.id), time.Minute)
+	s, err := r.step(fmt.Sprintf("place %d %s %s", len(b)>>10, p.id, c.at), time.Minute)
 	if err != nil {
 		return err
 	}
@@ -307,7 +322,11 @@ func core(r *router, p part) error {
 	if err != nil {
 		return err
 	}
-	_, err = r.step(fmt.Sprintf("core %s '%s' %s", p.id, d, sum), 3*time.Minute)
+	move := ""
+	if c.move {
+		move = " move"
+	}
+	_, err = r.step(fmt.Sprintf("core %s '%s' %s%s", p.id, d, sum, move), 3*time.Minute)
 	if err == nil {
 		fmt.Println("  Место:", d)
 	}

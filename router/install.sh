@@ -9,7 +9,7 @@ W=/app/webroot
 H=$W/httpd_root
 O=/online/b315/orig
 MJ=$W/WebApp/common/js/main.js.gz
-SCRIPTS="dhcp_static router_access firewall_web extras usb_share vpn entware"
+SCRIPTS="dhcp_static router_access firewall_web extras usb_share vpn entware move"
 die() { echo "ERR $1"; exit 1; }
 rw() { mount -o remount,rw $1 || die "Раздел $1 не открылся для записи"; }
 ro() { sync; mount -o remount,ro $1; }
@@ -17,6 +17,7 @@ free() { $BB df -k $1 | tail -n 1 | awk '{print $(NF-2)}'; }
 killf() { for p in $(pgrep -f "$1"); do [ "$p" != $$ ] && kill $p; done; }
 line() { # script name -> autostart line
   case $1 in
+    move) ;; # not a service
     dhcp_static) echo "[ -x /data/$1.sh ] && /data/$1.sh < /dev/null > /dev/null 2>&1 &" ;;
     router_access) echo "[ -x /data/$1.sh ] && /data/$1.sh boot < /dev/null > /dev/null 2>&1" ;;
     *) echo "[ -x /data/$1.sh ] && /data/$1.sh watch < /dev/null > /dev/null 2>&1 &" ;;
@@ -69,7 +70,7 @@ base)
   chmod 644 $H/index.html; chmod 755 $H/cgi-bin/api.cgi
   cp $W/webui_init.sh $UP/init
   [ -n "$(tail -c 1 $UP/init)" ] && echo >> $UP/init
-  for s in $SCRIPTS; do grep -qF "/data/$s.sh" $UP/init || line $s >> $UP/init; done
+  for s in $SCRIPTS; do [ $s = move ] || grep -qF "/data/$s.sh" $UP/init || line $s >> $UP/init; done
   $BB sh -n $UP/init && cat $UP/init > $W/webui_init.sh
   stocklink
   ro $W
@@ -96,35 +97,27 @@ usb)
   gzip -dc $UP/usb.tgz | tar x -C /online/opt -f - || die "Не хватило места для поддержки дисков"
   [ -f /data/webui/usb ] || echo 0 > /data/webui/usb
   echo OK ;;
-entware)
-  [ -f /online/opt/.obt ] || die "Сначала установите поддержку USB-дисков"
-  /data/entware.sh halt; mkdir -p /online/b315
+space) # places and free space, for the questions of the installer
+  [ -x /online/opt/bin/ntfs-3g ] && /data/usb_share.sh mount > /dev/null 2>&1
+  /data/move.sh space; echo OK ;;
+entware) # [int | sda1]: the place. If Entware already is in another one, it is moved with all packages
+  [ ! -d /online/opt ] || [ -f /online/opt/.obt ] || die "Сначала обновите поддержку USB-дисков"
+  E=/online/b315/ew; /data/entware.sh halt; mkdir -p /online/b315
   gzip -dc $UP/entware.tgz | tar x -C /online/b315 -f - || die "Не хватило места для Entware"
-  E=/online/b315/ew; chmod 755 $E/fuse2fs $E/mke2fs $E/e2fsck
-  /data/usb_share.sh mount > /dev/null 2>&1
-  i=$(ls /mnt/usb/*/b315/entware.img 2>/dev/null | head -n 1)
-  if [ -z "$i" ]; then
-    for d in /mnt/usb/*; do
-      [ -d $d ] && grep -q " $d .*rw" /proc/mounts || continue
-      # NTFS keeps the empty part of the file free, FAT and exFAT take it at once
-      z=512; [ "$($BB dd if=/dev/block/${d##*/} bs=1 skip=3 count=4 2>/dev/null)" = NTFS ] && z=2048
-      [ "$(free $d)" -gt $(((z + 100) * 1024)) ] || { z=512; [ "$(free $d)" -gt 626688 ] || continue; }
-      mkdir -p $d/b315; i=$d/b315/entware.img; break
-    done
-    [ -n "$i" ] || die "Нужна USB-флешка (FAT32, exFAT или NTFS), вставленная в роутер, со свободными 650 МБ"
-    $BB dd if=/dev/zero of=$i.new bs=1 count=0 seek=${z}M 2>/dev/null && $E/mke2fs -q -F -t ext4 -O ^has_journal,^metadata_csum,^64bit -m 0 -N $((z * 80)) $i.new > /dev/null 2>&1 || { rm $i.new; die "Не удалось создать файл на флешке"; }
-    mv $i.new $i
-  fi
-  /data/entware.sh mount || { /data/entware.sh umount; die "$(cat /var/entware/error)"; }
-  if [ ! -f /opt/etc/.b315-ok ]; then
-    gzip -dc $E/root.tgz | tar x -C /opt -f - && : > /opt/etc/.b315-ok || { /data/entware.sh umount; die "Не удалось распаковать Entware"; }
-  fi
-  rm -f $E/root.tgz
-  /data/entware.sh umount
+  rm -f $UP/entware.tgz; chmod 755 $E/fuse2fs $E/mke2fs $E/e2fsck
+  [ -x /online/opt/bin/ntfs-3g ] && /data/usb_share.sh mount > /dev/null 2>&1
+  /data/move.sh entware "$2" $E/root.tgz || exit 1
   [ -f /data/webui/entware ] || echo 0 > /data/webui/entware
   [ "$(cat /data/webui/entware)" = 1 ] && ( /data/entware.sh apply < /dev/null > /dev/null 2>&1 & )
-  echo "IMG $i"; echo OK ;;
-place) # where a VPN core $3 of $2 KB fits
+  sync ;;
+place) # where a VPN core $3 of $2 KB fits; $4: the chosen place, int or sda1
+  case "$4" in ""|int) ;; *)
+    d=/mnt/usb/$4; /data/usb_share.sh mount > /dev/null 2>&1
+    grep -q " $d .*rw" /proc/mounts || die "Флешка не найдена"
+    o=0; [ -f $d/b315/$3 ] && o=$(($(wc -c < $d/b315/$3) / 1024))
+    [ $(($(free $d) + o)) -gt $(($2 + 8192)) ] || die "На флешке мало места"
+    mkdir -p $d/b315; echo "DIR $d/b315"; exit 0 ;;
+  esac
   o=/online/b315/$3 # the copy in the internal memory is the one used: update it in place
   if [ -n "$3" ] && [ -f "$o" ]; then
     f=$(free /online); s=$(($(wc -c < $o) / 1024))
@@ -135,6 +128,7 @@ place) # where a VPN core $3 of $2 KB fits
     die "Во внутренней памяти мало места для обновления $3"
   fi
   if [ "$(free /online)" -gt $(($2 + 8192)) ]; then mkdir -p /online/b315; echo "DIR /online/b315"; exit 0; fi
+  [ "$4" = int ] && die "Во внутренней памяти мало места"
   [ -x /online/opt/sbin/smbd ] || die "В памяти роутера мало места. Сначала установите поддержку USB-дисков"
   /data/usb_share.sh mount > /dev/null 2>&1
   for d in /mnt/usb/*; do
@@ -142,12 +136,15 @@ place) # where a VPN core $3 of $2 KB fits
     [ "$(free $d)" -gt $(($2 + 8192)) ] && mkdir -p $d/b315 && { echo "DIR $d/b315"; exit 0; }
   done
   die "Нужна USB-флешка (FAT32, exFAT или NTFS), вставленная в роутер, со свободными 100 МБ" ;;
-core) # name dir sha256
+core) # name dir sha256 [move]: the copy in the other place is removed
   [ "$(sha256sum "$3/$2.new" | cut -d' ' -f1)" = "$4" ] || { rm "$3/$2.new"; die "Файл $2 повреждён при передаче"; }
   for p in $($BB pidof $2); do kill $p; done; sleep 1
   mv "$3/$2.new" "$3/$2"; chmod 755 "$3/$2" 2>/dev/null
   mkdir -p /data/webui/vpn; chmod 700 /data/webui/vpn
   grep -qs "^$4" /data/webui/vpn/cores.sum || echo "$4" >> /data/webui/vpn/cores.sum
+  if [ "$5" = move ]; then
+    for f in /online/b315/$2 /mnt/usb/*/b315/$2; do [ -f "$f" ] && [ "$f" != "$3/$2" ] && rm "$f"; done
+  fi
   rm -f /var/vpn/sum.ok; sync
   echo OK ;;
 finish)
@@ -171,7 +168,7 @@ remove)
   [ -s $O/main.js.gz ] && cat $O/main.js.gz > $MJ; ro $W
   [ -s $O/fix_ttl ] && { rw /system; cat $O/fix_ttl > /system/etc/fix_ttl; ro /system; }
   for s in $SCRIPTS; do rm -f /data/$s.sh; done
-  rm -rf /online/agh /online/opt /online/b315 $UP; for l in /opt /obt; do [ -L $l ] && rm $l; done
+  rm -rf /online/agh /online/opt /online/b315 /online/entware /online/entware.ok $UP; for l in /opt /obt; do [ -L $l ] && rm $l; done
   [ "$2" = all ] && rm -rf /data/webui
   sync; echo OK ;;
 *) die "Неизвестное действие" ;;

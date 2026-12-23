@@ -1,5 +1,6 @@
 #!/system/bin/busybox sh
-# Entware for B315s-22: lives in the image file b315/entware.img on a USB drive, mounted on /opt by fuse2fs.
+# Entware for B315s-22, mounted on /opt: either the folder /online/entware in the internal memory (bind)
+# or the image file b315/entware.img on a USB drive (fuse2fs).
 #   /data/webui/entware = 1    on
 #   /var/entware/state: off | starting | on | nodisk | error ; error, job, log: texts for the page
 export PATH=/system/bin:/system/xbin:/app/bin:/bin:/sbin
@@ -7,11 +8,14 @@ BB=/system/bin/busybox
 D=/data/webui
 R=/var/entware
 T=/online/b315/ew
+I=/online/entware
+int() { [ -f $I.ok ] && [ "$EW" != usb ]; } # EW=usb: the installer moves it to the drive
 on() { [ "$(cat $D/entware 2>/dev/null)" = 1 ]; }
 state() { [ "$(cat $R/state 2>/dev/null)" = "$1" ] || echo $1 > $R/state; }
 bad() { echo "$1" > $R/error; state error; return 1; }
-up() { $BB grep -q ' /opt fuse' /proc/mounts; }
-image() { for m in /mnt/usb/*; do [ -f $m/b315/entware.img ] && { echo $m; return; }; done; return 1; }
+up() { $BB grep -q ' /opt ' /proc/mounts; }
+N=${N:-entware.img} # the installer fills entware.img.new
+image() { for m in /mnt/usb/*; do [ -f $m/b315/$N ] && { echo $m; return; }; done; return 1; }
 run() ( # a command inside Entware
   unset LD_LIBRARY_PATH LD_PRELOAD
   export PATH=/opt/bin:/opt/sbin:/system/bin:/system/xbin:/bin:/sbin HOME=/opt/root TMPDIR=/opt/tmp TERMINFO=/opt/share/terminfo
@@ -21,16 +25,21 @@ services() { [ -x /opt/etc/init.d/rc.unslung ] && run $BB timeout -t 60 /opt/bin
 wall() { /data/firewall_web.sh apply > /dev/null 2>&1; }
 attach() { # mount the image
   up && return
+  if int; then
+    [ -L /opt ] && $BB rm /opt
+    $BB mkdir -p /opt; $BB mount -o bind $I /opt; up || { bad "Не удалось подключить Entware"; return 1; }
+    return 0
+  fi
   m=$(image) || { state nodisk; return 1; }
   [ -L /opt ] && $BB rm /opt
   $BB mkdir -p /opt
   # there is no journal: check after every unclean shutdown
-  $T/e2fsck -p $m/b315/entware.img > $R/fsck 2>&1
+  $T/e2fsck -p $m/b315/$N > $R/fsck 2>&1
   # power was lost during a write: -p gives up, -y repairs, leftovers go to lost+found
-  [ $? -lt 4 ] || $T/e2fsck -y $m/b315/entware.img >> $R/fsck 2>&1
+  [ $? -lt 4 ] || $T/e2fsck -y $m/b315/$N >> $R/fsck 2>&1
   [ $? -lt 4 ] || { bad "Файл Entware на флешке повреждён. Удалите b315/entware.img и поставьте Entware заново"; return 1; }
   # one thread: with several libfuse forgets to remove deleted open files
-  $T/fuse2fs -s -o noatime,dev,suid,cache_size=4m $m/b315/entware.img /opt > $R/mount 2>&1
+  $T/fuse2fs -s -o noatime,dev,suid,cache_size=4m $m/b315/$N /opt > $R/mount 2>&1
   up || { bad "Не удалось подключить Entware"; return 1; }
   echo $m > $R/disk
 }
@@ -50,7 +59,7 @@ detach() {
 start() {
   state starting; : > $R/error; : > $R/services
   attach || return 1
-  [ -f /opt/etc/.b315-ok ] || { detach; bad "В файле Entware нет системы, поставьте её заново"; return 1; }
+  int || [ -f /opt/etc/.b315-ok ] || { detach; bad "В файле Entware нет системы, поставьте её заново"; return 1; }
   $BB rm -f /opt/tmp/.fuse_hidden*
   # services listen on all interfaces: close them from the internet first
   : > $R/up; wall
@@ -63,10 +72,10 @@ lost() { # the drive was pulled out: the image is gone, waiting for it would han
   $BB umount -l /opt 2>/dev/null; $BB rm -f $R/disk $R/up; wall
 }
 tick() {
-  [ -f $R/hold ] && return # the installer is working with the image
+  [ -d "/proc/$(cat $R/hold 2>/dev/null || echo -)" ] && return # the installer is working with the files
   if ! on; then stop; state off; return; fi
   if up; then
-    [ -n "$($BB pidof fuse2fs)" ] || { lost; state starting; return; }
+    [ ! -f $R/disk ] || [ -n "$($BB pidof fuse2fs)" ] || { lost; state starting; return; }
     state on; return
   fi
   [ -f $R/wait ] && return
@@ -93,6 +102,10 @@ net() { # opkg with network: whitelists of the operator hide the repository, the
 }
 pkg() { # $1 action, $2 package
   up || { echo "Entware не работает"; return 1; }
+  case $1 in install|upgrade) # a full /online would stop AdGuard and the updates
+    f=$($BB df -k /opt | $BB awk 'END{print $(NF-2)}')
+    [ "$f" -ge 8192 ] || { echo "Осталось меньше 8 МБ места. Удалите лишнее или перенесите Entware на флешку установщиком."; return 1; } ;;
+  esac
   case $1 in
     remove) # opkg reports a failure even when autoremove has done everything
       run /opt/bin/opkg remove --autoremove "$2"; ! run /opt/bin/opkg status "$2" | $BB grep -q '^Status: .* installed$' ;;
@@ -112,15 +125,15 @@ pkg() { # $1 action, $2 package
 job() {
   echo "$1 $2" > $R/job; : > $R/log
   if pkg "$@" >> $R/log 2>&1; then echo ok > $R/result; else echo fail > $R/result; fi
-  sync; $BB rm -f $R/job
+  sync; $BB rm -f $R/job /var/move/size
 }
 $BB mkdir -p $R; chmod 700 $R
 case "$1" in
   apply) once reconf ;;
   halt) once halt ;; # before ejecting the drive or a restart
   lost) lost ;; # no lock: a package may be hanging on the dead drive
-  mount) echo 1 > $R/hold; once attach ;; # for the installer
-  umount) once detach; $BB rm -f $R/hold ;;
+  mount) once attach ;; # for the installer
+  umount) once detach ;;
   job) once job "$2" "$3" ;;
   watch)
     $BB rm -f $R/wait $R/job $R/hold; n=0
