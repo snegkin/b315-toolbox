@@ -12,8 +12,6 @@ import (
 
 var (
 	atRe = regexp.MustCompile(`^(?i)AT[ -~]{0,400}$`)
-	// запись IMEI: изменение идентификатора устройства страница не выполняет
-	imeiRe = regexp.MustCompile(`\^CIMEI=|\^PHYNUM=IMEI,|\^NVWR(EX)?=0*,|\+EGMR=1`)
 	// команды, после которых роутер может перестать загружаться или потеряет настройки
 	riskRe = regexp.MustCompile(`\^(SFM|GODLOAD|SDLOAD|NVRSTSTTS|NVRESTORE|NVWR|NVWREX|NVM|FLASHINFO|DATALOCK|SETPORT|SECUBOOT|SIMLOCK|CARDLOCK|PHYNUM|TMODE|INFORRS|SHELL|USBSWITCH)=|\+CLCK=|\+CPWD=|&F`)
 )
@@ -24,9 +22,6 @@ func atMain(f url.Values) {
 		fail("Команда должна начинаться с AT, только латиница, до 400 знаков")
 	}
 	key := strings.ToUpper(strings.Join(strings.Fields(cmd), ""))
-	if imeiRe.MatchString(key) {
-		fail("Изменение IMEI на этой странице не поддерживается")
-	}
 	if riskRe.MatchString(key) && !strings.HasSuffix(key, "=?") && f.Get("sure") != "1" {
 		out(M{"risk": 1})
 		return
