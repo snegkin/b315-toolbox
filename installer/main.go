@@ -280,7 +280,7 @@ func core(r *router, p part) error {
 	if err != nil {
 		return err
 	}
-	s, err := r.step(fmt.Sprintf("place %d", len(b)>>10), time.Minute)
+	s, err := r.step(fmt.Sprintf("place %d %s", len(b)>>10, p.id), time.Minute)
 	if err != nil {
 		return err
 	}

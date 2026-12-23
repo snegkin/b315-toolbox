@@ -11,6 +11,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -26,6 +27,22 @@ var (
 	hlPass = or(os.Getenv("HILINK_PASS"), "/data/webui/hilink")
 	hlSess = or(os.Getenv("HILINK_SESS"), "/var/webui/hilink")
 )
+
+// Запрос с чужим адресом в Host заводская программа перенаправляет на свою страницу, поэтому
+// подключаемся к 127.0.0.1, а в Host пишем адрес роутера в домашней сети.
+var hlHost = lanIP()
+
+func lanIP() string {
+	if i, err := net.InterfaceByName("br0"); err == nil {
+		l, _ := i.Addrs()
+		for _, a := range l {
+			if n, ok := a.(*net.IPNet); ok && n.IP.To4() != nil {
+				return n.IP.String()
+			}
+		}
+	}
+	return ""
+}
 
 // Сессия хранится между вызовами: лишние входы заводская страница считает попытками подбора.
 type hilink struct {
@@ -64,6 +81,9 @@ func (h *hilink) do(path string, body any) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if hlHost != "" {
+		r.Host = hlHost
+	}
 	if h.Cookie != "" {
 		r.Header.Set("Cookie", h.Cookie)
 	}
@@ -74,11 +94,16 @@ func (h *hilink) do(path string, body any) ([]byte, error) {
 			h.Tokens = h.Tokens[1:]
 		}
 	}
-	res, err := client(false, 15*time.Second).Do(r)
+	c := client(false, 15*time.Second)
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	res, err := c.Do(r)
 	if err != nil {
 		return nil, fmt.Errorf("заводская программа роутера не отвечает")
 	}
 	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		return nil, fmt.Errorf("заводская страница ответила непонятно (код %d)", res.StatusCode)
+	}
 	h.take(res)
 	b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 	var e struct {

@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/url"
 	"strconv"
 	"strings"
@@ -23,7 +24,7 @@ type Server struct {
 
 const perRemark, perRemarkWL = 3, 30
 
-var protocols = map[string]bool{"vless": true, "vmess": true, "trojan": true, "shadowsocks": true, "hysteria": true}
+var protocols = map[string]bool{"vless": true, "vmess": true, "trojan": true, "shadowsocks": true, "hysteria": true, "wireguard": true}
 
 func str(v any) string { s, _ := v.(string); return s }
 func obj(v any) M      { m, _ := v.(M); return m }
@@ -48,6 +49,10 @@ func isWL(n string) bool {
 // endpoint — адрес, порт и первый пользователь outbound любого вида записи
 func endpoint(o M) (addr string, port int, user M) {
 	s := obj(o["settings"])
+	if l := list(s["peers"]); len(l) > 0 { // wireguard
+		h, p, _ := net.SplitHostPort(str(obj(l[0])["endpoint"]))
+		return h, num(p), s
+	}
 	v := s
 	if l := list(s["vnext"]); len(l) > 0 {
 		v = obj(l[0])
@@ -136,6 +141,8 @@ func link(s string) (M, string, error) {
 		return vmess(rest)
 	case "ss":
 		return ss(s, rest)
+	case "wireguard", "wg":
+		return wireguard(rest)
 	case "vless", "trojan", "hysteria2", "hy2":
 	default:
 		return nil, "", fmt.Errorf("неизвестный вид ссылки: %.12s", scheme)

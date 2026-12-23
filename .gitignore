@@ -2,3 +2,5 @@
 /vendor/
 /installer/base.tgz
 /installer/install.sh
+/.dev/
+/CLAUDE.local.md

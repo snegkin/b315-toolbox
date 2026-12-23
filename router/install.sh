@@ -3,7 +3,7 @@
 #   check | base VERSION | agh | usb | core NAME | finish | remove [all]
 export PATH=/system/bin:/system/xbin:/app/bin:/bin:/sbin
 BB=/system/bin/busybox
-for a in awk sed grep tr head cut cp cat rm mv mkdir rmdir sleep sync chmod tar gzip df tail ls sha256sum pgrep; do eval "$a() { $BB $a \"\$@\"; }"; done
+for a in awk sed grep tr head cut cp cat rm mv mkdir rmdir sleep sync chmod tar gzip df tail ls sha256sum pgrep wc; do eval "$a() { $BB $a \"\$@\"; }"; done
 UP=/online/b315up
 W=/app/webroot
 H=$W/httpd_root
@@ -95,7 +95,16 @@ usb)
   gzip -dc $UP/usb.tgz | tar x -C /online/opt -f - || die "Не хватило места для поддержки дисков"
   [ -f /data/webui/usb ] || echo 0 > /data/webui/usb
   echo OK ;;
-place) # where a VPN core of $2 KB fits
+place) # where a VPN core $3 of $2 KB fits
+  o=/online/b315/$3 # the copy in the internal memory is the one used: update it in place
+  if [ -n "$3" ] && [ -f "$o" ]; then
+    f=$(free /online); s=$(($(wc -c < $o) / 1024))
+    if [ $f -gt $(($2 + 2048)) ]; then echo "DIR /online/b315"; exit 0; fi
+    if [ $((f + s)) -gt $(($2 + 8192)) ]; then # no room for both: the old one goes first
+      for p in $($BB pidof $3); do kill $p; done; sleep 1; rm -f $o; sync; echo "DIR /online/b315"; exit 0
+    fi
+    die "Во внутренней памяти мало места для обновления $3"
+  fi
   if [ "$(free /online)" -gt $(($2 + 8192)) ]; then mkdir -p /online/b315; echo "DIR /online/b315"; exit 0; fi
   [ -x /online/opt/sbin/smbd ] || die "В памяти роутера мало места. Сначала установите поддержку USB-дисков"
   /data/usb_share.sh mount > /dev/null 2>&1

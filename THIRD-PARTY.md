@@ -6,7 +6,7 @@
 |---|---|---|---|
 | agh.tgz | AdGuard Home, сборка linux/armv7 | GPL-3.0 | https://github.com/AdguardTeam/AdGuardHome |
 | agh.tgz | Список AdGuard DNS filter | GPL-3.0 | https://github.com/AdguardTeam/AdGuardSDNSFilter |
-| xray.gz | Xray-core 26.10.29, пакет Entware armv7 | MPL-2.0 | https://github.com/XTLS/Xray-core |
+| xray.gz | Xray-core 26.10.31, сборка из исходников с исправлением `tools/xray-wireguard-32bit.patch` | MPL-2.0 | https://github.com/XTLS/Xray-core |
 | sing-box.gz | sing-box 1.14.11, сборка проекта (docs/BUILD.md) | GPL-3.0 | https://github.com/SagerNet/sing-box |
 | usb.tgz | Samba 4.13.4, пакет Entware | GPL-3.0 | https://www.samba.org |
 | usb.tgz | ntfs-3g, ntfsfix | GPL-2.0 | https://github.com/tuxera/ntfs-3g |

@@ -22,6 +22,16 @@
 
 Samba нужна именно 4.13: версии 4.14 и новее не работают на ядре 3.4 этого роутера.
 
+xray собран из исходников v26.10.31 с исправлением: без него на 32-битных системах он падает при запуске WireGuard.
+
+```
+git clone --depth 1 -b v26.10.31 https://github.com/XTLS/Xray-core && cd Xray-core
+git apply ПУТЬ/tools/xray-wireguard-32bit.patch
+CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -buildvcs=false -ldflags "-s -w -buildid=" -o xray ./main
+```
+
+В sing-box WireGuard не работает: нужна сборка с `with_gvisor`, она на несколько мегабайт больше.
+
 sing-box собран из исходников v1.14.11:
 
 ```

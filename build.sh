@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VENDOR_FROM=1.1.0   # выпуск, из которого берутся чужие программы, если папки vendor нет
+VENDOR_FROM=1.2.0   # выпуск, из которого берутся чужие программы, если папки vendor нет
 REPO=snegkin/b315-toolbox
 die() { echo "Ошибка: $*" >&2; exit 1; }
 

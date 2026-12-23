@@ -311,7 +311,7 @@ func set(f url.Values) {
 		}
 		v := strings.TrimSpace(f.Get("h_" + k))
 		if len(v) > 200 || strings.IndexFunc(v, func(r rune) bool { return r < 32 || r > 126 }) >= 0 {
-			fail("Данные устройства Happ: только латиница, до 200 символов")
+			fail("Данные HWID: только латиница, до 200 символов")
 		}
 		c.Headers[k] = v
 	}
@@ -335,7 +335,15 @@ func set(f url.Values) {
 func addSource(f url.Values) {
 	c := load()
 	n := 0
-	for _, l := range strings.Fields(f.Get("url")) {
+	links := strings.Fields(f.Get("url"))
+	if isConf(f.Get("url")) {
+		l, err := wgConf(f.Get("url"), f.Get("name"))
+		if err != nil {
+			fail("Не удалось разобрать: " + err.Error())
+		}
+		links = []string{l}
+	}
+	for _, l := range links {
 		dup := false
 		for _, s := range c.Sources {
 			dup = dup || s.URL == l

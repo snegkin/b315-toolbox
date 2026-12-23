@@ -51,6 +51,15 @@ func xrayConfig(sv []Server, c *Conf) M {
 			o[k] = v
 		}
 		o["tag"] = s.Tag
+		if s.Proto == "wireguard" { // туннель внутри программы: маршруты роутера она не трогает
+			w := M{"noKernelTun": true}
+			for k, v := range obj(o["settings"]) {
+				if k != "noKernelTun" {
+					w[k] = v
+				}
+			}
+			o["settings"] = w
+		}
 		if t := obj(obj(o["streamSettings"])["tlsSettings"]); t["allowInsecure"] != nil {
 			// из свежего xray настройка убрана: без неё конфиг хотя бы загрузится
 			st, nt := M{}, M{}

@@ -95,9 +95,9 @@ fieldset label{margin:0;color:var(--tx);font-size:15px;display:flex;gap:9px;alig
 <label for="va">Устройства</label><select id="va"><option value="0">Все</option><option value="1">Выбранные</option></select><div id="vd"></div>
 <div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
 <form class="card" id="vh"><h2>Подписки и ссылки</h2><div id="vl"></div>
-<label for="vu">Подписка или ссылка на сервер</label><textarea id="vu" rows="2" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--tx);resize:vertical"></textarea>
-<div class="act"><button type="button" class="l" id="vr">Обновить подписки</button><button class="p">Добавить</button></div><p class="msg bad" role="alert"></p>
-<details><summary>Устройство Happ</summary><p class="mut">Нужно, если подписка привязана к устройству. Данные должны совпадать с устройством, которое уже есть в подписке.</p>
+<label for="vu">Подписка, ссылка на сервер или текст файла WireGuard</label><textarea id="vu" rows="2" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--tx);resize:vertical"></textarea>
+<div class="act"><button type="button" class="l" id="vr">Обновить подписки</button><button type="button" id="vk">Файл .conf</button><input type="file" id="vz" accept=".conf,.txt" hidden><button class="p">Добавить</button></div><p class="msg bad" role="alert"></p>
+<details><summary>Данные HWID</summary><p class="mut">Нужно, если подписка привязана к устройству. Данные должны совпадать с устройством, которое уже есть в подписке.</p>
 <label for="h_hwid" id="hh">HWID</label><input id="h_hwid" autocomplete="off"><label for="h_ua">User-Agent</label><input id="h_ua" autocomplete="off" placeholder="Happ/4.13.0/Android/…">
 <label for="h_os">Система</label><input id="h_os" autocomplete="off" placeholder="Android"><label for="h_ver">Версия системы</label><input id="h_ver" autocomplete="off"><label for="h_model">Модель</label><input id="h_model" autocomplete="off"><label for="h_locale">Язык</label><input id="h_locale" autocomplete="off" placeholder="ru">
 <div class="act"><button type="button" id="hs">Сохранить устройство</button></div></details></form></div>
@@ -117,7 +117,7 @@ fieldset label{margin:0;color:var(--tx);font-size:15px;display:flex;gap:9px;alig
 <div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
 <form class="card" id="uf"><h2>USB-диск в сети</h2><p class="big" id="us">…</p><dl id="ul"></dl>
 <label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin-top:0"><input type="checkbox" id="uc">Общий доступ</label>
-<label for="upw" id="uh">Пароль диска, от 8 символов</label><input id="upw" type="password" autocomplete="new-password">
+<label for="upw" id="uh">Пароль диска, от 4 символов</label><input id="upw" type="password" autocomplete="new-password">
 <p class="mut" id="ut"></p>
 <div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
 <form class="card" id="rf"><h2>Перезагрузка по расписанию</h2><p class="big" id="rs">…</p>
@@ -291,7 +291,9 @@ $('vf').oninput=()=>{ed.vf=true};
 $('vf').onsubmit=async e=>{e.preventDefault();const m=$('vf').querySelector('.msg'),b=$('vf').querySelector('button.p'),L=[...$('vd').querySelectorAll('input:checked')].map(i=>i.value);m.textContent='';
  if($('va').value==='1'&&!L.length){m.textContent='Выберите хотя бы одно устройство';return}b.disabled=true;
  try{await api('vpnset',{on:$('vo').checked?1:0,core:$('vc').value,only_wl:$('vw').value,block:$('vb').value,devs:$('va').value==='1'?L.join(','):''});ed.vf=false;toast('Сохранено');load()}catch(x){m.textContent=x.message}b.disabled=false};
-$('vh').onsubmit=async e=>{e.preventDefault();const m=$('vh').querySelector('.msg'),b=$('vh').querySelector('button.p');m.textContent='';b.disabled=true;try{await api('vpnadd',{url:$('vu').value});$('vu').value='';toast('Добавлено');load()}catch(x){m.textContent=x.message}b.disabled=false};
+$('vh').onsubmit=async e=>{e.preventDefault();const m=$('vh').querySelector('.msg'),b=$('vh').querySelector('button.p');m.textContent='';b.disabled=true;try{await api('vpnadd',{url:$('vu').value,name:/\[interface\]/i.test($('vu').value)?vn:''});$('vu').value='';vn='';toast('Добавлено');load()}catch(x){m.textContent=x.message}b.disabled=false};
+let vn='';$('vk').onclick=()=>$('vz').click();
+$('vz').onchange=async()=>{const f=$('vz').files[0];if(!f)return;if(f.size>12000)toast('Файл слишком большой');else{$('vu').value=await f.text();vn=f.name.replace(/\.[^.]*$/,'').slice(0,60)}$('vz').value=''};
 $('vr').onclick=()=>vact('vpnupdate',{},'Подписки обновляются',$('vr'));
 for(const k of ['hwid','ua','os','ver','model','locale'])$('h_'+k).oninput=()=>{ed.hd=true};
 $('hs').onclick=async()=>{const o={};for(const k of ['hwid','ua','os','ver','model','locale'])o['h_'+k]=$('h_'+k).value;if(await vact('vpnset',o,'Сохранено',$('hs'))){ed.hd=false;$('h_hwid').value='';load()}};
@@ -305,7 +307,7 @@ function extra(d){
 function disks(d){const gb=k=>(k/1048576).toFixed(1).replace('.',',')+' ГБ';
  $('us').textContent=!d.on?'Выключен':d.disks.length?(d.run?'Работает':'Запускается…'):d.plugged?'Диск не подключён или извлечён':'Диск не вставлен';$('us').className='big '+(d.on&&d.run&&d.disks.length?'ok':'');
  const l=$('ul');l.textContent='';for(const x of d.disks){const a=document.createElement('dt'),b=document.createElement('dd'),e=document.createElement('button');a.textContent=x.dev;b.textContent='свободно '+gb(x.free)+' из '+gb(x.size)+(x.ro?', только чтение':'')+' ';e.type='button';e.textContent='Извлечь';e.onclick=async()=>{e.disabled=true;try{await api('usbeject',{dev:x.dev});toast('Диск можно вынимать')}catch(y){toast(y.message)}load()};b.append(e);l.append(a,b)}
- $('uh').textContent=d.pw?'Новый пароль, пусто = не менять':'Пароль диска, от 8 символов';
+ $('uh').textContent=d.pw?'Новый пароль, пусто = не менять':'Пароль диска, от 4 символов';
  $('ut').textContent='Адрес \\\\'+d.ip+'\\usb, на Mac и Linux smb://'+d.ip+'/usb. Логин usb. Диски FAT32, NTFS и exFAT.'+(d.disks.some(x=>x.ro)?' Диск только для чтения: Windows на нём в гибернации или файлы повреждены. Полностью выключите Windows или проверьте диск на компьютере.':'');
  if(!ed.uf)$('uc').checked=!!d.on}
 for(const [f,a,g] of [['uf','usbset',()=>{const o={on:$('uc').checked?1:0,pass:$('upw').value};return o}],['tf','agh',()=>({on:$('gc').checked?1:0,allow:$('ga').value})],['tl','ttl',()=>({on:$('lc').checked?1:0,val:$('lv').value.trim()})],['rf','autoreboot',()=>({on:$('rc').checked?1:0,time:$('rv').value})]]){

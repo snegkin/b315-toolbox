@@ -343,7 +343,7 @@ a=usbset)
   [ $v = 0 ] || [ -x /online/opt/sbin/smbd ] || err "Samba не установлена"
   pw=$(arg pass)
   if [ -n "$pw" ]; then
-    [ ${#pw} -ge 8 ] || err "Пароль диска: от 8 символов"
+    [ ${#pw} -ge 4 ] || err "Пароль диска: от 4 символов"
     [ ${#pw} -le 128 ] || err "Слишком длинный пароль"
     printf '%s\n' "$pw" | /data/usb_share.sh passwd || err "Не удалось сохранить пароль"
   fi
