@@ -11,7 +11,11 @@ GONE=/var/usb_eject
 DEVS="${DEVS:-/dev/block/sd[a-z] /dev/block/sd[a-z][0-9]*}"
 on() { [ "$(cat $D/usb 2>/dev/null)" = 1 ] && [ -s $D/smbpasswd ]; }
 # the VPN runs its core from the drive: keep it mounted even with sharing off
-need() { on || $BB grep -q '"url"' $D/vpn/conf.json 2>/dev/null; }
+need() {
+  on && return
+  [ -x /online/b315/xray ] && [ -x /online/b315/sing-box ] && return 1
+  $BB grep -q '"url"' $D/vpn/conf.json 2>/dev/null
+}
 opt() { [ -e /opt ] || $BB ln -s /online/opt /opt; $BB mkdir -p $M $V; }
 smbpids() { $BB pgrep -f '^/opt/sbin/smbd '; }
 fstype() {

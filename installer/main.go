@@ -10,6 +10,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -89,25 +91,32 @@ func main() {
 	fmt.Printf("B315 Toolbox %s — установка на Huawei B315s-22\n\n", version)
 
 	tries := 0
-	r, err := connect(*host, func() string {
+	login := func() string {
 		if tries++; *pw != "" && tries == 1 {
 			return *pw
 		}
 		return ask("Пароль страницы управления: ")
-	})
+	}
+	r, err := connect(*host, login)
 	if errors.Is(err, errAuth) {
 		must(err, "Не удалось войти в роутер")
 	}
 	if err != nil {
-		fmt.Printf("Роутер %s не открыл telnet (%v).\n", *host, err)
-		fmt.Println("Проверьте, что компьютер подключён к роутеру, а на роутере стоит модифицированная прошивка с открытым telnet.")
-		finish(1)
+		offerUnlock(*host, err)
+		r, err = connect(*host, login)
+		must(err, "Прошивка записана, но telnet не открылся. Перезагрузите роутер и запустите программу снова")
 	}
 	_, err = r.run("/system/bin/busybox mkdir -p "+up+"; /system/bin/busybox chmod 700 "+up, 10*time.Second)
 	must(err, "Нет связи с роутером")
 	_, err = r.send(bytes.NewReader(script), int64(len(script)), up+"/install.sh", "")
 	must(err, "Не удалось передать файлы")
 	info, err := r.step("check", 30*time.Second)
+	if err != nil && strings.Contains(err.Error(), "Нужна модифицированная") && !auto {
+		// прошивка уже открыта, не хватает только модифицированной страницы
+		offerUnlock(*host, err)
+		fmt.Println("Запустите программу ещё раз, чтобы поставить B315 Toolbox.")
+		finish(0)
+	}
 	if err != nil {
 		r.run("/system/bin/busybox rm -rf "+up, 10*time.Second)
 	}
@@ -164,6 +173,35 @@ func main() {
 		}
 	}
 	install(r, todo)
+}
+
+// offerUnlock — telnet закрыт или страница заводская: объяснить почему и предложить подготовить роутер
+func offerUnlock(host string, why error) {
+	c := &http.Client{Timeout: 6 * time.Second}
+	if x, err := c.Get("http://" + net.JoinHostPort(host, "5080") + "/cgi-bin/api.cgi?a=hello"); err == nil {
+		b, _ := io.ReadAll(io.LimitReader(x.Body, 4096))
+		x.Body.Close()
+		if strings.Contains(string(b), `"setup"`) {
+			fmt.Printf("B315 Toolbox уже стоит, но telnet закрыт. Включите его в разделе «Доступ» на http://%s:5080 и запустите программу снова.\n", host)
+			finish(1)
+		}
+	}
+	x, err := c.Get("http://" + host + "/api/webserver/SesTokInfo")
+	if err != nil {
+		fmt.Printf("Роутер %s не отвечает (%v). Проверьте, что компьютер подключён к нему.\n", host, why)
+		finish(1)
+	}
+	x.Body.Close()
+	fmt.Println("Роутер работает на заводской прошивке или telnet в нём закрыт.")
+	if auto {
+		fmt.Println("Подготовка роутера возможна только с вопросами: запустите программу без параметров.")
+		finish(1)
+	}
+	fmt.Println("Программа может записать модифицированную прошивку через обычное обновление, без вскрытия корпуса.")
+	if !yes("Подготовить роутер?") {
+		finish(1)
+	}
+	must(unlock(host), "Подготовка не выполнена")
 }
 
 func or(a, b string) string {

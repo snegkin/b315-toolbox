@@ -28,4 +28,4 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath \
 - `router/web`: страница и её API (busybox httpd, порт 5080).
 - `router/install.sh`: установка и удаление, выполняется на роутере.
 - `b315ctl`: помощник на Go для подписок и настроек VPN, SMS и AT-команд.
-- `installer`: установщик для компьютера. Проверка передачи на живом роутере: `B315_HOST=192.168.8.1 go test -run Live -v .`
+- `installer`: установщик для компьютера, в `unlock.go` подготовка роутера с заводской прошивкой. Проверка передачи на живом роутере: `B315_HOST=192.168.8.1 go test -run Live -v .`
