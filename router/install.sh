@@ -67,6 +67,7 @@ base)
   rw $W
   mkdir -p $H/cgi-bin
   cp $B/index.html $H/index.html && cp $B/api.cgi $H/cgi-bin/api.cgi || { ro $W; die "Не удалось записать страницу"; }
+  [ -s $B/changelog.txt ] && cp $B/changelog.txt $H/changelog.txt && chmod 644 $H/changelog.txt
   chmod 644 $H/index.html; chmod 755 $H/cgi-bin/api.cgi
   cp $W/webui_init.sh $UP/init
   [ -n "$(tail -c 1 $UP/init)" ] && echo >> $UP/init
@@ -164,7 +165,7 @@ remove)
   # open telnet as the firmware does
   rm -f /data/webui/access
   rw $W; cat $O/webui_init.sh > $W/webui_init.sh
-  rm -f $H/cgi-bin/api.cgi $H/index.html; [ -f $O/index.html ] && cp $O/index.html $H/index.html
+  rm -f $H/cgi-bin/api.cgi $H/index.html $H/changelog.txt; [ -f $O/index.html ] && cp $O/index.html $H/index.html
   [ -s $O/main.js.gz ] && cat $O/main.js.gz > $MJ; ro $W
   [ -s $O/fix_ttl ] && { rw /system; cat $O/fix_ttl > /system/etc/fix_ttl; ro /system; }
   for s in $SCRIPTS; do rm -f /data/$s.sh; done

@@ -67,6 +67,8 @@ sync_dns() { # send DNS of the LAN to the filter only while it works
     $BB rm -f /var/agh_ok; /data/firewall_web.sh apply
   fi
 }
+min() { h=${1%:*}; m=${1#*:}; echo $((${h#0} * 60 + ${m#0})); }
+hour() { [ $((($(min $2) - $(min ${1:-03:00}) + 1440) % 1440)) -lt 60 ]; } # is $2 within an hour after $1
 case "$1" in
   agh) # settings changed
     $BB rm -f /var/agh_ok; /data/firewall_web.sh apply
@@ -87,11 +89,10 @@ case "$1" in
         read -r u z < /proc/uptime
         if [ "${u%%.*}" -gt 600 ]; then [ -x /data/entware.sh ] && /data/entware.sh halt; sync; atc 'AT^RESET'; $BB sleep 25; reboot; fi
       fi
-      # updates by the schedule: once at night, between 3 and 4
-      h=$($BB date +%H)
-      if [ "$h" = 03 ]; then
-        [ -n "$night" ] || { night=1; [ -s $D/update ] && ( /data/update.sh auto < /dev/null > /dev/null 2>&1 & ); }
-      else night=; fi
+      # updates by the schedule: once within an hour after the chosen time
+      if hour "$(cat $D/update.time 2>/dev/null)" "$($BB date +%H:%M)"; then
+        [ -n "$upd" ] || { upd=1; ( /data/update.sh auto < /dev/null > /dev/null 2>&1 & ); }
+      else upd=; fi
       $BB sleep 10
     done ;;
 esac

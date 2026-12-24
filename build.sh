@@ -29,6 +29,8 @@ if [ $PUBLISH = 1 ]; then # всё, что может помешать, пров
   git fetch -q --tags origin main
   [ -z "$(git rev-list HEAD..origin/main)" ] || die "на GitHub есть новые коммиты, сначала git pull"
   [ -z "$(git tag -l "v$V")" ] || die "версия $V уже выпущена"
+  P=$(head -n 1 b315ctl/parts.txt)
+  [ "$P" = "$V" ] || gh release view "v$P" --repo "$REPO" --json assets -q '.assets[].name' | grep -qx xray.gz || die "в выпуске $P нет программ для страницы: поставьте $V первой строкой b315ctl/parts.txt"
 fi
 
 KEY=${B315_UPDATE_KEY:-private/update.key}   # подпись обновлений; папка private не в git
@@ -38,8 +40,10 @@ sign_update() { # описание обновления и подпись
 import hashlib, json, sys
 b = open("dist/b315-router.tgz", "rb").read()
 v, m, n = sys.argv[1:]
-json.dump({"v": v, "min": m, "sha256": hashlib.sha256(b).hexdigest(), "size": len(b), "notes": n}, open("dist/update.json", "w"), ensure_ascii=False)
+log = "## " + "\n## ".join(open("CHANGELOG.md", encoding="utf-8").read().split("\n## ")[1:6]) # последние пять версий
+json.dump({"v": v, "min": m, "sha256": hashlib.sha256(b).hexdigest(), "size": len(b), "notes": n, "log": log.strip()}, open("dist/update.json", "w"), ensure_ascii=False)
 PY
+  [ "$(wc -c < dist/update.json)" -le 15000 ] || die "update.json больше 15 КБ: роутер принимает до 16. Сократите CHANGELOG.md"
   openssl pkeyutl -sign -inkey "$KEY" -rawin -in dist/update.json | base64 -w0 > dist/update.sig
 }
 if [ -f "$KEY" ]; then
@@ -74,6 +78,13 @@ if command -v node > /dev/null; then
 else echo "Нет node: скрипт страницы не проверен"; fi
 mkdir -p "$T/base" dist
 cp router/scripts/*.sh router/web/index.html router/web/api.cgi router/web/stock-link.js vendor/ca.crt "$T/base/"
+cp CHANGELOG.md "$T/base/changelog.txt"
+grep -q "^## $V\$" CHANGELOG.md || { [ $PUBLISH = 0 ] || die "в CHANGELOG.md нет раздела «## $V»"; echo "В CHANGELOG.md нет раздела «## $V»"; }
+# программы, которые страница скачивает из выпуска PARTS, должны совпадать с vendor
+PARTS=$(head -n 1 b315ctl/parts.txt)
+sed 1d b315ctl/parts.txt | while read -r _ f h n _; do
+  [ "$(sha256sum < "vendor/$f")" = "$h  -" ] && [ "$(wc -c < "vendor/$f")" = "$n" ] || { echo "vendor/$f не совпадает с b315ctl/parts.txt: обновите там суммы и номер выпуска"; exit 1; }
+done
 (cd b315ctl && go vet . && go test . && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags "-s -w" -o "$T/base/b315ctl" .)
 tar --owner=0 --group=0 --numeric-owner --sort=name -C "$T" -cf - base | gzip -9n > installer/base.tgz
 cp router/install.sh installer/install.sh
@@ -122,6 +133,7 @@ sign_update "$NOTES"
 git add -A
 git diff --cached --quiet || git commit -q -m "$V: $NOTES"
 git push -q origin main
+EXTRA=(); [ "$PARTS" != "$V" ] || EXTRA=(vendor/agh.tgz vendor/usb.tgz vendor/entware.tgz vendor/xray.gz vendor/sing-box.gz)
 gh release create "v$V" "dist/$N-linux.tar.gz" "dist/$N-windows.zip" dist/SHA256SUMS \
-  dist/b315-router.tgz dist/update.json dist/update.sig \
-  --repo "$REPO" --target "$(git rev-parse HEAD)" --title "$V" --notes "$NOTES"
+  dist/b315-router.tgz dist/update.json dist/update.sig "${EXTRA[@]}" \
+  --repo "$REPO" --target "$(git rev-parse HEAD)" --title "$V" --notes "$(awk -v v="$V" '/^## /{p=($2==v);next} p' CHANGELOG.md)"

@@ -37,6 +37,7 @@ type release struct {
 	Sum   string `json:"sha256"`
 	Size  int64  `json:"size"`
 	Notes string `json:"notes"`
+	Log   string `json:"log"` // последние разделы CHANGELOG.md
 }
 
 var (
@@ -127,7 +128,7 @@ func upCheck() (M, error) {
 		return nil, err
 	}
 	c := curVer()
-	return M{"cur": c, "new": r.V, "newer": newer(r.V, c), "full": newer(r.Min, c), "notes": r.Notes}, nil
+	return M{"cur": c, "new": r.V, "newer": newer(r.V, c), "full": newer(r.Min, c), "notes": r.Notes, "log": r.Log}, nil
 }
 
 // upGet — скачать и проверить архив, вернуть версию

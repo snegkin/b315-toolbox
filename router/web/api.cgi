@@ -352,7 +352,8 @@ a=extra)
   v=$(cat $DATA/ttl 2>/dev/null); [ -n "$v" ] || v=0
   g=0; if [ "$(cat $DATA/agh 2>/dev/null)" = 1 ]; then g=1; [ -f /var/agh_ok ] && g=2; fi
   l=$([ -f $DATA/agh_allow ] && awk '{printf "%s\"%s\"",(NR>1?",":""),$1}' $DATA/agh_allow)
-  out "{\"ttl\":$v,\"agh\":$g,\"allow\":[$l],\"reboot\":\"$(cat $DATA/reboot 2>/dev/null)\",\"clock\":\"$($BB date +%H:%M)\"}" ;;
+  h=0; [ -x /online/agh/AdGuardHome ] && h=1
+  out "{\"have\":$h,\"ttl\":$v,\"agh\":$g,\"allow\":[$l],\"reboot\":\"$(cat $DATA/reboot 2>/dev/null)\",\"clock\":\"$($BB date +%H:%M)\"}" ;;
 
 a=smslist|a=smssend|a=smsdel|a=smsread)
   csrf; [ -x $CTL ] || err "Программа b315ctl не установлена"
@@ -411,7 +412,8 @@ a=usb)
   s=0; [ -s $DATA/smbpasswd ] && s=1
   l=$($BB df -k | awk '{if(NF==1){getline x; $0=$0" "x} if($6 ~ /^\/mnt\/usb\/[a-z0-9]+$/){n=$6; sub(/.*\//,"",n); printf "%s{\"dev\":\"%s\",\"size\":%d,\"free\":%d,\"ro\":%d}",(c++?",":""),n,$2,$4,(index(ro," " n " ")>0)}}' ro=" $(awk '$2 ~ /^\/mnt\/usb\// && $4 ~ /^ro(,|$)/ {n=$2; sub(/.*\//,"",n); printf "%s ",n}' /proc/mounts)")
   p=$(ls /dev/block/sd* 2>/dev/null | head -n 1); [ -n "$p" ] && p=1 || p=0
-  out "{\"on\":$o,\"run\":$r,\"pw\":$s,\"plugged\":$p,\"ip\":\"$ROUTER\",\"disks\":[$l]}" ;;
+  h=0; [ -x /online/opt/sbin/smbd ] && h=1
+  out "{\"have\":$h,\"on\":$o,\"run\":$r,\"pw\":$s,\"plugged\":$p,\"ip\":\"$ROUTER\",\"disks\":[$l]}" ;;
 
 a=usbset)
   csrf; v=$(arg on); case "$v" in 0|1) ;; *) err "Неверная настройка" ;; esac
@@ -444,23 +446,33 @@ a=ent)
 
 a=places)
   need; [ -x /data/move.sh ] || out '{"none":1}'
-  m=""; moving && m=$(cut -d' ' -f2,3 /var/move/job)
+  m=""; moving && m=$(cut -d' ' -f2-4 /var/move/job)
+  k=""; for x in /sys/block/sd[a-z]; do # сами флешки, даже если не открываются
+    [ -d $x ] || continue
+    k="${k:+$k,}{\"dev\":\"${x##*/}\",\"size\":$(($(cat $x/size) / 2)),\"name\":\"$(cat $x/device/vendor $x/device/model 2>/dev/null | tr -cd 'A-Za-z0-9 ._-' | awk '{$1=$1; print}')\",\"parts\":$(ls -d $x/${x##*/}[0-9]* 2>/dev/null | $BB wc -l)}"
+  done
   # флешка вставлена, но не подключена
   p=0; for x in /dev/block/sd[a-z]*; do [ -b "$x" ] && p=1; done
-  [ -n "$m" ] || w=$(/data/move.sh space | awk '{gsub(/[^A-Za-z0-9 -]/,"")} $1=="INT"{f=$2+0} $1=="USB"{u=(u?u ",":"") "{\"dev\":\"" $2 "\",\"free\":" $3+0 "}"} $1=="AT"{i[$2]="{\"n\":\"" $2 "\",\"at\":\"" $3 "\",\"size\":" $4+0 "}"} END{for(k in i) l=(l?l ",":"") i[k]; printf ",\"free\":%d,\"usb\":[%s],\"items\":[%s]",f,u,l}')
-  out "{\"plug\":$p,\"job\":\"$m\",\"result\":\"$(head -n 1 /var/move/result 2>/dev/null)\",\"error\":\"$(head -n 1 /var/move/error 2>/dev/null | tr -d '"\\')\"$w}" ;;
+  [ -n "$m" ] || q=$($CTL part list)
+  [ -n "$m" ] || w=$(/data/move.sh space | awk '{gsub(/[^A-Za-z0-9 -]/,"")} $1=="INT"{f=$2+0} $1=="USB"{u=(u?u ",":"") "{\"dev\":\"" $2 "\",\"free\":" $3+0 "}"} $1=="SIZE"{z=(z?z ",":"") "\"" $2 "\":" $3+0} $1=="AT"{i[$2]="{\"n\":\"" $2 "\",\"at\":\"" $3 "\",\"size\":" $4+0 "}"} END{for(k in i) l=(l?l ",":"") i[k]; printf ",\"free\":%d,\"total\":{%s},\"usb\":[%s],\"items\":[%s]",f,z,u,l}')
+  out "{\"parts\":${q:-null},\"disks\":[$k],\"pct\":\"$(head -n 1 /var/move/pct 2>/dev/null | tr -cd 0-9)\",\"plug\":$p,\"job\":\"$m\",\"result\":\"$(head -n 1 /var/move/result 2>/dev/null)\",\"error\":\"$(head -n 1 /var/move/error 2>/dev/null | tr -d '"\\')\"$w}" ;;
 
 a=placemount)
   csrf; lock; /data/usb_share.sh mount < /dev/null > /dev/null 2>&1; out '{"ok":1}' ;;
 
 a=move)
   csrf; n=$(arg name); t=$(arg to)
-  case "$n" in entware|xray|sing-box) ;; *) err "Неизвестная программа" ;; esac
-  case "$t" in ""|*[!a-z0-9]*) err "Неизвестное место" ;; esac
+  w=$(arg what); case "$w" in ""|add|del|format) ;; *) err "Неизвестное действие" ;; esac
+  if [ "$w" = format ]; then
+    case "$n" in sd[a-z]) [ -d /sys/block/$n ] ;; *) false ;; esac || err "Флешка не найдена"
+  else case "$n" in entware|xray|sing-box) ;; agh|usb) [ -n "$w" ] || err "Эта программа работает только из внутренней памяти"; [ $w = del ] || [ "$t" = int ] || err "Эта программа работает только из внутренней памяти" ;; *) err "Неизвестная программа" ;; esac; fi
+  case "$w" in del|format) t=- ;; esac
+  case "$t" in -) ;; ""|*[!a-z0-9]*) err "Неизвестное место" ;; esac
+  [ -f /var/update/job ] && [ -d "/proc/$(cat /var/update/job)" ] && err "Дождитесь окончания обновления"
   moving && err "Дождитесь окончания переноса"
   [ -f /var/entware/job ] && err "Дождитесь окончания установки пакета"
   $BB mkdir -p /var/move; rm -f /var/move/result /var/move/error
-  /data/move.sh job "$n" "$t" < /dev/null > /dev/null 2>&1 &
+  /data/move.sh job "$n" "$t" $w < /dev/null > /dev/null 2>&1 &
   out '{"ok":1}' ;;
 
 a=entset)
@@ -523,8 +535,9 @@ a=agh)
 a=update) # state of the updater
   need; U=/var/update; j=""
   [ -f $U/job ] && [ -d "/proc/$(cat $U/job)" ] && j=$(cat $U/step 2>/dev/null)
-  c=$(cat $U/check 2>/dev/null); d=$(cat $DATA/update 2>/dev/null); case "$d" in 7|30) ;; *) d=0 ;; esac
-  out "{\"cur\":\"$(cat /online/b315/version 2>/dev/null)\",\"job\":\"$j\",\"days\":$d,\"error\":\"$(cat $U/error 2>/dev/null)\",\"done\":\"$(cat $U/done 2>/dev/null)\",\"check\":${c:-null}}" ;;
+  c=$(cat $U/check 2>/dev/null); d=$(cat $DATA/update 2>/dev/null); case "$d" in 0|7|30) ;; *) d=30 ;; esac
+  t=$(cat $DATA/update.time 2>/dev/null); [ -n "$t" ] || t=03:00
+  out "{\"cur\":\"$(cat /online/b315/version 2>/dev/null)\",\"job\":\"$j\",\"days\":$d,\"time\":\"$t\",\"clock\":\"$($BB date +%H:%M)\",\"error\":\"$(cat $U/error 2>/dev/null)\",\"done\":\"$(cat $U/done 2>/dev/null)\",\"check\":${c:-null}}" ;;
 a=updrun)
   csrf; w=$(arg what); case "$w" in check|install) ;; *) err "Неизвестное действие" ;; esac
   [ -x /data/update.sh ] && [ -x $CTL ] || err "Обновите страницу установщиком с компьютера"
@@ -533,7 +546,10 @@ a=updrun)
   /data/update.sh $w < /dev/null > /dev/null 2>&1 &
   out '{"ok":1}' ;;
 a=updauto)
-  csrf; case "$(arg days)" in 0) rm -f $DATA/update ;; 7|30) arg days > $DATA/update; sync ;; *) err "Неверный срок" ;; esac
+  csrf; d=$(arg days); t=$(arg time)
+  case "$d" in 0|7|30) ;; *) err "Неверный срок" ;; esac
+  case "$t" in [01][0-9]:[0-5][0-9]|2[0-3]:[0-5][0-9]) ;; *) err "Время в виде 04:30" ;; esac
+  echo $d > $DATA/update; echo $t > $DATA/update.time; sync
   out '{"ok":1}' ;;
 a=autoreboot)
   csrf

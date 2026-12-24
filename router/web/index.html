@@ -18,7 +18,7 @@ aside{background:var(--side);color:var(--sidetx);padding:22px 12px;display:flex;
 aside b{color:#fff;font-size:17px;padding:0 12px 18px}
 aside button,aside a{background:none;border:0;color:inherit;text-align:left;padding:10px 12px;border-radius:6px;text-decoration:none}
 aside button:hover,aside a:hover{background:#ffffff14}aside button.on{background:#ffffff22;color:#fff}
-aside .sp{flex:1}
+aside .sp{flex:1}#vnb.new::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4cc38a;margin-left:8px;vertical-align:middle}.log ul{margin:6px 0 18px;padding-left:20px}.log li{margin:4px 0}.log h3{margin:0;font-size:16px}
 main{padding:28px;max-width:1080px;width:100%;min-width:0}
 h1{font-size:23px;font-weight:600;margin:0 0 20px}h2{font-size:16px;font-weight:600;margin:0 0 12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
@@ -39,9 +39,12 @@ fieldset{border:0;padding:0;margin:16px 0 0;display:grid;grid-template-columns:1
 fieldset label{margin:0;color:var(--tx);font-size:15px;display:flex;gap:9px;align-items:center}input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:none}
 #cl dd{white-space:nowrap}
 tr.sel td{background:var(--soft)}tr.sel td.n{box-shadow:inset 4px 0 var(--acc);font-weight:600}.cur{display:inline-block;padding:8px 14px;border-radius:6px;background:var(--acc);color:var(--acctx);font-weight:600}
+:root{--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac}@media(prefers-color-scheme:dark){:root{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b}}
+.st{margin:0 0 16px}.st p{margin:0 0 6px;display:flex;justify-content:space-between;gap:0 12px;flex-wrap:wrap}.st i{display:flex;gap:2px;height:12px;border-radius:4px;background:var(--line);overflow:hidden}.st i b{min-width:3px;flex:none}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;box-sizing:border-box}
 .m{margin-bottom:13px}.m div{display:flex;justify-content:space-between}.m i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.m i b{display:block;height:100%;background:var(--acc)}
-button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px;min-width:160px;box-shadow:0 6px 24px #0004}#mn button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px}#mn button:hover,#mn button:focus-visible{background:var(--soft)}
-#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:8px;max-width:92vw}
+button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px;min-width:160px;box-shadow:0 6px 24px #0004}#mn button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px}#mn button:disabled{opacity:.55}#mn button:hover,#mn button:focus-visible{background:var(--soft)}
+#mi{grid-template-columns:1fr auto}#mi dd{white-space:nowrap}#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:8px;max-width:92vw}
+@media(min-width:721px){aside{position:sticky;top:0;height:100vh;box-sizing:border-box;overflow-y:auto}}
 @media(max-width:720px){#app{display:block}aside{flex-direction:row;overflow-x:auto;padding:8px}aside b,aside .sp{display:none}aside button,aside a{white-space:nowrap}main{padding:18px 14px}}
 .ch{position:relative;margin-top:18px}.ch svg{display:block;width:100%;height:170px;touch-action:pan-y}.ch line{stroke:var(--line)}.ch text{fill:var(--mut);font-size:12px}.ch path{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}.ch circle{fill:var(--acc);stroke:var(--card);stroke-width:2}.ch .x{stroke:var(--mut)}.ch .t{stroke:var(--mut);stroke-dasharray:3 4}
 .ch p{margin:0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.ch p b{font-size:19px;font-weight:600}
@@ -52,7 +55,7 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 <button class="p" id="lb"></button><p class="msg bad" id="lm" role="alert"></p></form></div>
 <div id="app" hidden><aside><b>B315s-22</b>
 <button data-t="home">Главная</button><button data-t="modem">Модем</button><button data-t="ant">Антенны</button><button data-t="sms">SMS и USSD</button><button data-t="net">Домашняя сеть</button><button data-t="fw">Файрвол</button><button data-t="vpn">VPN</button><button data-t="ext">Дополнения</button><button data-t="ent">Entware</button><button data-t="atc">AT-команды</button><button data-t="sys">Доступ</button>
-<span class="sp"></span><a id="old" href="/">Заводской интерфейс</a><button id="lo">Выйти</button></aside>
+<span class="sp"></span><a id="old" href="/">Заводской интерфейс</a><button data-t="ver" id="vnb">Обновление</button><button id="lo">Выйти</button></aside>
 <main>
 <section id="home"><h1>Главная</h1><div class="cards">
 <div class="card"><h2>Интернет</h2><p class="big" id="inet">Загрузка…</p><dl><dt>SIM-карта</dt><dd id="sim">Загрузка…</dd><dt>Номер</dt><dd><span id="snum">—</span> <button type="button" id="sne" hidden style="padding:2px 9px;margin-left:6px">Изменить</button></dd><dt>IP-адрес</dt><dd id="wip">—</dd><dt>Принято</dt><dd id="rx">Загрузка…</dd><dt>Отправлено</dt><dd id="tx">Загрузка…</dd></dl></div>
@@ -71,8 +74,7 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 <div id="ki"><label for="kb">Диапазон</label><select id="kb"></select><label for="kp">PCI</label><input id="kp" inputmode="numeric" autocomplete="off" required>
 <label for="kq">Частота приёма, МГц</label><input id="kq" inputmode="decimal" autocomplete="off" required></div>
 <div class="act"><button type="button" class="l" id="kc">Текущая сота</button><button type="button" id="ku">Снять закрепление</button><button class="p" id="kg">Закрепить</button></div><p class="msg bad" id="km" role="alert"></p></form>
-<div class="card"><h2>Сведения о модеме</h2><dl id="mi"></dl></div>
-<div class="card" id="slc"><h2>Привязка к оператору</h2><p class="big" id="sls">Загрузка…</p><p class="mut" id="slh"></p><div class="act" id="sla" hidden><button type="button" class="p" id="slb">Снять привязку</button></div><p class="msg bad" id="slm" role="alert"></p></div>
+<div class="card"><h2>Сведения о модеме</h2><dl id="mi"></dl><div id="sla" hidden><p class="mut">Работают только SIM-карты одного оператора. Привязку можно снять без кода, IMEI не меняется.</p><div class="act"><button type="button" class="p" id="slb">Снять привязку</button></div><p class="msg bad" id="slm" role="alert"></p></div></div>
 <div class="card" id="nc"><h2>Точка доступа (APN)</h2><p class="mut" id="nl">Загрузка…</p>
 <div id="nb" hidden><label for="ns" style="margin-top:0">Какую использовать</label><select id="ns"></select><p class="mut" id="ni"></p><div class="act"><button type="button" class="l" id="nx">Удалить</button><button type="button" class="p" id="nu">Использовать</button></div>
 <details style="margin-top:16px"><summary style="cursor:pointer">Добавить точку доступа</summary><form id="nf"><label for="na">APN</label><input id="na" maxlength="63" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="internet" required><label for="nn">Название, латиницей</label><input id="nn" maxlength="20" autocomplete="off" placeholder="Как APN">
@@ -140,6 +142,12 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 <p class="mut" id="ew" role="status"></p><pre id="eo" hidden style="margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto"></pre></div></div>
 <div id="ek" style="margin-top:22px"><h2>Найти пакет</h2><form class="card" id="eq"><label for="ey" style="margin-top:0">Название или слово из описания, латиницей</label><input id="ey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mc" required>
 <div class="act"><button class="p">Найти</button></div><p class="msg" role="status"></p><div id="er"></div></form></div></section>
+<section id="ver" hidden><h1>Обновление</h1><div class="cards"><div class="card" id="upc"><h2>Версия</h2><p class="big" id="upv">Загрузка…</p><p class="mut" id="upt" role="status"></p>
+<div class="log" id="upn" hidden></div><div class="act"><button type="button" id="upk">Проверить</button><button type="button" class="p" id="upi" hidden>Обновить</button></div></div>
+<form class="card" id="upf"><h2>Обновлять само</h2><label for="upd" style="margin-top:0">Как часто</label><select id="upd"><option value="0">Никогда</option><option value="7">Раз в неделю</option><option value="30">Раз в месяц</option></select>
+<label for="upm">Время</label><input id="upm" type="time" required><p class="mut" id="uph"></p>
+<div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form></div>
+<div class="card log" style="margin-top:22px"><h2>Список изменений</h2><div id="upl">Загрузка…</div></div></section>
 <section id="ext" hidden><h1>Дополнения</h1><div class="cards">
 <form class="card" id="tf"><h2>Блокировка рекламы</h2><p class="big" id="gs">Загрузка…</p>
 <label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin-top:0"><input type="checkbox" id="gc">AdGuard Home</label>
@@ -156,12 +164,8 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 <label for="upw" id="uh">Пароль диска, от 4 символов</label><input id="upw" type="password" autocomplete="new-password">
 <p class="mut" id="ut"></p>
 <div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
-<div class="card" id="mc"><h2>Где хранятся программы</h2><p class="mut" id="mf" role="status">Загрузка…</p><div id="ml"></div>
+<div class="card" id="mc"><h2>Программы</h2><p class="mut" id="mf" role="status">Загрузка…</p><div id="mg"></div><div id="ml"></div>
 <div class="act" id="mu" hidden><button type="button" class="l" id="mb">Проверить место на флешке</button></div></div>
-<div class="card" id="upc"><h2>Обновление</h2><p class="big" id="upv">Загрузка…</p><p class="mut" id="upt" role="status"></p>
-<label for="upd">Обновлять само</label><select id="upd"><option value="0">Нет</option><option value="7">Раз в неделю</option><option value="30">Раз в месяц</option></select>
-<p class="mut">Ночью, с 3 до 4 часов. Обновляется страница и её службы, настройки сохраняются.</p>
-<div class="act"><button type="button" id="upk">Проверить</button><button type="button" class="p" id="upi" hidden>Обновить</button></div></div>
 <form class="card" id="rf"><h2>Перезагрузка по расписанию</h2><p class="big" id="rs">Загрузка…</p>
 <label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin-top:0"><input type="checkbox" id="rc">Перезагружать каждый день</label>
 <label for="rv">Время</label><input id="rv" type="time">
@@ -176,6 +180,8 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 <div class="act"><button class="p" id="ab">Сохранить</button></div><p class="msg bad" id="am" role="alert"></p></form>
 <div class="card"><h2>Пароль</h2><p class="mut" style="margin-top:0">Пароль один на две страницы: эту и заводскую. Он меняется на <a id="pl" href="/" style="color:var(--acc)">заводской странице</a> в настройках системы. После смены выйдите отсюда и войдите с новым паролем.</p></div></div></section>
 </main></div>
+<dialog id="fmd" aria-labelledby="fmh"><h2 id="fmh">Форматировать флешку</h2><p id="fmt" style="margin:0 0 10px"></p><p class="bad" id="fmw" style="margin:0 0 10px"></p><p class="mut" style="margin:0">Будет один раздел FAT32: его открывают роутер, Windows, macOS и Linux. Файлы больше 4 ГБ на него не запишутся.</p>
+<label style="display:flex;gap:9px;align-items:center;color:var(--tx)"><input type="checkbox" id="fmc">Стереть всё, восстановить будет нельзя</label><div class="act"><button type="button" id="fmx">Отмена</button><button type="button" class="p" id="fmo" disabled>Форматировать</button></div></dialog>
 <dialog id="ckd" aria-labelledby="ckh"><h2 id="ckh">Проверка серверов</h2><p id="ckt" role="status" style="margin:0 0 10px"></p><div class="m"><i><b id="ckb"></b></i></div><div id="ckl" style="max-height:46vh;overflow:auto"></div>
 <p class="mut" id="ckn" style="margin:12px 0 0;font-size:14px"></p><div class="act"><button type="button" class="l" id="cka" hidden>Проверить ещё раз</button><button type="button" class="p" id="ckx">Закрыть</button></div></dialog>
 <dialog id="dlg"><form id="df"><h2 id="dt"></h2>
@@ -212,16 +218,16 @@ function login(){clearInterval(timer);for(const i of['dlg','fd','qd'])if($(i).op
  $('lh').textContent='Пароль тот же, что у заводской страницы роутера ('+location.hostname+').';$('lb').textContent='Войти';$('p1').focus()}
 $('lf').onsubmit=async e=>{e.preventDefault();
  $('lb').disabled=true;$('lm').textContent='';try{await api('login',{pass:$('p1').value});start()}catch(x){$('lm').textContent=x.message}$('lb').disabled=false};
-function start(){$('login').hidden=true;$('app').hidden=false;tab=hashTab();$('pl').href=$('old').href='http://'+location.hostname+'/';show(tab);clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!$('dlg').open&&!$('fd').open&&!$('qd').open)load()},8000)}
+function start(){updLoad();$('login').hidden=true;$('app').hidden=false;tab=hashTab();$('pl').href=$('old').href='http://'+location.hostname+'/';show(tab);clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!$('dlg').open&&!$('fd').open&&!$('qd').open&&!$('fmd').open)load()},8000)}
 // у каждого раздела свой адрес: #/vpn
-const TABS=['home','modem','net','fw','vpn','ext','ent','sys','sms','atc','ant'],hashTab=()=>{const t=location.hash.slice(2);return TABS.includes(t)?t:'home'};
+const TABS=['home','modem','net','fw','vpn','ext','ent','sys','sms','atc','ant','ver'],hashTab=()=>{const t=location.hash.slice(2);return TABS.includes(t)?t:'home'};
 addEventListener('hashchange',()=>{const t=hashTab();if(t!==tab){tab=t;if(!$('app').hidden){for(const i of['dlg','fd','qd'])if($(i).open)$(i).close();show(t)}}});
 function show(t){tab=t;if(hashTab()!==t||!location.hash)history[location.hash?'pushState':'replaceState'](null,'','#/'+t);document.title=document.querySelector('[data-t='+t+']').textContent+' · Роутер B315';for(const i of TABS)$(i).hidden=i!==t;document.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});load();if(t==='modem')apnLoad();if(t==='ant'){antLoad();sigRun()}if(t==='sms')opLoad()}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
 const size=b=>{const u=['Б','КБ','МБ','ГБ','ТБ'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toFixed(i>1?1:0).replace('.',',')+' '+u[i]};
 const dur=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+' дн. ':'')+(d||h?h+' ч ':'')+m+' мин'};
 const plur=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
-async function load(){if(busy)return;busy=true;try{if(tab==='ext'){extra(await api('extra'));updLoad();disks(await api('usb'));try{places(await api('places'))}catch(x){$('mf').className='mut bad';$('mf').textContent='Не удалось узнать, где лежат программы: '+x.message;throw x};busy=false;return}if(tab==='ent'){entw(await api('ent'));busy=false;return}if(tab==='sys'){access(await api('access'));busy=false;return}if(tab==='sms'){if(!ed.sms)await smsLoad();busy=false;return}if(tab==='atc'){atList();busy=false;return}if(tab==='ant'){busy=false;return}if(tab==='modem'){modem(await api('modem'));busy=false;return}net=await api('clients');render();if(tab==='fw')fwall(await api('fw'));if(tab==='vpn')vpn(await api('vpn'));if(tab==='home'){const s=await api('status');
+async function load(){if(busy)return;busy=true;try{if(tab==='ver'){await updLoad();logLoad();busy=false;return}if(tab==='ext'){extra(await api('extra'));disks(await api('usb'));try{places(await api('places'))}catch(x){$('mf').hidden=false;$('mf').className='mut bad';$('mf').textContent='Не удалось узнать, где лежат программы: '+x.message;throw x};busy=false;return}if(tab==='ent'){entw(await api('ent'));busy=false;return}if(tab==='sys'){access(await api('access'));busy=false;return}if(tab==='sms'){if(!ed.sms)await smsLoad();busy=false;return}if(tab==='atc'){atList();busy=false;return}if(tab==='ant'){busy=false;return}if(tab==='modem'){modem(await api('modem'));busy=false;return}net=await api('clients');render();if(tab==='fw')fwall(await api('fw'));if(tab==='vpn')vpn(await api('vpn'));if(tab==='home'){const s=await api('status');
  $('inet').textContent=s.wan?'Подключён':'Нет подключения';$('inet').className='big '+(s.wan?'ok':'bad');
  $('sim').textContent={ready:'Готова',pin:'Нужен PIN-код',puk:'Нужен PUK-код',none:'Не вставлена или не читается'}[s.sim]||'Нет данных';
  $('snum').textContent=s.sim!=='ready'?'—':s.num?s.num.replace(/^\+7(\d{3})(\d{3})(\d\d)(\d\d)$/,'+7 $1 $2-$3-$4'):'не записан на карте';$('sne').hidden=s.sim!=='ready';$('sne').textContent=s.num?'Изменить':'Записать';$('sne').dataset.n=s.num;
@@ -262,11 +268,10 @@ const HINT={RSRP:'Мощность сигнала вышки. Хорошо от 
 // сколько частот LTE работает вместе: по 7 полей на частоту в HFREQINFO, ненулевые строки LCACELL кроме нулевой (основной)
 function carriers(f,ca){const a=Math.floor((f.length-2)/7),b=(ca||'').split(',').map(x=>x.trim().split(' ').map(Number)).filter(x=>x.length>1&&x[0]>0&&x.slice(1).some(y=>y)).length;return Math.max(a,1+b)}
 const Q=['слабый','средний','хороший','отличный'],num=s=>{const m=/-?\d+(\.\d+)?/.exec(s);return m?+m[0]:null};
-function slView(v){const on=v==='1'||v==='3';$('sls').textContent=on?'Привязан':v==='2'?'Привязки нет':'Нет данных';$('sls').className='big'+(on?' bad':v==='2'?' ok':'');$('sla').hidden=!on;
- $('slh').textContent=on?'Работают только SIM-карты одного оператора. Привязку можно снять без кода, IMEI не меняется.':v==='2'?'Подойдёт SIM-карта любого оператора.':'Модем не сообщил, есть ли привязка.'}
+const slOn=v=>v==='1'||v==='3';
 $('slb').onclick=async()=>{if(!confirm('Снять привязку к оператору? Изменится служебная память модема. Копия прежнего значения сохранится на роутере. Не выключайте питание: роутер перезагрузится, это около минуты.'))return;$('slm').textContent='';$('slb').disabled=true;
  try{await api('simunlock',{x:1});clearInterval(timer);toast('Роутер перезагружается. Страница откроется сама');wait()}catch(x){$('slm').textContent=x.message}$('slb').disabled=false};
-function modem(d){lockView(d);slView(d.simlock);$('mi').textContent='';for(const[a,b]of[['Модель',d.model],['Прошивка',d.fw],['IMEI',d.imei]]){const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=a;v.textContent=b||'нет данных';$('mi').append(t,v)}const lte=d.mode==='7',M=lte?[['RSRP',d.rsrp,'дБм',-120,-70,[-100,-90,-80]],['SINR',d.sinr,'дБ',-5,30,[0,13,20]],['RSRQ',d.rsrq,'дБ',-20,-3,[-20,-15,-10]],['RSSI',d.rssi,'дБм',-100,-50,[-85,-75,-65]]]
+function modem(d){lockView(d);$('sla').hidden=!slOn(d.simlock);$('mi').textContent='';for(const[a,b,k]of[['Модель',d.model],['Прошивка',d.fw],['IMEI',d.imei],['Привязка к оператору',slOn(d.simlock)?'есть':d.simlock==='2'?'нет':'',slOn(d.simlock)?'bad':'']]){const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=a;v.textContent=b||'нет данных';if(k)v.className=k;$('mi').append(t,v)}const lte=d.mode==='7',M=lte?[['RSRP',d.rsrp,'дБм',-120,-70,[-100,-90,-80]],['SINR',d.sinr,'дБ',-5,30,[0,13,20]],['RSRQ',d.rsrq,'дБ',-20,-3,[-20,-15,-10]],['RSSI',d.rssi,'дБм',-100,-50,[-85,-75,-65]]]
  :[['RSCP',d.rscp,'дБм',-115,-60,[-95,-85,-75]],['Ec/Io',d.ecio,'дБ',-20,-2,[-14,-10,-6]],['RSSI',d.rssi,'дБм',-105,-50,[-95,-85,-70]]];
  $('mt').textContent='';let q=null;for(const[n,s,u,a,b,g]of M){const v=num(s);if(v===null)continue;const k=g.filter(x=>v>=x).length;if(n==='RSRP'||n==='SINR'||!lte&&n!=='Ec/Io')q=q===null?k:Math.min(q,k);
   const w=document.createElement('div'),r=document.createElement('div'),t=document.createElement('span'),z=document.createElement('span'),i=document.createElement('i'),f=document.createElement('b');w.className='m';t.textContent=n;z.textContent=(''+v).replace('-','−')+' '+u;
@@ -401,17 +406,18 @@ $('atf').onsubmit=async e=>{e.preventDefault();const m=$('atf').querySelector('.
 // меню «⋮»: один элемент поверх страницы, потому что списки под ним перерисовываются
 const mn=document.createElement('div');mn.id='mn';mn.hidden=true;mn.setAttribute('role','menu');document.body.append(mn);let mnB=null;
 function menuOff(back){if(mn.hidden)return;mn.hidden=true;if(back&&mnB&&mnB.isConnected)mnB.focus();mnB=null}
-function menu(b,items){if(!mn.hidden&&mnB===b)return menuOff();mn.textContent='';for(const[t,f,bad]of items){const x=document.createElement('button');x.type='button';x.setAttribute('role','menuitem');x.textContent=t;if(bad)x.className='bad';x.onclick=()=>{menuOff();f()};mn.append(x)}
- mn.hidden=false;mnB=b;const r=b.getBoundingClientRect(),up=r.bottom+mn.offsetHeight+8>innerHeight&&r.top>mn.offsetHeight+8;mn.style.left=Math.max(8,r.right-mn.offsetWidth)+scrollX+'px';mn.style.top=(up?r.top-mn.offsetHeight-4:r.bottom+4)+scrollY+'px';mn.firstChild.focus({preventScroll:true})}
+// пункт: [надпись, действие, красный]; без действия пункт недоступен
+function menu(b,items){if(!mn.hidden&&mnB===b)return menuOff();mn.textContent='';for(const[t,f,bad]of items){const x=document.createElement('button');x.type='button';x.setAttribute('role','menuitem');x.textContent=t;if(bad)x.className='bad';x.disabled=!f;x.onclick=()=>{menuOff();f()};mn.append(x)}
+ mn.hidden=false;mnB=b;const r=b.getBoundingClientRect(),up=r.bottom+mn.offsetHeight+8>innerHeight&&r.top>mn.offsetHeight+8;mn.style.left=Math.max(8,r.right-mn.offsetWidth)+scrollX+'px';mn.style.top=(up?r.top-mn.offsetHeight-4:r.bottom+4)+scrollY+'px';(mn.querySelector('button:not(:disabled)')||mn.firstChild).focus({preventScroll:true})}
 document.addEventListener('pointerdown',e=>{if(!mn.hidden&&!mn.contains(e.target)&&!(mnB&&mnB.contains(e.target)))menuOff()});addEventListener('hashchange',()=>menuOff());addEventListener('resize',()=>menuOff());
-mn.onkeydown=e=>{const l=[...mn.children],i=l.indexOf(document.activeElement);if(e.key==='Escape'){menuOff(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();l[(i+(e.key==='ArrowDown'?1:l.length-1))%l.length].focus()}else if(e.key==='Tab')menuOff()};
+mn.onkeydown=e=>{const l=[...mn.children].filter(x=>!x.disabled),i=l.indexOf(document.activeElement);if(e.key==='Escape'){menuOff(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();l[(i+(e.key==='ArrowDown'?1:l.length-1))%l.length].focus()}else if(e.key==='Tab')menuOff()};
 const VG={auto:'Авто',whitelist:'Обход белых списков',regular:'Обычные'};
 async function vact(a,d,m,el){if(el)el.disabled=true;try{await api(a,d);if(m)toast(m);load();return true}catch(x){toast(x.message)}finally{if(el)el.disabled=false}}
 function vpn(d){if(d.none){$('vs').textContent='Не установлен';return}
- $('vs').textContent={off:'Выключен',vpn:'Работает',direct:'Напрямую, белых списков нет',starting:'Запускается…',nocore:'Нет программы на флешке',error:'Ошибка'}[d.state]||'Выключен';
+ $('vs').textContent={off:'Выключен',vpn:'Работает',direct:'Напрямую, белых списков нет',starting:'Запускается…',nocore:'Программа VPN не найдена',error:'Ошибка'}[d.state]||'Выключен';
  $('vs').className='big '+(d.state==='vpn'||d.state==='direct'?'ok':d.state==='error'||d.state==='nocore'?'bad':'');
- $('vm').textContent=d.state==='error'?d.error:d.state==='nocore'?'Вставьте флешку с папкой b315.':d.updating?'Подписки обновляются…':'';
- for(const o of $('vc').options)o.textContent=o.value+(d.cores[o.value]?'':' (нет на флешке)');
+ $('vm').textContent=d.state==='error'?d.error:d.state==='nocore'?'Установите её в «Дополнениях» или вставьте флешку, на которой она стоит.':d.updating?'Подписки обновляются…':'';
+ for(const o of $('vc').options)o.textContent=o.value+(d.cores[o.value]?'':' (не установлен)');
  if(!ed.vf){$('vo').checked=d.on;$('vc').value=d.core;$('vw').value=d.only_wl?1:0;$('vb').value=d.block?1:0;$('va').value=d.devs.length?1:0;
   const b=$('vd');b.textContent='';const L=net.list.map(c=>[c.mac,title(c),[c.ip||c.fixed,!c.online&&'не в сети'].filter(x=>x).join(' · ')]);for(const m of d.devs)if(!L.some(x=>x[0]===m))L.push([m,m,'не в сети']);
   for(const [m,t,a] of L){const l=document.createElement('label'),i=document.createElement('input'),n=document.createElement('span'),z=document.createElement('small');n.style.overflowWrap='anywhere';z.className='mut';z.style.display='block';z.textContent=a;n.append(t,z);l.style.cssText='display:flex;gap:9px;align-items:center;color:var(--tx);margin:8px 0 0';i.type='checkbox';i.value=m;i.checked=d.devs.includes(m);l.append(i,n);b.append(l)}b.hidden=!d.devs.length}
@@ -433,9 +439,11 @@ function vpn(d){if(d.none){$('vs').textContent='Не установлен';retur
 let vpnD=null;try{$('valive').checked=localStorage.b315alive==='1'}catch(e){}
 $('valive').onchange=()=>{try{localStorage.b315alive=$('valive').checked?'1':'0'}catch(e){}if(vpnD)vpn(vpnD)};
 let qs=null;const QK=['ua','os','ver','model','locale'];
-function qopen(s){qs=s;const h=s.headers||{};$('qt').textContent=s.add?'Новая подписка: '+s.host:s.host;$('qo').parentNode.hidden=$('qu').hidden=$('qul').hidden=!!s.add;$('qs').textContent=s.add?'Добавить':'Сохранить';$('qo').checked=!s.off;$('qn').value=s.title;$('qn').placeholder=s.host;$('qu').value='';$('qv').checked=s.via;$('qw').checked=!!s.headers;$('qh').hidden=!s.headers;
+function qopen(s){qs=s;const h=s.headers||{};$('qt').textContent=s.add?'Новая подписка: '+s.host:s.host;$('qo').parentNode.hidden=$('qu').hidden=$('qul').hidden=!!s.add;$('qs').textContent=s.add?'Добавить':'Сохранить';$('qo').checked=!s.off;$('qn').value=s.title;$('qn').placeholder=s.host;$('qu').value='';$('qv').checked=s.via;$('qw').checked=!!s.headers;qhw();
  $('qi').textContent=h.hwid?'HWID (задан, пусто = не менять)':'HWID';$('q_hwid').value='';for(const k of QK)$('q_'+k).value=h[k]||'';$('qe').textContent='';$('qd').showModal();$('qn').focus()}
-$('qw').onchange=()=>{$('qh').hidden=!$('qw').checked};$('qc').onclick=()=>$('qd').close();
+// поля не прячем, а выключаем: иначе окно меняет высоту
+function qhw(){const on=$('qw').checked;$('qh').style.opacity=on?'':'.5';for(const i of $('qh').querySelectorAll('input'))i.disabled=!on}
+$('qw').onchange=qhw;$('qc').onclick=()=>$('qd').close();
 $('qf').onsubmit=async e=>{e.preventDefault();$('qe').textContent='';$('qs').disabled=true;const add=qs.add,o={id:qs.id,name:$('qn').value,url:$('qu').value.trim(),via:$('qv').checked?1:0,off:$('qo').checked?0:1,own:$('qw').checked?1:0};for(const k of ['hwid',...QK])o['h_'+k]=$('q_'+k).value;
  try{if(add){delete o.id;o.url=add;await api('vpnadd',o);$('vu').value=$('vu').value.split(/\s+/).filter(x=>x&&x!==add).join('\n');$('qd').close();toast('Добавлено, подписка скачивается');load();$('qs').disabled=false;qadd();return}const r=await api('vpnedit',o);$('qd').close();toast(r.fetch?'Сохранено, подписка обновляется':'Сохранено');load()}catch(x){$('qe').textContent=x.message}$('qs').disabled=false};
 $('va').onchange=()=>{$('vd').hidden=$('va').value==='0'};
@@ -470,45 +478,72 @@ $('vr').onclick=()=>vact('vpnupdate',{},'Подписки обновляются
 for(const k of ['hwid','ua','os','ver','model','locale'])$('h_'+k).oninput=()=>{ed.hd=true};
 $('hs').onclick=async()=>{const o={};for(const k of ['hwid','ua','os','ver','model','locale'])o['h_'+k]=$('h_'+k).value;if(await vact('vpnset',o,'Сохранено',$('hs'))){ed.hd=false;$('h_hwid').value='';load()}};
 function extra(d){
- $('gs').textContent=['Выключена','Включена, но ещё не работает','Работает'][d.agh];$('gs').className='big '+(d.agh===2?'ok':'');
+ $('gc').disabled=d.have===0;$('gs').textContent=d.have===0?'AdGuard Home не установлен':['Выключена','Включена, но ещё не работает','Работает'][d.agh];$('gs').className='big '+(d.agh===2?'ok':'');
  $('ls').textContent=d.ttl?'Включена, TTL '+d.ttl:'Выключена';$('ls').className='big '+(d.ttl?'ok':'');
  $('rs').textContent=d.reboot?'Каждый день в '+d.reboot:'Выключена';$('rs').className='big '+(d.reboot?'ok':'');$('rh').textContent='На роутере сейчас '+d.clock+'. Интернет пропадёт примерно на минуту.';
  if(!ed.tf){$('gc').checked=d.agh>0;$('ga').value=d.allow.join('\n')}
  if(!ed.tl){$('lc').checked=d.ttl>0;$('lv').value=d.ttl||64}
  if(!ed.rf){$('rc').checked=!!d.reboot;$('rv').value=d.reboot||'04:30'}}
 function disks(d){const gb=k=>(k/1048576).toFixed(1).replace('.',',')+' ГБ';
- $('us').textContent=!d.on?'Выключен':d.disks.length?(d.run?'Работает':'Запускается…'):d.plugged?'Диск не подключён или извлечён':'Диск не вставлен';$('us').className='big '+(d.on&&d.run&&d.disks.length?'ok':'');
+ $('uc').disabled=d.have===0;$('us').textContent=d.have===0?'Поддержка дисков не установлена':!d.on?'Выключен':d.disks.length?(d.run?'Работает':'Запускается…'):d.plugged?'Диск не подключён или извлечён':'Диск не вставлен';$('us').className='big '+(d.on&&d.run&&d.disks.length?'ok':'');
  const l=$('ul');l.textContent='';for(const x of d.disks){const a=document.createElement('dt'),b=document.createElement('dd'),e=document.createElement('button');a.textContent=x.dev;b.textContent='свободно '+gb(x.free)+' из '+gb(x.size)+(x.ro?', только чтение':'')+' ';e.type='button';e.textContent='Извлечь';e.onclick=async()=>{e.disabled=true;try{await api('usbeject',{dev:x.dev});toast('Диск можно вынимать')}catch(y){toast(y.message)}load()};b.append(e);l.append(a,b)}
  $('uh').textContent=d.pw?'Новый пароль, пусто = не менять':'Пароль диска, от 4 символов';
  $('ut').textContent='Адрес \\\\'+d.ip+'\\usb, на Mac и Linux smb://'+d.ip+'/usb. Логин usb. Диски FAT32, NTFS и exFAT.'+(d.disks.some(x=>x.ro)?' Диск только для чтения: Windows на нём в гибернации или файлы повреждены. Полностью выключите Windows или проверьте диск на компьютере.':'');
  if(!ed.uf)$('uc').checked=!!d.on}
-for(const [f,a,g] of [['uf','usbset',()=>{const o={on:$('uc').checked?1:0,pass:$('upw').value};return o}],['tf','agh',()=>({on:$('gc').checked?1:0,allow:$('ga').value})],['tl','ttl',()=>({on:$('lc').checked?1:0,val:$('lv').value.trim()})],['rf','autoreboot',()=>({on:$('rc').checked?1:0,time:$('rv').value})]]){
+for(const [f,a,g] of [['uf','usbset',()=>{const o={on:$('uc').checked?1:0,pass:$('upw').value};return o}],['tf','agh',()=>({on:$('gc').checked?1:0,allow:$('ga').value})],['tl','ttl',()=>({on:$('lc').checked?1:0,val:$('lv').value.trim()})],['upf','updauto',()=>({days:$('upd').value,time:$('upm').value})],['rf','autoreboot',()=>({on:$('rc').checked?1:0,time:$('rv').value})]]){
  const F=$(f),b=F.querySelector('button.p'),m=F.querySelector('.msg');F.oninput=()=>{ed[f]=true};
  F.onsubmit=async e=>{e.preventDefault();m.textContent='';b.disabled=true;try{await api(a,g());ed[f]=false;if(f==='uf')$('upw').value='';toast('Сохранено');load()}catch(x){m.textContent=x.message}b.disabled=false}}
-let ut=null,upRun=false;
-function updView(d){const c=d.check,n=c&&c.newer&&c.new!==d.cur;clearTimeout(ut);$('upv').textContent='Версия '+(d.cur||'неизвестна');if(document.activeElement!==$('upd'))$('upd').value=d.days;
- $('upt').className='mut'+(d.error?' bad':'');$('upt').textContent=d.job?d.job+'…'+(d.job.startsWith('Пров')?'':' Не выключайте роутер.'):d.error?d.error+'.':d.done?'Обновлено до '+d.done+'.':n?'Есть версия '+c.new+'. '+(c.notes||'')+(c.full?' Для неё нужен установщик с компьютера.':''):c?'Установлена последняя версия.':'';
+let ut=null,upRun=false,lgV=null;
+// журнал: «## версия», ниже строки «- что изменилось»; f отбирает версии
+function logView(box,t,f){box.textContent='';for(const p of t.split(/^## /m).slice(1)){const[v,...L]=p.trim().split('\n');if(!f(v.trim()))continue;const h=document.createElement('h3'),u=document.createElement('ul');h.textContent=v;for(const x of L)if(x.startsWith('- ')){const i=document.createElement('li');i.textContent=x.slice(2);u.append(i)}box.append(h,u)}return box.children.length>0}
+const vnew=(a,b)=>{const x=a.split('.').map(Number),y=(b||'0').split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
+async function logLoad(){if(lgV)return;try{const r=await fetch('/changelog.txt',{cache:'no-cache'});if(!r.ok)throw 0;lgV=logView($('upl'),await r.text(),()=>true);if(!lgV)throw 0}catch(x){$('upl').textContent='Не удалось загрузить список'}}
+function updView(d){const c=d.check,n=c&&c.newer&&c.new!==d.cur;clearTimeout(ut);$('upv').textContent='Версия '+(d.cur||'неизвестна');$('vnb').classList.toggle('new',!!n);$('vnb').title=n?'Есть версия '+c.new:'';if(!ed.upf){$('upd').value=d.days;$('upm').value=d.time}$('upm').disabled=$('upd').value==='0';$('uph').textContent='На роутере сейчас '+d.clock+'. Обновляются страница и её службы, настройки сохраняются.';
+ $('upn').hidden=!n||!!d.job||!logView($('upn'),c.log||'',v=>vnew(v,d.cur));
+ $('upt').className='mut'+(d.error?' bad':'');$('upt').textContent=d.job?d.job+'…'+(d.job.startsWith('Пров')?'':' Не выключайте роутер.'):d.error?d.error+'.':d.done?'Обновлено до '+d.done+'.':n?'Есть версия '+c.new+'.'+($('upn').hidden&&c.notes?' '+c.notes:'')+(c.full?' Для неё нужен установщик с компьютера.':''):c?'Установлена последняя версия.':'';
  $('upk').disabled=!!d.job;$('upi').hidden=!n||c.full||!!d.job||!!d.done;
  if(d.job){upRun=true;ut=setTimeout(updLoad,2000)}else if(upRun){upRun=false;if(d.done){toast('Обновлено до '+d.done);setTimeout(()=>location.reload(),1500)}}}
 async function updLoad(){try{updView(await api('update'))}catch(x){if(upRun){clearTimeout(ut);ut=setTimeout(updLoad,3000)}else{$('upt').className='mut bad';$('upt').textContent=x.message}}}
 async function updGo(w){$('upk').disabled=$('upi').disabled=true;try{await api('updrun',{what:w});upRun=true;await updLoad()}catch(x){toast(x.message);$('upk').disabled=false}$('upi').disabled=false}
 $('upk').onclick=()=>updGo('check');$('upi').onclick=()=>{if(confirm('Обновить страницу и службы? Интернет не пропадёт, VPN может прерваться на несколько секунд. Не выключайте роутер, это около минуты.'))updGo('install')};
-$('upd').onchange=async()=>{try{await api('updauto',{days:$('upd').value});toast('Сохранено')}catch(x){toast(x.message)}};
+$('upf').oninput=()=>{ed.upf=true;$('upm').disabled=$('upd').value==='0'};
 let mt=null;
-function places(d){const N={entware:'Entware',xray:'xray','sing-box':'sing-box'},l=$('ml');$('mc').hidden=!!d.none;if(d.none)return;if(!d.job&&!(d.usb&&d.items))throw Error('роутер прислал неполный ответ');clearTimeout(mt);
- const pl=t=>t==='int'?'внутренняя память':'флешка '+t;
- if(d.job){const[n,t]=d.job.split(' ');l.textContent='';$('mu').hidden=true;$('mf').className='mut';$('mf').textContent='Переносим '+N[n]+': '+pl(t)+'. Не вынимайте флешку и не выключайте роутер.';mt=setTimeout(()=>{if(tab==='ext')load()},3000);return}
- $('mu').hidden=!d.plug||d.usb.length>0;
- $('mf').className='mut'+(d.result==='fail'?' bad':'');
- $('mf').textContent=(d.result==='fail'?'Не перенесено: '+(d.error||'неизвестная ошибка')+'. ':d.result==='ok'?'Перенесено. ':'')+'Свободно: '+['внутренняя память '+size(d.free*1024),...d.usb.map(u=>'флешка '+u.dev+' '+size(u.free*1024))].join(', ')+'.';
- l.textContent='';if(!d.items.length)l.textContent=d.plug&&!d.usb.length?'':'Entware и программы VPN не установлены.';
- const best=d.usb.slice().sort((a,b)=>b.free-a.free)[0];
- d.items.sort((a,b)=>a.n<b.n?-1:1);for(const i of d.items){const out=i.at==='int',to=out?best&&best.dev:'int',free=out?(best?best.free:0):d.free,need=out&&i.n==='entware'?626688:i.size+8192,ok=!!to&&free>need;
-  const r=erow(N[i.n],pl(i.at)+(i.size?', '+size(i.size*1024):'')+(to&&!ok?'. Для переноса нужно '+size(need*1024):''),out?'На флешку':'В память',async()=>{if(!confirm('Перенести '+N[i.n]+': '+pl(to)+'? На это время программа остановится.'))return;try{await api('move',{name:i.n,to});setTimeout(load,1200)}catch(x){toast(x.message)}},!ok);l.append(r)}}
+// полоса занятого места: цвет закреплён за программой, серое — всё остальное
+function storage(d){const g=$('mg');g.textContent='';if(!d.total)return;for(const[at,name,free]of[['int','Внутренняя память',d.free],...d.usb.map(u=>[u.dev,'Флешка '+u.dev,u.free])]){const all=d.total[at];if(!all)continue;
+  const S=[];let sum=0;PROGS.forEach((p,k)=>{const i=d.items.find(x=>x.n===p[0]&&x.at===at);if(i&&i.size){S.push([p[1],i.size,'var(--c'+(k+1)+')']);sum+=i.size}});const rest=all-free-sum;if(rest>0)S.push(['Другие файлы',rest,'var(--mut)']);
+  const b=document.createElement('div'),h=document.createElement('p'),n=document.createElement('span'),f=document.createElement('span'),r=document.createElement('i');b.className='st';n.textContent=name;f.className='mut';f.textContent='свободно '+size(free*1024)+' из '+size(all*1024);if(at==='int')h.append(n,f);else{const w=document.createElement('span');f.style.display='block';w.append(n,f);h.append(w,fmBtn(d,at.replace(/\d+$/,'')));h.style.alignItems='center'}r.setAttribute('role','img');r.setAttribute('aria-label',S.map(x=>x[0]+' '+size(x[1]*1024)).join(', '));
+  for(const[t,k,c]of S){const e=document.createElement('b');e.style.background=c;e.style.width=k/all*100+'%';e.title=t+': '+size(k*1024);r.append(e)}b.append(h,r);
+  if(rest>0){const o=document.createElement('small'),q=document.createElement('span');o.className='mut';o.style.cssText='display:block;margin-top:6px';q.className='dot';q.style.background='var(--mut)';o.append(q,'другие файлы, '+size(rest*1024));b.append(o)}g.append(b)}
+ // флешки, у которых не открылся ни один раздел
+ for(const k of d.disks||[])if(!d.usb.some(u=>u.dev.replace(/\d+$/,'')===k.dev)){const b=document.createElement('div'),h=document.createElement('p'),n=document.createElement('span'),f=document.createElement('span');b.className='st';h.style.alignItems='center';n.textContent='Флешка '+k.dev;f.className='mut';f.style.display='block';f.textContent=size(k.size*1024)+', не подключена';n.append(f);h.append(n,fmBtn(d,k.dev));b.append(h);g.append(b)}}
+let fmD='';
+function fmBtn(d,dev){const b=document.createElement('button');b.type='button';b.className='dots';b.textContent='⋮';b.title='Действия';b.setAttribute('aria-label','Действия: флешка '+dev);b.setAttribute('aria-haspopup','menu');b.dataset.d=dev;
+ b.onclick=()=>menu(b,[['Форматировать…',()=>{const k=(d.disks||[]).find(x=>x.dev===dev);if(!k)return;fmD=dev;const P=d.items.filter(i=>i.at.replace(/\d+$/,'')===dev).map(i=>progN(i.n)),none=d.items.some(i=>i.at==='none');
+  $('fmt').textContent='Флешка '+dev+(k.name?', '+k.name:'')+', '+size(k.size*1024)+(k.parts>1?', разделов: '+k.parts:'')+'.';
+  $('fmw').textContent='Сотрутся все файлы'+(k.parts>1?' во всех разделах':'')+(P.length?' и программы: '+P.join(', '):none&&!d.usb.some(u=>u.dev.startsWith(dev))?'. Возможно, на ней стоит Entware с вашими пакетами':'')+'.';
+  $('fmc').checked=false;$('fmo').disabled=true;$('fmd').showModal()},1]]);return b}
+$('fmc').onchange=()=>{$('fmo').disabled=!$('fmc').checked};$('fmx').onclick=()=>$('fmd').close();
+$('fmo').onclick=async()=>{$('fmo').disabled=true;try{await api('move',{name:fmD,what:'format'});$('fmd').close();setTimeout(load,1200)}catch(x){$('fmd').close();toast(x.message)}};
+const PROGS=[['agh','AdGuard Home','блокировка рекламы'],['usb','USB-диски','общий доступ, NTFS и exFAT'],['entware','Entware','пакеты для Linux'],['xray','xray','VPN'],['sing-box','sing-box','VPN']],progN=n=>(PROGS.find(p=>p[0]===n)||[0,n])[1];
+const progD={agh:'Реклама снова появится. Настройки и статистика AdGuard сотрутся, список сайтов-исключений останется.',usb:'Общий доступ пропадёт, диски NTFS и exFAT перестанут открываться. Файлы на диске останутся.',entware:'Удалятся все пакеты Entware, их настройки и файлы в /opt.',xray:'Подписки и серверы останутся.','sing-box':'Подписки и серверы останутся.'};
+function places(d){const l=$('ml');$('mc').hidden=!!d.none;if(d.none)return;if(!d.job&&!(d.usb&&d.items))throw Error('роутер прислал неполный ответ');clearTimeout(mt);
+ const pl=t=>t==='int'?'внутренняя память':t==='none'?'флешка не подключена':'флешка '+t,mb=k=>size(k*1024);
+ if(d.job){const[n,t,w]=d.job.split(' ');l.textContent='';$('mu').hidden=true;$('mf').hidden=false;$('mf').className='mut';$('mf').textContent=(w==='format'?'Форматируем флешку '+n+(d.pct?', '+d.pct+'%':'')+'. ':w==='add'?'Ставим '+progN(n)+(d.pct?', скачано '+d.pct+'%':'')+'. ':w==='del'?'Удаляем '+progN(n)+'. ':'Переносим '+progN(n)+': '+pl(t)+'. ')+'Не вынимайте флешку и не выключайте роутер.';mt=setTimeout(()=>{if(tab==='ext')load()},3000);return}
+ const[res,rw]=(d.result||'').split(' ');$('mu').hidden=!d.plug||d.usb.length>0;
+ $('mf').className='mut'+(res==='fail'?' bad':'');
+ $('mf').textContent=(res==='fail'?(rw==='add'?'Не установлено: ':rw==='format'?'Не отформатировано: ':rw==='del'?'Не удалено: ':'Не перенесено: ')+(d.error||'неизвестная ошибка').replace(/\.$/,'')+'.':res==='ok'?(rw==='add'?'Установлено.':rw==='format'?'Флешка отформатирована.':rw==='del'?'Удалено.':'Перенесено.'):'');$('mf').hidden=!$('mf').textContent;storage(d);
+ l.textContent='';const run=async(o,q)=>{if(!confirm(q))return;try{await api('move',o);setTimeout(load,1200)}catch(x){toast(x.message)}};
+ for(const[n,t,about]of PROGS){const i=d.items.find(x=>x.n===n),k=d.parts&&d.parts[n];if(!i&&!k)continue;const M=[];
+  if(!i){M.push(['Установить во внутреннюю память',()=>run({name:n,to:'int',what:'add'},'Установить '+t+'? Роутер скачает '+mb(k)+' с GitHub.')]);
+   if(n!=='agh'&&n!=='usb')for(const u of d.usb)M.push(['Установить на флешку '+u.dev,()=>run({name:n,to:u.dev,what:'add'},'Установить '+t+' на флешку '+u.dev+'? Роутер скачает '+mb(k)+' с GitHub.')])}
+  else{const mv=(to,free,need)=>{const ok=free>need;M.push([(to==='int'?'Перенести во внутреннюю память':'Перенести на флешку '+to)+(ok?'':' (нужно '+mb(need)+')'),ok?()=>run({name:n,to},'Перенести '+t+': '+pl(to)+'? На это время программа остановится.'):null])};
+   if(n!=='agh'&&n!=='usb'&&i.at!=='none'){if(i.at==='int')for(const u of d.usb)mv(u.dev,u.free,n==='entware'?626688:i.size+8192);else mv('int',d.free,i.size+8192)}
+   M.push(['Удалить',()=>run({name:n,what:'del'},'Удалить '+t+'? '+progD[n]),1])}
+  const r=erow(t,'','⋮',()=>menu(b,M),false),b=r.lastChild;b.className='dots';b.title='Действия';b.setAttribute('aria-label','Действия: '+t);b.setAttribute('aria-haspopup','menu');b.dataset.p=n;const o=document.createElement('span'),kc='var(--c'+(PROGS.findIndex(p=>p[0]===n)+1)+')';o.className='dot';o.style.cssText=i?'background:'+kc:'border:2px solid '+kc;const z=document.createElement('small');z.className='mut';z.style.cssText='display:block;margin-left:18px';z.textContent=i?(i.size?mb(i.size)+', ':'')+pl(i.at):'не установлено, '+about;r.firstChild.prepend(o);r.firstChild.append(z);if(!i)r.firstChild.className='mut';l.append(r)}}
 $('mb').onclick=async()=>{$('mb').disabled=true;try{await api('placemount',{});load()}catch(x){toast(x.message)}$('mb').disabled=false};
 let ej=null;
 function entw(d){const F=$('ef'),none=!!d.none;$('ek').hidden=$('eb').hidden=none||!d.up;F.querySelector('label').hidden=F.querySelector('.act').hidden=none;
- if(none){$('es').textContent='Не установлен';$('es').className='big';$('et').textContent='Запустите установщик с компьютера и выберите Entware.';return}
+ if(none){$('es').textContent='Не установлен';$('es').className='big';$('et').textContent='Поставьте его в «Дополнениях», карточка «Программы».';return}
  $('es').textContent={on:'Работает',starting:'Запускается…',nodisk:'Нет флешки с Entware',error:'Ошибка',off:'Выключен'}[d.state]||(d.on?'Запускается…':'Выключен');$('es').className='big '+(d.state==='on'?'ok':d.state==='error'||d.state==='nodisk'?'bad':'');
  $('et').textContent=d.state==='error'?d.error:d.up?'Свободно '+size(d.free*1024)+' из '+size(d.size*1024)+'. '+(d.int?'Стоит во внутренней памяти.':'Стоит на флешке.'):d.state==='nodisk'?'Вставьте флешку, на которую его ставили.':'';
  if(!ed.ef)$('ec').checked=!!d.on;

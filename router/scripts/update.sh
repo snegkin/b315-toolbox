@@ -1,7 +1,8 @@
 #!/system/bin/busybox sh
 # Update of the page, the services and b315ctl from GitHub releases. Not a service.
 #   check | install   in the background, the state is in /var/update
-#   auto              by the schedule: /data/webui/update = days, called at night by extras.sh
+#   auto              by the schedule: /data/webui/update = days, 0 - never, no file - 30;
+#                     called by extras.sh at the time from /data/webui/update.time
 # b315ctl checks the signature. If the new version does not answer, the old one is put back.
 export PATH=/system/bin:/system/xbin:/app/bin:/bin:/sbin
 export SSL_CERT_FILE=/online/b315/ca.crt
@@ -54,6 +55,7 @@ install() {
   cp -r $UP/base $UP/old || bad "Не хватило места для обновления"
   for f in $UP/old/*.sh; do s=/data/${f##*/}; [ -f $s ] && { cp $s $f || bad "Не хватило места для обновления"; }; done
   cp $L/b315ctl $L/ca.crt $H/index.html $H/cgi-bin/api.cgi $UP/old/ || bad "Не хватило места для обновления"
+  [ -f $H/changelog.txt ] && cp $H/changelog.txt $UP/old/
   step "Устанавливаем версию $v"
   r=$(base $v)
   if [ "$r" = OK ] && alive; then
@@ -72,7 +74,7 @@ case "$1" in
   run-check) begin; check; rm -f $U/job $U/step ;;
   run-install) begin; install ;;
   auto)
-    n=$(cat $D/update 2>/dev/null); case "$n" in 7|30) ;; *) exit 0 ;; esac
+    n=$(cat $D/update 2>/dev/null); case "$n" in 0) exit 0 ;; 7|30) ;; *) n=30 ;; esac
     t=$(cat $D/update.last 2>/dev/null); case "$t" in ""|*[!0-9]*) t=0 ;; esac
     now=$(date +%s); [ "$(date +%Y)" -ge 2026 ] || exit 0
     [ $t -gt $now ] || [ $((now - t)) -ge $((n * 86400 - 43200)) ] || exit 0

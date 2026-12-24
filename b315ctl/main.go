@@ -665,6 +665,10 @@ func main() {
 		modemMain(a[2], form())
 	case "upgrade":
 		upgradeMain(a[2], a[3])
+	case "format": // стереть диск целиком
+		fatMain(a[2], a[3])
+	case "part":
+		partMain(os.Args[2:])
 	case "at":
 		atMain(form())
 	case "shell": // настройки для vpn.sh
