@@ -3,6 +3,7 @@
 ## 1.5.0
 - The new “Monitoring” section: charts of the CPU, memory, mobile internet, Wi-Fi, cable, connections, firewall, USB drive, temperature and more. Live, for an hour and for a day.
 - It also shows processes, partition usage, firewall counters and all network interfaces.
+- Installing programs from the page works again: the files for it are now part of this release.
 
 ## 1.4.6
 - The page and the installer are now available in English. The language is taken from the browser; the switch is at the bottom of the menu and on the login page, and your choice is remembered.

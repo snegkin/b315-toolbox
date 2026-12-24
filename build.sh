@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VENDOR_FROM=1.3.0   # выпуск, из которого берутся чужие программы, если папки vendor нет
+VENDOR_FROM=1.5.0   # выпуск, из которого берутся чужие программы, если папки vendor нет
 REPO=snegkin/b315-toolbox
 section() { awk -v v="$V" '/^## /{p=($2==v);next} p' "$1"; }
 die() { echo "Ошибка: $*" >&2; exit 1; }
