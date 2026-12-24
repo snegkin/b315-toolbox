@@ -6,7 +6,12 @@ import (
 )
 
 const (
-	testURL   = "https://www.gstatic.com/generate_204"
+	testURL = "https://www.gstatic.com/generate_204"
+	// Проверка серверов: xray запускает её для всех сразу. На урезанной оператором скорости
+	// они делят один канал, поэтому запрос короткий (http), а ждём долго. У sing-box предел
+	// свой, 15 с, зато он проверяет по 10 серверов.
+	pingURL   = "http://www.gstatic.com/generate_204"
+	pingWait  = "30s"
 	redirPort = 7895
 	socksPort = 7896
 	statPort  = 11111
@@ -96,7 +101,7 @@ func xrayConfig(sv []Server, c *Conf) M {
 		"log":     M{"loglevel": "error", "access": "none"},
 		"metrics": M{"tag": "metrics", "listen": fmt.Sprintf("127.0.0.1:%d", statPort)},
 		"burstObservatory": M{"subjectSelector": []any{"wl/", "rg/"},
-			"pingConfig": M{"destination": testURL, "interval": "15m", "sampling": 1, "timeout": "8s"}},
+			"pingConfig": M{"destination": pingURL, "interval": "15m", "sampling": 1, "timeout": pingWait}},
 		"inbounds": []any{
 			M{"tag": "redir-in", "listen": "0.0.0.0", "port": redirPort, "protocol": "dokodemo-door",
 				"settings": M{"network": "tcp", "followRedirect": true}, "sniffing": sniff},
@@ -205,7 +210,7 @@ func singConfig(sv []Server, c *Conf) (M, int) {
 	var outs []any
 	add := func(tag string, m []any) {
 		if len(m) > 0 {
-			outs = append(outs, M{"type": "urltest", "tag": tag, "outbounds": m, "url": testURL, "interval": "15m", "idle_timeout": "30m", "tolerance": 150})
+			outs = append(outs, M{"type": "urltest", "tag": tag, "outbounds": m, "url": pingURL, "interval": "15m", "idle_timeout": "30m", "tolerance": 150})
 		}
 	}
 	add("auto", all)

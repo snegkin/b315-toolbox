@@ -15,6 +15,7 @@ A=/data/entware.sh
 RES=8192 # KB that stay free
 new=""; arc=""
 free() { $BB df -k $1 | tail -n 1 | awk '{print $(NF-2)}'; }
+size() { ls -l $1 | awk '{print int($5 / 1024)}'; } # not wc: it reads the whole file, 7 s
 used() { du -sk $1 | awk '{print $1}'; }
 fail() {
   [ -f /var/entware/hold ] && $A umount
@@ -37,13 +38,13 @@ space() {
   for d in /mnt/usb/*; do
     [ -d $d ] && grep -q " $d .*rw" /proc/mounts || continue
     echo "USB ${d##*/} $(free $d)"
-    for n in xray sing-box; do [ -f $d/b315/$n ] && echo "AT $n ${d##*/} $(($(wc -c < $d/b315/$n) / 1024))"; done
+    for n in xray sing-box; do [ -f $d/b315/$n ] && echo "AT $n ${d##*/} $(size $d/b315/$n)"; done
     if [ -f $d/b315/entware.img ]; then
       s=0; [ "$(cat /var/entware/disk 2>/dev/null)" = $d ] && s=$($BB df -k /opt | tail -n 1 | awk '{print $(NF-3)}')
       echo "AT entware ${d##*/} $s"
     fi
   done
-  for n in xray sing-box; do [ -f /online/b315/$n ] && echo "AT $n int $(($(wc -c < /online/b315/$n) / 1024))"; done
+  for n in xray sing-box; do [ -f /online/b315/$n ] && echo "AT $n int $(size /online/b315/$n)"; done
   if [ -f $I.ok ]; then
     [ -n "$(find $R/size -mmin -5 2>/dev/null)" ] || used $I > $R/size
     echo "AT entware int $(cat $R/size)"
@@ -102,7 +103,7 @@ core() {
   from=""; for f in /online/b315/$1 /mnt/usb/*/b315/$1; do [ -z "$from" ] && [ -f $f ] && from=$f; done
   [ -n "$from" ] || fail "$1 не установлен"
   [ $from != $to/$1 ] || return 0
-  s=$(($(wc -c < $from) / 1024))
+  s=$(size $from)
   [ "$(free ${to%/b315})" -gt $((s + RES)) ] || fail "Мало места: нужно $(((s + RES) / 1024)) МБ"
   mkdir -p $to; new=$to/$1.new; cat $from > $new || fail "Не удалось скопировать $1"
   sync

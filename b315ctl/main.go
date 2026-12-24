@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -26,9 +27,15 @@ const run = "/var/vpn"
 type Source struct {
 	ID     string `json:"id"`
 	URL    string `json:"url"`
-	Status string `json:"status,omitempty"` // ok | fail | empty
+	Name   string `json:"name,omitempty"`   // своё название
+	Via    bool   `json:"via,omitempty"`    // скачивать только через VPN
+	Off    bool   `json:"off,omitempty"`    // временно отключена
+	Status string `json:"status,omitempty"` // ok | fail | empty | novpn
+	Why    string `json:"why,omitempty"`    // почему не скачалась напрямую
 	Count  int    `json:"count,omitempty"`
 	Time   int64  `json:"time,omitempty"`
+
+	Headers map[string]string `json:"headers,omitempty"` // свои данные HWID, чего нет, берётся из общих
 }
 
 type Conf struct {
@@ -79,6 +86,9 @@ func isSub(u string) bool { return strings.HasPrefix(u, "http://") || strings.Ha
 func servers(c *Conf) []Server {
 	var all [][]group
 	for _, s := range c.Sources {
+		if s.Off {
+			continue
+		}
 		b := []byte(s.URL)
 		if isSub(s.URL) {
 			b, _ = os.ReadFile(dir + "/cache/" + s.ID)
@@ -99,14 +109,14 @@ func client(proxy bool, t time.Duration) *http.Client {
 	return &http.Client{Transport: tr, Timeout: t}
 }
 
-func fetch(c *Conf, u string, proxy bool, t time.Duration) ([]byte, error) {
-	r, err := http.NewRequest("GET", u, nil)
+func fetch(c *Conf, s Source, proxy bool, t time.Duration) ([]byte, error) {
+	r, err := http.NewRequest("GET", s.URL, nil)
 	if err != nil {
 		return nil, err
 	}
-	r.Header.Set("User-Agent", or(c.Headers["ua"], "Happ/4.13.0"))
+	r.Header.Set("User-Agent", or(or(s.Headers["ua"], c.Headers["ua"]), "Happ/4.13.0"))
 	for k, h := range map[string]string{"hwid": "X-HWID", "os": "X-Device-OS", "ver": "X-Ver-OS", "model": "X-Device-model", "locale": "X-Device-Locale"} {
-		if v := c.Headers[k]; v != "" {
+		if v := or(s.Headers[k], c.Headers[k]); v != "" {
 			r.Header.Set(h, v)
 		}
 	}
@@ -116,12 +126,48 @@ func fetch(c *Conf, u string, proxy bool, t time.Duration) ([]byte, error) {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
-		return nil, fmt.Errorf("ответ %d", res.StatusCode)
+		return nil, errStatus(res.StatusCode)
 	}
 	return io.ReadAll(io.LimitReader(res.Body, 4<<20))
 }
 
 func newID() string { b := make([]byte, 4); rand.Read(b); return hex.EncodeToString(b) }
+
+var errNoVPN = errors.New("VPN не работает")
+
+type errStatus int
+
+func (e errStatus) Error() string {
+	return fmt.Sprintf("сайт ответил ошибкой %d", int(e))
+}
+
+func vpnUp() bool {
+	k, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", socksPort), 3*time.Second)
+	if err == nil {
+		k.Close()
+	}
+	return err == nil
+}
+
+var errNoServers = errors.New("Скачивать через VPN пока не через что: сначала добавьте сервер или другую подписку без этой галочки")
+
+// download — подписка с галочкой «только через VPN» напрямую не запрашивается никогда
+func download(c *Conf, s Source) ([]byte, error) {
+	if s.Via {
+		if !vpnUp() {
+			return nil, errNoVPN
+		}
+		return fetch(c, s, true, 120*time.Second)
+	}
+	b, err := fetch(c, s, false, 40*time.Second)
+	if err != nil {
+		if !vpnUp() { // скачается, когда VPN включат
+			return nil, fmt.Errorf("%w: %w", errNoVPN, err)
+		}
+		b, err = fetch(c, s, true, 120*time.Second)
+	}
+	return b, err
+}
 
 // update — скачать подписки; не скачалась — остаётся прошлая копия
 func update() {
@@ -129,15 +175,17 @@ func update() {
 	os.MkdirAll(dir+"/cache", 0700)
 	res := map[string]Source{}
 	for _, s := range c.Sources {
-		if !isSub(s.URL) {
+		if !isSub(s.URL) || s.Off {
 			continue
 		}
-		b, err := fetch(c, s.URL, false, 40*time.Second)
-		if err != nil {
-			b, err = fetch(c, s.URL, true, 120*time.Second)
+		b, err := download(c, s)
+		s.Time, s.Why = time.Now().Unix(), ""
+		if err != nil && err != errNoVPN {
+			s.Why = why(err)
 		}
-		s.Time = time.Now().Unix()
-		if err != nil {
+		if errors.Is(err, errNoVPN) {
+			s.Status = "novpn"
+		} else if err != nil {
 			s.Status = "fail"
 		} else if g, e := parse(b); e != nil || len(collect([][]group{g})) == 0 {
 			s.Status = "empty"
@@ -150,7 +198,7 @@ func update() {
 	c = load() // за время скачивания настройки могли измениться
 	for i, s := range c.Sources {
 		if n, ok := res[s.ID]; ok && n.URL == s.URL {
-			c.Sources[i] = n
+			c.Sources[i].Status, c.Sources[i].Count, c.Sources[i].Time, c.Sources[i].Why = n.Status, n.Count, n.Time, n.Why
 		}
 	}
 	c.save()
@@ -216,13 +264,44 @@ func delays(core string) map[string]int {
 	return res
 }
 
+// dead — проверены все серверы, и не ответил ни один. Обычно это значит, что во время проверки не было интернета.
+func dead(d map[string]int, n int) bool {
+	for _, v := range d {
+		if v >= 0 {
+			return false
+		}
+	}
+	return n > 0 && len(d) >= n
+}
+
+// Проверка при выключенном VPN: vpn.sh ненадолго запускает ядро без правил и сохраняет итог.
+type checkResult struct {
+	Time int64          `json:"time"`
+	D    map[string]int `json:"d"`
+}
+
+func lastCheck(b []byte, now int64) (map[string]int, int) {
+	var r checkResult
+	if json.Unmarshal(b, &r) != nil || r.D == nil || now < r.Time {
+		return map[string]int{}, -1
+	}
+	return r.D, int(now-r.Time) / 60
+}
+
 // mask — источник без ключей: их страница никогда не показывает
 func mask(s Source) M {
-	r := M{"id": s.ID, "status": s.Status, "count": s.Count, "time": s.Time, "sub": isSub(s.URL)}
+	r := M{"id": s.ID, "status": s.Status, "count": s.Count, "time": s.Time, "sub": isSub(s.URL), "via": s.Via, "off": s.Off, "why": s.Why}
 	if isSub(s.URL) {
 		u, _ := url.Parse(s.URL)
 		if u != nil {
-			r["name"] = u.Host
+			r["name"], r["host"], r["title"] = or(s.Name, u.Host), u.Host, s.Name
+		}
+		if len(s.Headers) > 0 {
+			h := M{"hwid": s.Headers["hwid"] != ""}
+			for _, k := range []string{"ua", "os", "ver", "model", "locale"} {
+				h[k] = s.Headers[k]
+			}
+			r["headers"] = h
 		}
 	} else if o, n, err := link(s.URL); err == nil {
 		r["name"], r["proto"] = n, o["protocol"]
@@ -236,8 +315,11 @@ func state() {
 	rd := func(n string) string { b, _ := os.ReadFile(run + "/" + n); return strings.TrimSpace(string(b)) }
 	st := rd("state")
 	d := map[string]int{}
-	if st == "vpn" || st == "direct" {
+	checking, ago := st == "off" && rd("checking") != "", -1
+	if st == "vpn" || st == "direct" || checking {
 		d = delays(c.Core)
+	} else if b, err := os.ReadFile(run + "/delays"); err == nil && st == "off" {
+		d, ago = lastCheck(b, time.Now().Unix())
 	}
 	srv, src := []any{}, []any{}
 	for _, s := range sv {
@@ -264,7 +346,7 @@ func state() {
 	}
 	h["hwid"] = c.Headers["hwid"] != ""
 	out(M{"on": c.On, "core": c.Core, "select": c.Select, "only_wl": c.OnlyWL, "block": c.Block, "devs": devs, "headers": h,
-		"sources": src, "servers": srv, "cores": cores, "state": st, "error": rd("error"), "updating": rd("updating") != ""})
+		"sources": src, "servers": srv, "cores": cores, "state": st, "error": rd("error"), "updating": rd("updating") != "", "checking": checking, "ago": ago})
 }
 
 func findCore(n string) string {
@@ -278,6 +360,110 @@ func findCore(n string) string {
 }
 
 var macRe = regexp.MustCompile(`^([0-9A-F]{2}:){5}[0-9A-F]{2}$`)
+
+var errHeader = errors.New("Данные HWID: только латиница, до 200 символов")
+
+func badHeader(v string) bool {
+	return len(v) > 200 || strings.IndexFunc(v, func(r rune) bool { return r < 32 || r > 126 }) >= 0
+}
+
+func (c *Conf) enabled() bool {
+	for _, s := range c.Sources {
+		if !s.Off {
+			return true
+		}
+	}
+	return false
+}
+
+// ownHeaders — свои данные HWID одной подписки; пустой HWID = оставить прежний
+func ownHeaders(f url.Values, old map[string]string) (map[string]string, error) {
+	h := map[string]string{}
+	if f.Get("own") != "1" {
+		return h, nil
+	}
+	for _, k := range []string{"ua", "hwid", "os", "ver", "model", "locale"} {
+		v := strings.TrimSpace(f.Get("h_" + k))
+		if k == "hwid" && v == "" {
+			v = old[k]
+		}
+		if badHeader(v) {
+			return nil, errHeader
+		}
+		if v != "" {
+			h[k] = v
+		}
+	}
+	return h, nil
+}
+
+// edit — настройки одной подписки; true, если её надо скачать заново
+func (c *Conf) edit(f url.Values) (bool, error) {
+	var s *Source
+	for i := range c.Sources {
+		if c.Sources[i].ID == f.Get("id") && isSub(c.Sources[i].URL) {
+			s = &c.Sources[i]
+		}
+	}
+	if s == nil {
+		return false, errors.New("Подписка не найдена")
+	}
+	old := *s
+	n := []rune(strings.TrimSpace(strings.Map(func(r rune) rune {
+		if r < 32 || r == 127 {
+			return -1
+		}
+		return r
+	}, f.Get("name"))))
+	if len(n) > 40 {
+		return false, errors.New("Название: до 40 символов")
+	}
+	s.Name = string(n)
+	if l := strings.TrimSpace(f.Get("url")); l != "" && l != s.URL {
+		if u, err := url.Parse(l); err != nil || !isSub(l) || u.Host == "" || len(strings.Fields(l)) != 1 {
+			return false, errors.New("Нужна ссылка на подписку: https://…")
+		}
+		for _, o := range c.Sources {
+			if o.URL == l {
+				return false, errors.New("Такая подписка уже добавлена")
+			}
+		}
+		s.URL = l
+	}
+	s.Via, s.Off = f.Get("via") == "1", f.Get("off") == "1"
+	h, err := ownHeaders(f, old.Headers)
+	if err != nil {
+		return false, err
+	}
+	s.Headers = h
+	if c.On && !c.enabled() {
+		return false, errors.New("Больше включённых подписок и ссылок нет. Сначала выключите VPN")
+	}
+	if s.Via && !old.Via && !s.Off && len(servers(c)) == 0 {
+		return false, errNoServers
+	}
+	same := s.URL == old.URL && s.Via == old.Via && len(h) == len(old.Headers)
+	for k := range h {
+		same = same && h[k] == old.Headers[k]
+	}
+	if same && s.Off == old.Off {
+		return false, nil
+	}
+	if s.URL != old.URL {
+		s.Status, s.Count = "", 0 // прошлые серверы работают, пока не скачаются новые
+	}
+	return !s.Off, nil
+}
+
+func editSource(f url.Values) {
+	c := load()
+	again, err := c.edit(f)
+	if err != nil {
+		fail(err.Error())
+	}
+	c.save()
+	out(M{"ok": 1, "fetch": again})
+}
 
 func set(f url.Values) {
 	c := load()
@@ -310,8 +496,8 @@ func set(f url.Values) {
 			continue // пустой HWID = не менять
 		}
 		v := strings.TrimSpace(f.Get("h_" + k))
-		if len(v) > 200 || strings.IndexFunc(v, func(r rune) bool { return r < 32 || r > 126 }) >= 0 {
-			fail("Данные HWID: только латиница, до 200 символов")
+		if badHeader(v) {
+			fail(errHeader.Error())
 		}
 		c.Headers[k] = v
 	}
@@ -322,8 +508,8 @@ func set(f url.Values) {
 		}
 		c.Select = t
 	}
-	if c.On && len(c.Sources) == 0 {
-		fail("Сначала добавьте подписку или ссылку на сервер")
+	if c.On && !c.enabled() {
+		fail("Сначала добавьте или включите подписку либо ссылку на сервер")
 	}
 	if c.On && f.Get("on") == "1" && findCore(c.Core) == "" {
 		fail("Программа " + c.Core + " не найдена. Вставьте флешку с папкой b315")
@@ -334,7 +520,11 @@ func set(f url.Values) {
 
 func addSource(f url.Values) {
 	c := load()
-	n := 0
+	n, via := 0, false
+	own, err := ownHeaders(f, nil)
+	if err != nil {
+		fail(err.Error())
+	}
 	links := strings.Fields(f.Get("url"))
 	if isConf(f.Get("url")) {
 		l, err := wgConf(f.Get("url"), f.Get("name"))
@@ -363,11 +553,19 @@ func addSource(f url.Values) {
 		if len(c.Sources) >= 50 {
 			fail("Можно добавить не больше 50 ссылок")
 		}
-		c.Sources = append(c.Sources, Source{ID: newID(), URL: l})
+		s := Source{ID: newID(), URL: l, Via: isSub(l) && f.Get("via") == "1"}
+		if isSub(l) {
+			s.Headers = own
+		}
+		c.Sources = append(c.Sources, s)
+		via = via || isSub(l) && f.Get("via") == "1"
 		n++
 	}
 	if n == 0 {
 		fail("Новых ссылок нет")
+	}
+	if via && len(servers(c)) == 0 {
+		fail(errNoServers.Error())
 	}
 	c.save()
 	out(M{"ok": 1, "added": n})
@@ -379,7 +577,7 @@ func delSource(f url.Values) {
 		if s.ID == f.Get("id") {
 			c.Sources = append(c.Sources[:i], c.Sources[i+1:]...)
 			os.Remove(dir + "/cache/" + s.ID)
-			if len(c.Sources) == 0 {
+			if !c.enabled() {
 				c.On = false
 			}
 			c.save()
@@ -426,6 +624,8 @@ func main() {
 		set(form())
 	case "add":
 		addSource(form())
+	case "edit":
+		editSource(form())
 	case "del":
 		delSource(form())
 	case "update":
@@ -436,8 +636,22 @@ func main() {
 		direct()
 	case "core":
 		fmt.Println(findCore(load().Core))
+	case "ping":
+		ping(form())
+	case "dead":
+		if c := load(); !dead(delays(c.Core), len(servers(c))) {
+			os.Exit(1)
+		}
+	case "checked": // все ли серверы проверены
+		if c := load(); len(delays(c.Core)) < len(servers(c)) {
+			os.Exit(1)
+		}
+	case "delays":
+		out(checkResult{time.Now().Unix(), delays(load().Core)})
 	case "sms":
 		smsMain(a[2], form())
+	case "modem":
+		modemMain(a[2], form())
 	case "at":
 		atMain(form())
 	case "shell": // настройки для vpn.sh
@@ -446,7 +660,7 @@ func main() {
 		sort.Strings(c.Devs)
 		fmt.Printf("ON=%d\nCORE=%s\nONLY_WL=%d\nBLOCK=%d\nDEVS='%s'\n", i[c.On], c.Core, i[c.OnlyWL], i[c.Block], strings.Join(c.Devs, " "))
 	default:
-		fmt.Fprintln(os.Stderr, "b315ctl state|set|add|del|update|build ФАЙЛ|direct|core|shell")
+		fmt.Fprintln(os.Stderr, "b315ctl state|set|add|edit|del|update|build ФАЙЛ|direct|core|shell|ping")
 		os.Exit(2)
 	}
 }

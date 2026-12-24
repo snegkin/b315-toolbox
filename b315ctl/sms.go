@@ -23,7 +23,7 @@ import (
 )
 
 var (
-	hlURL  = or(os.Getenv("HILINK_URL"), "http://127.0.0.1")
+	hlURL  = or(os.Getenv("HILINK_URL"), "http://"+or(lanIP(), "127.0.0.1")) // через 127.0.0.1 вход проходит, но прав не даёт: ошибка 100003
 	hlPass = or(os.Getenv("HILINK_PASS"), "/data/webui/hilink")
 	hlSess = or(os.Getenv("HILINK_SESS"), "/var/webui/hilink")
 )
@@ -320,20 +320,24 @@ func smsIndex(path string, f url.Values) {
 	out(M{"ok": 1})
 }
 
-func smsLogin(f url.Values) {
-	p := f.Get("pass")
+// auth — подходит ли заводской пароль. Подошёл: запоминаем его для SMS, APN и антенн.
+// bad — точно неверный; busy — заводская программа не ответила или временно не принимает вход.
+func auth(p string) M {
 	if p == "" || len(p) > 128 {
-		fail("Введите пароль")
+		return M{"bad": 1}
 	}
-	os.Remove(hlSess)
 	var h hilink
-	if err := h.login(p); err != nil {
-		fail(err.Error())
+	err := h.login(p)
+	if c, ok := err.(hlErr); ok && (c == 108001 || c == 108002 || c == 108006) {
+		return M{"bad": 1}
 	}
-	if write(hlPass, []byte(p)) != nil {
-		fail("Не удалось сохранить пароль")
+	if err != nil {
+		return M{"busy": err.Error()}
 	}
-	out(M{"ok": 1})
+	if b, e := os.ReadFile(hlPass); (e != nil || string(b) != p) && write(hlPass, []byte(p)) != nil {
+		return M{"busy": "Не удалось сохранить пароль"}
+	}
+	return M{"ok": 1}
 }
 
 func smsMain(a string, f url.Values) {
@@ -346,12 +350,8 @@ func smsMain(a string, f url.Values) {
 		smsIndex("/api/sms/delete-sms", f)
 	case "read":
 		smsIndex("/api/sms/set-read", f)
-	case "login":
-		smsLogin(f)
-	case "logout":
-		os.Remove(hlPass)
-		os.Remove(hlSess)
-		out(M{"ok": 1})
+	case "auth":
+		out(auth(f.Get("pass")))
 	default:
 		fail("Неизвестная команда")
 	}

@@ -284,7 +284,7 @@ func install(r *router, todo map[string]bool) {
 	must(err, "Не удалось завершить установку")
 	for _, l := range strings.Split(s, "\n") {
 		if u, ok := strings.CutPrefix(strings.TrimSpace(l), "URL "); ok && !noBase {
-			fmt.Printf("\nОткройте %s и задайте пароль. Дополнения и VPN включаются там же.\n", u)
+			fmt.Printf("\nОткройте %s и войдите с паролем от заводской страницы роутера. Дополнения и VPN включаются там же.\n", u)
 			fmt.Println("Telnet пока открыт для всех в домашней сети: закройте его или поставьте пароль в разделе «Доступ».")
 		}
 	}

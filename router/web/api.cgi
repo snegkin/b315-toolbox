@@ -75,7 +75,7 @@ setpw() {
   case "$h" in '$6$'*) ;; *) err "Не удалось сохранить пароль" ;; esac
   echo "$salt $h" > $PW.new && mv $PW.new $PW && sync
 }
-checkpw() { read -r salt h < $PW; [ -n "$h" ] && [ "$(hash "$1" "$salt")" = "$h" ]; }
+checkpw() { [ -s $PW ] || return 1; read -r salt h < $PW; [ -n "$h" ] && [ "$(hash "$1" "$salt")" = "$h" ]; }
 guard() {
   n=0; t=0
   [ -f $RUN/fails ] && read -r n t < $RUN/fails
@@ -84,7 +84,24 @@ guard() {
     n=0
   fi
 }
-fail() { echo "$((n+1)) $(now)" > $RUN/fails; sleep 1; err "Неверный пароль"; }
+fail() { echo "$((n+1)) $(now)" > $RUN/fails; sleep 1; err "${1:-Неверный пароль}"; }
+# The password is the one of the stock page. $PW keeps a hash of the last one that worked:
+# for telnet and for the time when the stock program does not answer.
+signin() {
+  p=$(arg pass); r=$(printf '%s' "$BODY" | $CTL sms auth 2>/dev/null)
+  case "$r" in
+    '{"ok"'*)
+      if ! checkpw "$p"; then
+        setpw "$p"
+        [ -s $DATA/access ] && /data/router_access.sh < /dev/null > /dev/null 2>&1
+      fi ;;
+    '{"bad"'*) fail ;;
+    *)
+      [ -s $PW ] || err "Заводская программа роутера сейчас не отвечает. Повторите через минуту"
+      checkpw "$p" || fail "Пароль не подошёл. Заводская программа сейчас не отвечает, поэтому подойдёт только тот пароль, с которым вы входили в прошлый раз" ;;
+  esac
+  rm -f $RUN/fails
+}
 
 statics() {
   awk -F'[<>]' '/<HostEnabled>/{e=$3} /<HostHw>/{m=toupper($3)} /<HostIp>/{ if (e=="1" && m!="" && $3!="") print m, $3 }' $X
@@ -142,30 +159,25 @@ isport() { printf '%s\n' "$1" | awk -F: 'NR==1&&NF<=2{ok=1;for(i=1;i<=NF;i++) if
 
 case "$QUERY_STRING" in
 a=hello)
-  s=0; [ -s $PW ] || s=1
-  out "{\"auth\":$AUTH,\"setup\":$s,\"csrf\":\"$CSRF\"}" ;;
-
-a=setup)
-  post
-  [ -s $PW ] && err "Пароль уже задан"
-  p=$(arg pass); [ ${#p} -ge 4 ] || err "Пароль должен быть не короче 4 символов"
-  setpw "$p"; session; out "{\"ok\":1,\"csrf\":\"$CSRF\"}" ;;
+  out "{\"auth\":$AUTH,\"setup\":0,\"csrf\":\"$CSRF\"}" ;;
 
 a=login)
-  post; [ -s $PW ] || err "Сначала задайте пароль"
-  guard; checkpw "$(arg pass)" || fail
-  rm -f $RUN/fails; session; out "{\"ok\":1,\"csrf\":\"$CSRF\"}" ;;
+  post; guard; signin; session; out "{\"ok\":1,\"csrf\":\"$CSRF\"}" ;;
 
 a=logout)
   csrf; rm -f "$RUN/s_$SID"; COOKIE="b315sid=; Path=/; Max-Age=0"; out '{"ok":1}' ;;
 
-a=passwd)
-  csrf; guard; checkpw "$(arg old)" || fail
-  p=$(arg pass); [ ${#p} -ge 4 ] || err "Пароль должен быть не короче 4 символов"
-  setpw "$p"; rm -f $RUN/fails $RUN/s_*
-  # у telnet тот же пароль
-  [ -s $DATA/access ] && /data/router_access.sh < /dev/null > /dev/null 2>&1
-  session; out "{\"ok\":1,\"csrf\":\"$CSRF\"}" ;;
+a=smslogin) # the stock password was changed while this page was open
+  csrf; guard; signin
+  case "$r" in '{"ok"'*) out '{"ok":1}' ;; *) err "Заводская программа роутера сейчас не отвечает. Повторите через минуту" ;; esac ;;
+
+a=simnum) # the owner's number is only a note on the SIM card, the network does not use it
+  csrf; v=$(arg num | tr -d ' ()-'); t=129; case "$v" in +*) t=145 ;; esac
+  printf '%s\n' "$v" | grep -qE '^\+?[0-9]{5,15}$' || err "Неверный номер"
+  at 'AT+CPBS="ON"' | grep -q OK || err "SIM-карта не даёт записать номер"
+  at "AT+CPBW=1,\"$v\",$t,\"\"" > /dev/null; x=$(at 'AT+CNUM'); at 'AT+CPBS="SM"' > /dev/null
+  case "$x" in *"\"$v\""*) ;; *) err "SIM-карта не сохранила номер" ;; esac
+  echo "$v" > $RUN/num; out '{"ok":1}' ;;
 
 a=status)
   need
@@ -177,12 +189,22 @@ a=status)
     case "$r" in *READY*) sim=ready ;; *"SIM PIN"*) sim=pin ;; *"SIM PUK"*) sim=puk ;; *ERROR*) sim=none ;; *) sim=unknown ;; esac
     echo "$(now) $sim" > $RUN/sim
   fi
+  # the number does not change until a restart: a new SIM card is found only then
+  if [ "$sim" = ready ] && [ ! -f $RUN/num ]; then
+    r=$($BB timeout -t 5 atc 'AT+CNUM' 2>/dev/null | tr -d '\r')
+    case "$r" in *OK*) printf '%s\n' "$r" | sed -n 's/^+CNUM:[^,]*,"\(+\{0,1\}[0-9]\{5,15\}\)".*/\1/p' | head -n 1 > $RUN/num ;; esac
+  fi
   gw=$($BB ip route 2>/dev/null | awk '$1=="default"{for(i=1;i<NF;i++) if($i=="dev"){print $(i+1); exit}}' | tr -cd 'A-Za-z0-9._-')
   tr_=$(awk -F'[: ]+' -v d="$gw" '{sub(/^ +/,"")} d!="" && $1==d {print $2, $10}' /proc/net/dev)
   rx=${tr_% *}; tx=${tr_#* }
+  ip4=""; ip6=""
+  if [ -n "$gw" ]; then
+    ip4=$($BB ip addr show "$gw" | sed -n 's/^ *inet \([0-9.]*\).*/\1/p' | head -n 1)
+    ip6=$($BB ip addr show "$gw" | sed -n 's/^ *inet6 \([23][0-9a-f:]*\).* scope global.*/\1/p' | head -n 1)
+  fi
   mem=$(awk '/^MemTotal/{t=$2} /^(MemFree|Buffers|Cached):/{f+=$2} END{printf "%d,\"memtotal\":%d", t-f, t}' /proc/meminfo)
   read -r l z < /proc/loadavg
-  out "{\"uptime\":$(now),\"sim\":\"$sim\",\"wan\":\"$gw\",\"rx\":${rx:-0},\"tx\":${tx:-0},\"memused\":$mem,\"load\":\"$l\",\"ip\":\"$ROUTER\",\"model\":\"Huawei B315s-22\"}" ;;
+  out "{\"uptime\":$(now),\"sim\":\"$sim\",\"num\":\"$([ "$sim" = ready ] && cat $RUN/num 2>/dev/null)\",\"ip4\":\"$ip4\",\"ip6\":\"$ip6\",\"wan\":\"$gw\",\"rx\":${rx:-0},\"tx\":${tx:-0},\"memused\":$mem,\"load\":\"$l\",\"ip\":\"$ROUTER\",\"model\":\"Huawei B315s-22\"}" ;;
 
 a=clients)
   need
@@ -307,24 +329,51 @@ a=extra)
   l=$([ -f $DATA/agh_allow ] && awk '{printf "%s\"%s\"",(NR>1?",":""),$1}' $DATA/agh_allow)
   out "{\"ttl\":$v,\"agh\":$g,\"allow\":[$l],\"reboot\":\"$(cat $DATA/reboot 2>/dev/null)\",\"clock\":\"$($BB date +%H:%M)\"}" ;;
 
-a=smslist|a=smssend|a=smsdel|a=smsread|a=smslogin|a=smslogout)
+a=smslist|a=smssend|a=smsdel|a=smsread)
   csrf; [ -x $CTL ] || err "Программа b315ctl не установлена"
   out "$(printf '%s' "$BODY" | $CTL sms ${QUERY_STRING#a=sms})" ;;
+
+a=ussd|a=ussdend|a=apn|a=apnuse|a=apndel|a=apnadd|a=ant|a=antset)
+  csrf; [ -x $CTL ] || err "Программа b315ctl не установлена"
+  out "$(printf '%s' "$BODY" | $CTL modem ${QUERY_STRING#a=})" ;;
+
+a=sig) # polled every second or two while an antenna is being aimed
+  need; g=$(hl /api/device/signal); j=""
+  for k in rsrp sinr rsrq rssi pci cell_id mode; do j="$j\"$k\":\"$(tag "$g" $k)\","; done
+  out "{${j%,}}" ;;
+
+a=simop) # the name on the SIM card: a virtual operator has the network code of its host
+  need
+  if [ ! -s $RUN/spn ]; then
+    at 'AT^SPN=0' | sed -n 's/^^SPN:[^"]*"\([^"]*\)".*/\1/p' | head -n 1 | tr -cd 'A-Za-z0-9 ._-' > $RUN/spn
+    [ -s $RUN/spn ] || at 'AT+CIMI' | sed -n 's/^\([0-9]\{5\}\)[0-9]*$/\1/p' | head -n 1 > $RUN/spn
+  fi
+  out "{\"op\":\"$(cat $RUN/spn)\"}" ;;
 
 a=at)
   csrf; [ -x $CTL ] || err "Программа b315ctl не установлена"
   out "$(printf '%s' "$BODY" | $CTL at)" ;;
 
+a=ping)
+  csrf; [ -x $CTL ] || err "Программа b315ctl не установлена"
+  export SSL_CERT_FILE=/online/b315/ca.crt
+  out "$(printf '%s' "$BODY" | $BB timeout -t 25 $CTL ping)" ;;
+
 a=vpn)
   need; [ -x $CTL ] || out '{"none":1}'
   out "$($CTL state)" ;;
 
-a=vpnset|a=vpnadd|a=vpndel)
+a=vpnset|a=vpnadd|a=vpnedit|a=vpndel)
   csrf; [ -x $CTL ] || err "Раздел VPN не установлен"
   lock; r=$(printf '%s' "$BODY" | $CTL ${QUERY_STRING#a=vpn})
   case "$r" in '{"err"'*) out "$r" ;; esac
-  ( [ $QUERY_STRING = a=vpnadd ] && /data/vpn.sh update || /data/vpn.sh apply ) < /dev/null > /dev/null 2>&1 &
+  u=apply; [ $QUERY_STRING = a=vpnadd ] && u=update; case "$r" in *'"fetch":true'*) u=update ;; esac
+  ( /data/vpn.sh $u ) < /dev/null > /dev/null 2>&1 &
   out "$r" ;;
+
+a=vpncheck)
+  csrf; /data/vpn.sh check < /dev/null > /dev/null 2>&1 &
+  out '{"ok":1}' ;;
 
 a=vpnupdate)
   csrf; /data/vpn.sh update < /dev/null > /dev/null 2>&1 &
@@ -335,7 +384,7 @@ a=usb)
   o=0; [ "$(cat $DATA/usb 2>/dev/null)" = 1 ] && o=1
   r=0; [ -n "$($BB pgrep -f '^/o[pb]t/sbin/smbd ')" ] && r=1
   s=0; [ -s $DATA/smbpasswd ] && s=1
-  l=$($BB df -k | awk '{if(NF==1){getline x; $0=$0" "x} if($6 ~ /^\/mnt\/usb\/[a-z0-9]+$/){n=$6; sub(/.*\//,"",n); printf "%s{\"dev\":\"%s\",\"size\":%d,\"free\":%d,\"ro\":%d}",(c++?",":""),n,$2,$4,index(ro," " n " ")>0}}' ro=" $(awk '$2 ~ /^\/mnt\/usb\// && $4 ~ /^ro(,|$)/ {n=$2; sub(/.*\//,"",n); printf "%s ",n}' /proc/mounts)")
+  l=$($BB df -k | awk '{if(NF==1){getline x; $0=$0" "x} if($6 ~ /^\/mnt\/usb\/[a-z0-9]+$/){n=$6; sub(/.*\//,"",n); printf "%s{\"dev\":\"%s\",\"size\":%d,\"free\":%d,\"ro\":%d}",(c++?",":""),n,$2,$4,(index(ro," " n " ")>0)}}' ro=" $(awk '$2 ~ /^\/mnt\/usb\// && $4 ~ /^ro(,|$)/ {n=$2; sub(/.*\//,"",n); printf "%s ",n}' /proc/mounts)")
   p=$(ls /dev/block/sd* 2>/dev/null | head -n 1); [ -n "$p" ] && p=1 || p=0
   out "{\"on\":$o,\"run\":$r,\"pw\":$s,\"plugged\":$p,\"ip\":\"$ROUTER\",\"disks\":[$l]}" ;;
 
@@ -373,7 +422,7 @@ a=places)
   m=""; moving && m=$(cut -d' ' -f2,3 /var/move/job)
   # флешка вставлена, но не подключена
   p=0; for x in /dev/block/sd[a-z]*; do [ -b "$x" ] && p=1; done
-  [ -n "$m" ] || w=$(/data/move.sh space | awk '{gsub(/[^A-Za-z0-9 -]/,"")} $1=="INT"{f=$2+0} $1=="USB"{u=u (u?",":"") "{\"dev\":\"" $2 "\",\"free\":" $3+0 "}"} $1=="AT"{i[$2]="{\"n\":\"" $2 "\",\"at\":\"" $3 "\",\"size\":" $4+0 "}"} END{for(k in i) l=l (l?",":"") i[k]; printf ",\"free\":%d,\"usb\":[%s],\"items\":[%s]",f,u,l}')
+  [ -n "$m" ] || w=$(/data/move.sh space | awk '{gsub(/[^A-Za-z0-9 -]/,"")} $1=="INT"{f=$2+0} $1=="USB"{u=(u?u ",":"") "{\"dev\":\"" $2 "\",\"free\":" $3+0 "}"} $1=="AT"{i[$2]="{\"n\":\"" $2 "\",\"at\":\"" $3 "\",\"size\":" $4+0 "}"} END{for(k in i) l=(l?l ",":"") i[k]; printf ",\"free\":%d,\"usb\":[%s],\"items\":[%s]",f,u,l}')
   out "{\"plug\":$p,\"job\":\"$m\",\"result\":\"$(head -n 1 /var/move/result 2>/dev/null)\",\"error\":\"$(head -n 1 /var/move/error 2>/dev/null | tr -d '"\\')\"$w}" ;;
 
 a=placemount)
