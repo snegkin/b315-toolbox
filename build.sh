@@ -49,6 +49,11 @@ fi
 echo "Проверка"
 for f in router/scripts/*.sh router/install.sh router/web/api.cgi; do sh -n "$f"; done
 D=$(grep -oE ' id="[^"]+"' router/web/index.html | sort | uniq -d); [ -z "$D" ] || { echo "Повторяются id на странице:$D"; exit 1; }
+# a syntax error leaves the whole page blank
+if command -v node > /dev/null; then
+  sed -n '/<script>/,/<\/script>/p' router/web/index.html | sed 's/.*<script>//; s/<\/script>.*//' > "$T/page.js"
+  [ -s "$T/page.js" ] && node --check "$T/page.js" || { echo "Ошибка в скрипте страницы"; exit 1; }
+else echo "Нет node: скрипт страницы не проверен"; fi
 mkdir -p "$T/base" dist
 cp router/scripts/*.sh router/web/index.html router/web/api.cgi router/web/stock-link.js vendor/ca.crt "$T/base/"
 (cd b315ctl && go vet . && go test . && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags "-s -w" -o "$T/base/b315ctl" .)

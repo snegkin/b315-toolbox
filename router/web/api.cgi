@@ -144,6 +144,11 @@ at() { $BB timeout -t 8 atc "$1" 2>/dev/null | tr -d '\r'; }
 ZERO="00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
 nvget() { at 'AT^NVRD=53810' | sed -n 's/^^NVRD: *16,//p' | head -n 1 | tr 'a-f' 'A-F' | sed 's/ *$//'; }
 nvset() { at "AT^NVWR=53810,16,$1" > /dev/null; [ "$(nvget)" = "$1" ]; }
+# привязка к оператору: CARDLOCK 1 - привязан, 2 - нет, 3 - привязан и попытки ввода кода кончились; ячейка 8268, 12 байт
+FREE="01 00 00 00 02 00 00 00 0A 00 00 00"
+simlock() { at 'AT^CARDLOCK?' | sed -n 's/^^CARDLOCK: *\([0-9]\),.*/\1/p' | head -n 1; }
+slget() { at 'AT^NVRD=8268' | sed -n 's/^^NVRD: *12,//p' | head -n 1 | tr 'a-f' 'A-F' | sed 's/ *$//'; }
+slset() { at "AT^NVWREX=8268,0,12,$(echo "$1" | sed 's/0\([0-9A-F]\)/\1/g; s/ /,/g')" > /dev/null; [ "$(slget)" = "$1" ]; }
 le() { h=$($BB printf %04X $1); echo "${h#??} ${h%??}"; }
 cfg() { at 'AT^SYSCFGEX?' | sed -n 's/^^SYSCFGEX: *//p' | head -n 1 | tr -cd '0-9A-Fa-f,'; }
 setcfg() { at "AT^SYSCFGEX=\"$1\",3FFFFFFF,1,2,$2,," > /dev/null; [ "$(cfg)" = "$1,3FFFFFFF,1,2,$2" ]; }
@@ -245,7 +250,7 @@ a=modem)
   c=$(at 'AT^SYSCFGEX?' | sed -n 's/^^SYSCFGEX: *//p' | head -n 1 | tr -cd '0-9A-Fa-f,')
   j=""
   for k in pci cell_id rsrq rsrp rssi sinr rscp ecio mode; do j="$j\"$k\":\"$(tag "$g" $k)\","; done
-  out "{$j\"op\":\"$(tag "$o" FullName)\",\"plmn\":\"$(tag "$o" Numeric)\",\"freq\":\"$f\",\"ca\":\"$ca\",\"cfg\":\"$c\",\"lock\":\"$(nvget)\"}" ;;
+  out "{$j\"op\":\"$(tag "$o" FullName)\",\"plmn\":\"$(tag "$o" Numeric)\",\"freq\":\"$f\",\"ca\":\"$ca\",\"cfg\":\"$c\",\"lock\":\"$(nvget)\",\"simlock\":\"$(simlock)\"}" ;;
 
 a=bands)
   csrf; m=$(arg mode); b=$(arg bands)
@@ -295,6 +300,21 @@ a=unlock)
   case "$v" in ""|*[!0-9A-F]*) v=7FFFFFFFFFFFFFFF ;; esac
   setcfg $m $v || setcfg 00 7FFFFFFFFFFFFFFF
   rm -f $PREV; restart; out '{"ok":1}' ;;
+
+a=simunlock)
+  csrf; lock
+  case "$(simlock)" in 1|3) ;; 2) err "Привязки к оператору нет" ;; *) err "Модем не ответил, попробуйте ещё раз" ;; esac
+  old=$(slget)
+  printf '%s\n' "$old" | grep -qE '^([0-9A-F]{2} ){11}[0-9A-F]{2}$' || err "Модем не дал прочитать служебную память. Ничего не изменено"
+  [ "$old" != "$FREE" ] || err "На этом роутере способ не подходит: в памяти модема уже стоит «без привязки»"
+  # the first copy is the factory one, never overwrite it
+  [ -s $DATA/simlock.bak ] || { echo "$old" > $DATA/simlock.bak && sync; }
+  [ -s $DATA/simlock.bak ] || err "Не удалось сохранить копию. Ничего не изменено"
+  if ! slset "$FREE"; then
+    [ "$(slget)" = "$old" ] || slset "$old" || err "Запись не удалась, и вернуть прежнее значение не получилось. Не перезагружайте роутер. Копия: /data/webui/simlock.bak"
+    err "Модем не принял запись. Прежнее значение на месте"
+  fi
+  restart; out '{"ok":1}' ;;
 
 a=access)
   need
