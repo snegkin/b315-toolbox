@@ -9,7 +9,8 @@
 #         context switches, interrupts, forks, threads | own TCP: established, sent, resent segments | connections: new, invalid
 export PATH=/system/bin:/system/xbin:/app/bin:/bin:/sbin
 BB=/system/bin/busybox
-for a in awk cat df grep mkdir mv rm sed sleep tail tr wc; do eval "$a() { $BB $a \"\$@\"; }"; done
+DEVB=${DEVB:-/dev/block}; SYSB=${SYSB:-/sys/block}
+for a in awk cat dd df grep mkdir mv rm sed sleep tail tr wc; do eval "$a() { $BB $a \"\$@\"; }"; done
 M=/var/mon
 drops() { iptables -vnxL; iptables -t mangle -vnxL; ip6tables -vnxL; }
 sample() {
@@ -41,6 +42,22 @@ sample() {
     END {printf "%s %.0f %.0f %.0f %.0f %.0f %s %d %d %d %.0f %.0f %.0f %.0f %.0f %.0f %.0f %.0f %.0f %d %.0f %.0f %.0f %d %.0f %.0f %.0f %d %d %.0f %.0f %.0f %.0f\n", up,us,sy,ir,wa,id,ld,mt,mf,mc,r,w,rp,wp,e,xr,xw,cr,cw,ct,fw,dr,dw,t,cs,it,fk,th,te,ts,tr,cn,ci}
   ' k=up /proc/uptime k=stat /proc/stat k=load /proc/loadavg k=mem /proc/meminfo k=net /proc/net/dev $x k=snmp /proc/net/snmp k=fw -
 }
+bytes() { dd if=$1 bs=512 skip=$2 count=1 2>/dev/null | $BB hexdump -v -e '1/1 "%u "'; }
+# used KB of a drive that is not mounted, from its own service records, read only.
+# FAT32: free clusters in FSInfo, exFAT: percent in use. Nothing is printed for the rest or after an unclean removal
+unmounted() {
+  s=$(bytes $1 0); set -- $1 $(echo "$s" | awk '
+    function n(o,c,  v) {v=0; while(c-->0) v=v*256+$(o+c+1); return v}
+    $4==69 && $5==88 && $6==70 && $113<=100 && int($107/2)%2==0 {b=1; for(i=0;i<$109;i++) b*=2; printf "x %.0f", n(72,8)*b/1024*$113/100}  # awk here has no powers
+    $83==70 && $84==65 && $85==84 && $86==51 && $66%2==0 && $14>0 {
+      printf "f %d %.0f %.0f", n(48,2)*n(11,2)/512, int((n(32,4)-n(14,2)-$17*n(36,4))/$14), $14*n(11,2)/1024}')
+  case "$2" in
+    x) echo $3 ;;
+    f) bytes $1 $3 | awk -v c=$4 -v k=$5 '
+      function n(o,c,  v) {v=0; while(c-->0) v=v*256+$(o+c+1); return v}
+      n(484,4)==1631679090 {f=n(488,4); if(f<=c) printf "%.0f", (c-f)*k}' ;;
+  esac
+}
 more() {
   read -r up z < /proc/uptime
   # kernel threads have no memory, they are shown if they ever worked
@@ -49,10 +66,18 @@ more() {
     if(a<1||b<a) next
     n=substr($0,a+1,b-a-1); gsub(/[^A-Za-z0-9 ._:\/+-]/,"",n); split(substr($0,b+2),f," ")
     c=f[12]+f[13]; m=f[22]*4; if(m>0||c>20) printf "%s[%d,\"%s\",%d,%d]",(q++?",":""),$1,n,c,m}')
-  u=$(awk '($1 ~ /^\/dev\/(block\/)?sd/ || $1=="/dev/fuse" || $3 ~ /^fuse/) && $2 !~ /\\/ {print $2}' /proc/mounts)
+  u=$(awk '($1 ~ /^\/dev\/(block\/)?sd/ || $1=="/dev/fuse" || $3 ~ /^fuse/) && $2 !~ /\\/ && !($1 ~ /sd/ && s[$1]++) {print $2}' /proc/mounts)
   d=""; for m in /online /data /system /app /app/webroot $u; do
     l=$(df -k $m 2>/dev/null | tail -n 1 | awk -v m="$m" 'NF>=5 && $NF==m {gsub(/["\\]/,"",m); printf "[\"%s\",%d,%d]",m,$(NF-4),$(NF-3)}')
     [ -n "$l" ] && d="${d:+$d,}$l"
+  done
+  for x in $SYSB/sd[a-z]; do # drives that are plugged in but not mounted
+    [ -d $x ] || continue; l=""
+    for y in $x/${x##*/}[0-9]*; do [ -d $y ] && l="$l $y"; done
+    for y in ${l:-$x}; do
+      n=${y##*/}; grep -q "/$n " /proc/mounts && continue
+      s=$(unmounted $DEVB/$n); d="${d:+$d,}[\"$n\",$(($(cat $y/size) / 2)),${s:--1},1]"
+    done
   done
   # chains: v is 4 or 6
   r=$({ echo "v 4"; iptables -vnxL; iptables -t mangle -vnxL; echo "v 6"; ip6tables -vnxL; } 2>/dev/null | awk '

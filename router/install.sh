@@ -159,6 +159,9 @@ remove)
   echo 0 > /data/webui/agh; echo 0 > /data/webui/usb; echo 0 > /data/webui/ttl; echo 1 > /data/webui/sip
   [ -x /data/vpn.sh ] && /data/vpn.sh stop
   [ -x /data/entware.sh ] && { echo 0 > /data/webui/entware; /data/entware.sh halt; }
+  # without our rules the separated Wi-Fi networks would open into the home one
+  [ -s /data/webui/wifi_zone ] && echo "ids=$($BB cut -c1 /data/webui/wifi_zone | tr -d '\n')" | $O/../b315ctl modem wifioff > /dev/null 2>&1
+  rm -f /data/webui/wifi_zone
   stopall
   for p in $($BB pidof AdGuardHome xray sing-box) $(pgrep -f '^/o[pb]t/sbin/smbd '); do kill $p; done
   rm -f /var/agh_ok /var/vpn/active; /data/firewall_web.sh apply > /dev/null 2>&1

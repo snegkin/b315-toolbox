@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1
+- The new “Wi-Fi” section: up to four networks, each with its own name, password and security. The name can be hidden and the devices of a network isolated from each other.
+- An additional network can be separated from the home one: internet only (for guests), internet without access to home (for cameras and smart home), no internet (for cameras with a recorder), or separate from everything.
+- The “Toolbox” link in the menu of the stock page is now bright and easy to notice.
+- Home network: DHCP settings. Address range, lease time, custom DNS servers, turning it off.
+- Monitoring: a plugged-in USB drive is now listed under partition usage even when it is not mounted.
+
 ## 1.5.0
 - The new “Monitoring” section: charts of the CPU, memory, mobile internet, Wi-Fi, cable, connections, firewall, USB drive, temperature and more. Live, for an hour and for a day.
 - It also shows processes, partition usage, firewall counters and all network interfaces.

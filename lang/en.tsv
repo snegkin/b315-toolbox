@@ -710,6 +710,60 @@ TCP самого роутера	The router’s own TCP
 Новые	New
 Ошибочные	Invalid
 Ошибочные обычно остаются от уже закрытых соединений.	Invalid ones are usually leftovers of closed connections.
+не подключён	not mounted
+USB-диск вставлен, но не подключён. Подключается он сам, когда включён общий доступ к нему или на нём стоят программы.	The USB drive is plugged in but not mounted. It is mounted automatically when its sharing is on or programs are installed on it.
+Раздача адресов (DHCP)	Address assignment (DHCP)
+Раздавать адреса устройствам	Assign addresses to devices
+Первый адрес:	First address:
+Последний адрес:	Last address:
+Срок аренды	Lease time
+DNS-сервер	DNS server
+сам роутер	the router itself
+Запасной DNS	Backup DNS
+не задан	not set
+Пустые поля: устройства спрашивают роутер. Если включён AdGuard Home, запросы всё равно идут через него.	Empty fields: devices ask the router. When AdGuard Home is on, queries go through it anyway.
+Имя сети	Network name
+Защита	Security
+Состояние	Status
+Сеть включена	Network is on
+WPA и WPA2, для старых устройств	WPA and WPA2, for old devices
+Без пароля	No password
+Показать пароль	Show password
+Скрыть имя сети	Hide the network name
+Устройства этой сети не видят друг друга	Devices on this network cannot see each other
+DHCP выключен	DHCP is off
+день	day
+дня	days
+дней	days
+Сохранить? Роутер перезагрузится, это около минуты.	Save? The router will restart, it takes about a minute.
+Выключить раздачу адресов? Новые устройства не смогут подключиться сами: адрес придётся прописывать в каждом вручную. Роутер перезагрузится.	Turn off address assignment? New devices will not connect on their own: you will have to set an address on each of them by hand. The router will restart.
+WPA и WPA2	WPA and WPA2
+основная	main
+имя скрыто	name hidden
+Включена	On
+Пароль, от 8 символов	Password, at least 8 characters
+Дополнительная сеть	Additional network
+Основная сеть	Main network
+Выключить основную сеть? Вместе с ней выключится весь Wi-Fi, и включить его можно будет только по кабелю.	Turn off the main network? All Wi-Fi will go off with it, and you will be able to turn it back on only over a cable.
+Оставить сеть без пароля? Подключиться к ней сможет любой рядом.	Leave the network without a password? Anyone nearby will be able to join it.
+Сохранить? Wi-Fi перезапустится, а к этой сети все устройства придётся подключить заново.	Save? Wi-Fi will restart, and all devices will have to be connected to this network again.
+Сохранить? Wi-Fi перезапустится, все устройства отключатся на несколько секунд.	Save? Wi-Fi will restart, all devices will be disconnected for a few seconds.
+Сохранено. Wi-Fi перезапускается	Saved. Wi-Fi is restarting
+Домашняя сеть и интернет	Home network and internet
+Только интернет, для гостей	Internet only, for guests
+Без интернета, для камер с регистратором	No internet, for cameras with a recorder
+Интернет, для камер и умного дома	Internet, for cameras and smart home
+Отдельно от всех	Separate from everything
+Можно включить до четырёх сетей, у каждой своё имя и свой пароль. Дополнительную сеть можно отделить: для гостей или для камер, с интернетом или без него. Скорость у всех сетей общая, IPv6 в отделённых не работает.	Up to four networks can be on, each with its own name and password. An additional network can be separated: for guests or for cameras, with or without internet. All networks share the total speed, and IPv6 does not work in separated ones.
+только интернет	internet only
+Гости не видят домашние устройства и не могут открыть страницы роутера.	Guests cannot see home devices or open the router’s pages.
+без интернета	no internet
+Регистратор или компьютер из домашней сети подключается к камере по её адресу. Сама она не подключится ни к домашним устройствам, ни к интернету.	A recorder or computer on the home network connects to the camera by its address. The camera itself cannot connect to home devices or the internet.
+интернет, без доступа к дому	internet, no access to home
+Для камер, которые сами работают через интернет. Из домашней сети их можно открыть по адресу, а сами они к домашним устройствам не подключатся.	For cameras that work through the internet on their own. They can be opened from the home network by address, but cannot connect to home devices themselves.
+отдельно от всех	separate from everything
+Нет ни интернета, ни домашней сети. Устройства видят только друг друга, например камеры и видеорегистратор.	No internet and no home network. The devices see only each other, for example cameras and a video recorder.
+Устройства видят домашнюю сеть, как в основной.	Devices see the home network, the same as on the main one.
 [router]
 Не удалось прочитать настройки сети	Could not read the network settings
 Доступ только из домашней сети	Access is allowed only from the home network
@@ -987,6 +1041,21 @@ GitHub недоступен. Если у оператора белый спис�
 неверный параметр reserved	invalid reserved parameter
 Программа % не найдена. Вставьте флешку с папкой b315	Program % was not found. Plug in the drive with the b315 folder
 Модем не ответил за % с	The modem did not reply in % s
+Закреплённый адрес % не входит в новый диапазон. Расширьте диапазон или сначала открепите адрес	The reserved address % is outside the new range. Widen the range or release the address first
+DHCP выключен, закреплять адреса некому	DHCP is off, so addresses cannot be reserved
+Не удалось прочитать настройки DHCP	Could not read the DHCP settings
+Здесь настраивается только сеть с маской 255.255.255.0	Only a network with the mask 255.255.255.0 can be set up here
+Диапазон: числа от 1 до 254, первое не больше второго	Range: numbers from 1 to 254, the first not greater than the second
+В диапазон попал адрес самого роутера	The range includes the address of the router itself
+Срок аренды: от 1 до 7 дней	Lease time: from 1 to 7 days
+DNS-сервер: нужен адрес вида 1.1.1.1	DNS server: an address like 1.1.1.1 is required
+Не удалось прочитать настройки Wi-Fi	Could not read the Wi-Fi settings
+Роутер не дал ключ для передачи пароля	The router did not provide a key for sending the password
+Сеть не найдена	Network not found
+Имя сети: до 32 символов, латиница, цифры, пробел, точка, дефис и подчёркивание	Network name: up to 32 characters, Latin letters, digits, space, dot, hyphen and underscore
+Сеть с таким именем уже есть	A network with this name already exists
+Пароль Wi-Fi: от 8 до 63 символов, латиница, цифры и знаки, кроме кавычек, обратной черты и , : ; & + ? < >. Пробел в начале нельзя	Wi-Fi password: 8 to 63 characters, Latin letters, digits and symbols except quotes, backslash and , : ; & + ? < >. It cannot start with a space
+Задайте пароль этой сети	Set a password for this network
 [setup]
 Страница управления: модем, SMS, AT-команды, сеть, файрвол, TTL, доступ	Control page: modem, SMS, AT commands, network, firewall, TTL, access
 Блокировка рекламы AdGuard Home	AdGuard Home ad blocking

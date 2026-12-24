@@ -16,7 +16,8 @@ The page and the installer are in Russian and English. The page takes the langua
 - **Antennas**: live SINR and RSRP chart, comparison of antenna spots and positions, choice of built-in or external antennas.
 - **SMS & USSD**: read, send and delete messages, carrier requests and ready-made “Balance”, “Remaining packages” and “My number” buttons for MTS, MegaFon, Beeline, t2, Yota and other Russian carriers.
 - **AT commands**: a console and a reference with explanations.
-- **Home network**: reserved addresses, device names, Wake-on-LAN.
+- **Home network**: reserved addresses, device names, Wake-on-LAN, DHCP settings: range, lease time, DNS.
+- **Wi-Fi**: up to four networks, each with its own name, password and security. Guests and cameras can be separated from the home network.
 - **Firewall**: rules for incoming connections from the internet (ping, ports, addresses), blocks for devices, port forwarding, turning SIP off.
 - **VPN**: xray or sing-box, Happ subscriptions and regular links (vless, vmess, trojan, ss, hysteria2), WireGuard from a `.conf` file or `wireguard://` links (xray only; AmneziaWG is not supported). It can turn on only when the carrier enables whitelists (when only approved sites open), for all or selected devices.
 - **Entware**: Linux programs in the internal memory or on a USB drive (file managers, SSH, Python and more); search, install and remove packages right on the page.
@@ -55,6 +56,8 @@ The data in the screenshots is made up. Click a screenshot to enlarge it.
 <td width="50%" valign="top"><b>Update</b>: with a button or automatically, the changelog<br><a href="docs/img/en/update.png"><img src="docs/img/en/update.png" alt="The Update section"></a></td>
 <td width="50%" valign="top"><b>Monitoring</b>: load, memory, network, processes<br><a href="docs/img/en/monitor.png"><img src="docs/img/en/monitor.png" alt="The Monitoring section"></a></td>
 </tr>
+<tr><td width="50%" valign="top"><b>Wi-Fi</b>: several networks with their own passwords<br><a href="docs/img/en/wifi.png"><img src="docs/img/en/wifi.png" alt="The Wi-Fi section"></a></td>
+<td width="50%"></td></tr>
 </table>
 
 ## The router

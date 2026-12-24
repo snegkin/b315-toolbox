@@ -88,7 +88,59 @@ vpn() {
     done
   else iptables -t mangle -A WEB_MARK -i br0 -j WEB_VPNM; iptables -t nat -A WEB_PRE -i br0 -p tcp -j WEB_VPN; fi
 }
+# Extra Wi-Fi networks cut off from the home one: /data/webui/wifi_zone, "N zone" for wl0.N
+#   guest   internet only                 cloud   internet, home devices may connect to it
+#   closed  nothing outside               cam     no internet, home devices may connect to it
+# All networks are ports of one bridge, so ebtables does the job: in nat PREROUTING, before any redirect.
+# Marks: 0x1000000 to the internet, 0x2000000 to the home network (only answers pass, see zonemarks)
+Z=/data/webui/wifi_zone
+eb() { ebtables "$@" 2>/dev/null; }
+hook() { eb -t $1 -D $2 -j $3; [ -n "$4" ] || eb -t $1 -I $2 1 -j $3; }
+zonerules() { # $1 network, $2 zone
+  n="-i wl0.$1"; p="eb -t nat -A B315 $n"
+  # WPA handshake, driver events, ARP; LENGTH: the frame that tells the bridge where a joined device is now
+  for t in 0x888e 0x886c 0x806 LENGTH; do $p -p $t -j ACCEPT; done
+  $p -p 0x800 --ip-proto 17 --ip-dport 67 -j ACCEPT
+  $p -p 0x800 --ip-dst $LAN --ip-proto 1 -j ACCEPT
+  case $2 in
+    guest|cloud)
+      for t in 17 6; do $p -p 0x800 --ip-dst $LAN --ip-proto $t --ip-dport 53 -j ACCEPT; done
+      [ $2 = cloud ] && { $p -p 0x800 --ip-dst $LAN -j DROP; $p -p 0x800 --ip-dst ${LAN%.*}.0/24 -j mark --mark-or 0x2000000 --mark-target ACCEPT; }
+      for t in 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/3; do $p -p 0x800 --ip-dst $t -j DROP; done
+      $p -p 0x800 -j mark --mark-or 0x1000000 --mark-target ACCEPT ;;
+    cam)
+      $p -p 0x800 --ip-dst $LAN -j DROP
+      $p -p 0x800 --ip-dst ${LAN%.*}.0/24 -j mark --mark-or 0x2000000 --mark-target ACCEPT ;;
+  esac
+  $p -j DROP # IPv6 too: these networks are IPv4 only
+  if [ $2 = cam ] || [ $2 = cloud ]; then eb -A B315F -o wl0.$1 -p 0x86dd -j DROP
+  else eb -A B315F $n -j DROP; eb -A B315F -o wl0.$1 -j DROP; fi
+  eb -A B315O -o wl0.$1 -p 0x86dd -j DROP
+}
+zoneok() { eb -t nat -L PREROUTING | $BB grep -q 'B315' && eb -L FORWARD | $BB grep -q B315F && eb -L OUTPUT | $BB grep -q B315O; }
+zones() {
+  if [ ! -s $Z ]; then
+    [ -f /var/fw_zone ] || return
+    hook nat PREROUTING B315 off; hook filter FORWARD B315F off; hook filter OUTPUT B315O off
+    eb -t nat -F B315; eb -t nat -X B315; for c in B315F B315O; do eb -F $c; eb -X $c; done; $BB rm -f /var/fw_zone; return
+  fi
+  LAN=$($BB ip addr show br0 | $BB sed -n 's/^ *inet \([0-9.]*\).*/\1/p' | $BB head -n 1); [ -n "$LAN" ] || return
+  w="$LAN $(cat $Z)"; [ "$(cat /var/fw_zone 2>/dev/null)" = "$w" ] && zoneok && return
+  eb -t nat -N B315 -P RETURN; eb -t nat -F B315; for c in B315F B315O; do eb -N $c -P RETURN; eb -F $c; done
+  while read -r x z; do case "$x $z" in [1-3]" guest"|[1-3]" cloud"|[1-3]" cam"|[1-3]" closed") zonerules $x $z ;; esac; done < $Z
+  hook nat PREROUTING B315; hook filter FORWARD B315F; hook filter OUTPUT B315O
+  zoneok && echo "$w" > /var/fw_zone
+}
+zonemarks() {
+  [ -s $Z ] || return
+  # the white address of the router: its own pages stay closed for guests
+  iptables -I WEB_INPUT -i br0 -m mark --mark 0x1000000/0x1000000 -p tcp -m multiport ! --dports 53,5353,7895 -j DROP
+  iptables -I WEB_INPUT -i br0 -m mark --mark 0x1000000/0x1000000 -p udp -m multiport ! --dports 53,67,5353 -j DROP
+  iptables -t mangle -I WEB_MARK -i br0 -m mark --mark 0x2000000/0x2000000 -j DROP
+  iptables -t mangle -I WEB_MARK -i br0 -m mark --mark 0x2000000/0x2000000 -m state --state ESTABLISHED,RELATED -j RETURN
+}
 rules() {
+  zones
   chain iptables filter WEB_FORWARD; chain ip6tables filter WEB_FORWARD; chain iptables nat WEB_PRE; chain iptables filter WEB_INPUT; chain ip6tables filter WEB_INPUT
   chain iptables mangle WEB_TTL; chain ip6tables mangle WEB_TTL
   if ttl; then
@@ -137,15 +189,16 @@ rules() {
   sipoff && iptables -t nat -A WEB_PRE -i br0 -p udp --dport 5060 -j ACCEPT
   vpn
   incoming deny
+  zonemarks
   jump iptables mangle WEB_MARK PREROUTING
   jump iptables filter WEB_FORWARD FORWARD; jump ip6tables filter WEB_FORWARD FORWARD; jump iptables nat WEB_PRE PREROUTING; jump iptables filter WEB_INPUT INPUT; jump ip6tables filter WEB_INPUT INPUT
   jump iptables mangle WEB_TTL POSTROUTING; jump ip6tables mangle WEB_TTL POSTROUTING
 }
 first() { [ "$($1 -t $2 -S $4 | $BB sed -n '2p')" = "-A $4 -j $3" ]; }
-ok() { first iptables filter WEB_FORWARD FORWARD && first ip6tables filter WEB_FORWARD FORWARD && first iptables nat WEB_PRE PREROUTING && first iptables filter WEB_INPUT INPUT && first ip6tables filter WEB_INPUT INPUT && first iptables mangle WEB_MARK PREROUTING && first iptables mangle WEB_TTL POSTROUTING && first ip6tables mangle WEB_TTL POSTROUTING; }
+ok() { { [ ! -s $Z ] || zoneok; } && first iptables filter WEB_FORWARD FORWARD && first ip6tables filter WEB_FORWARD FORWARD && first iptables nat WEB_PRE PREROUTING && first iptables filter WEB_INPUT INPUT && first ip6tables filter WEB_INPUT INPUT && first iptables mangle WEB_MARK PREROUTING && first iptables mangle WEB_TTL POSTROUTING && first ip6tables mangle WEB_TTL POSTROUTING; }
 case "$1" in
   apply) apply; ok ;;
   sip) sip; apply; ok ;;
   watch) # the router rebuilds its own rules on reconnect: put ours back
-    while true; do { [ -s $R ] || sipoff || ttl || [ -f /var/agh_ok ] || [ -f /var/vpn/active ]; } && ! ok && apply; sipoff && sip; $BB sleep 10; done ;;
+    while true; do { [ -s $R ] || [ -s $Z ] || sipoff || ttl || [ -f /var/agh_ok ] || [ -f /var/vpn/active ]; } && ! ok && apply; sipoff && sip; $BB sleep 10; done ;;
 esac

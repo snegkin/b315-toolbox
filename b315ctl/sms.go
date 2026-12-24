@@ -48,6 +48,7 @@ func lanIP() string {
 type hilink struct {
 	Cookie string   `json:"cookie"`
 	Tokens []string `json:"tokens"`
+	Enc    string   `json:"-"` // какие поля запроса зашифрованы
 }
 
 func (h *hilink) save() { b, _ := json.Marshal(h); write(hlSess, b) }
@@ -92,6 +93,9 @@ func (h *hilink) do(path string, body any) ([]byte, error) {
 		if len(h.Tokens) > 0 {
 			r.Header.Set("__RequestVerificationToken", h.Tokens[0])
 			h.Tokens = h.Tokens[1:]
+		}
+		if h.Enc != "" {
+			r.Header.Set("part_encrypt_transmit", h.Enc)
 		}
 	}
 	c := client(false, 15*time.Second)

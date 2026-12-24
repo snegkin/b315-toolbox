@@ -3,7 +3,7 @@
 umask 077
 BB=/system/bin/busybox
 export PATH=/system/bin:/system/xbin:/app/bin:/bin:/sbin
-for a in awk sed grep tr head cut cat rm mv mkdir sleep sync hexdump cryptpw printf rmdir; do eval "$a() { $BB $a \"\$@\"; }"; done
+for a in awk sed grep tr head cut cat cmp rm mv mkdir sleep sync hexdump cryptpw printf rmdir; do eval "$a() { $BB $a \"\$@\"; }"; done
 CONF=/var/dhcp/dhcps/config
 LEASES=/var/dhcp/dhcps/leases
 X=/data/userdata/lan/staticaddr.xml
@@ -30,6 +30,8 @@ rnd() { hexdump -n 16 -v -e '1/1 "%02x"' /dev/urandom; }
 conf() { awk -v k="$1" -v o="$2" '$1==k && (o=="" || $2==o) {print (o==""?$2:$3); exit}' $CONF; }
 
 ROUTER=$(conf Option router)
+# DHCP выключен: адрес берём у самой сети
+[ -n "$ROUTER" ] || ROUTER=$($BB ip addr show br0 2>/dev/null | sed -n 's/^ *inet \([0-9.]*\).*/\1/p' | head -n 1)
 NET="${ROUTER%.*}"
 [ -n "$NET" ] || err "Не удалось прочитать настройки сети"
 # только из домашней сети
@@ -238,7 +240,7 @@ a=clients)
       printf "%s{\"mac\":\"%s\",\"ip\":\"%s\",\"host\":\"%s\",\"name\":\"%s\",\"online\":%d,\"kind\":\"%s\",\"fixed\":\"%s\",\"me\":%d}",(i>1?",":""),m,a,host[m],nm[m],(m in on)?1:0,k,st[m],me}
       printf "]"}' $RUN/st.$$ $NAMES $RUN/br.$$ $RUN/ls.$$ /proc/net/arp)
   rm -f $RUN/st.$$ $RUN/br.$$ $RUN/ls.$$
-  s=$(conf Start); e=$(conf End)
+  s=$(conf Start); e=$(conf End); [ "$(conf EnbSrv)" != 0 ] && [ -n "$e" ] || { s=0; e=0; }
   out "{\"net\":\"$NET\",\"from\":${s##*.},\"to\":${e##*.},\"max\":10,\"list\":$j}" ;;
 
 a=modem)
@@ -359,8 +361,31 @@ a=smslist|a=smssend|a=smsdel|a=smsread)
   csrf; [ -x $CTL ] || err "Программа b315ctl не установлена"
   out "$(printf '%s' "$BODY" | $CTL sms ${QUERY_STRING#a=sms})" ;;
 
-a=ussd|a=ussdend|a=apn|a=apnuse|a=apndel|a=apnadd|a=ant|a=antset)
+a=ussd|a=ussdend|a=apn|a=apnuse|a=apndel|a=apnadd|a=ant|a=antset|a=dhcp|a=dhcpset|a=wifi|a=wifiset)
   csrf; [ -x $CTL ] || err "Программа b315ctl не установлена"
+  if [ "$QUERY_STRING" = a=dhcpset ] && [ "$(arg on)" = 1 ]; then # pinned addresses must stay inside
+    f=$(arg from); t=$(arg to); case "$f$t" in *[!0-9]*) f=0; t=0 ;; esac
+    [ -z "$f" ] || [ -z "$t" ] || [ $t -lt 1 ] || for x in $(statics | cut -d' ' -f2); do
+      [ ${x##*.} -ge $f ] && [ ${x##*.} -le $t ] || err "Закреплённый адрес $x не входит в новый диапазон. Расширьте диапазон или сначала открепите адрес"
+    done
+  fi
+  Z=$DATA/wifi_zone
+  if [ "$QUERY_STRING" = a=wifi ]; then
+    z=$(awk '$1 ~ /^[1-3]$/ && $2 ~ /^[a-z]+$/ {printf "%s\"%s\":\"%s\"",(n++?",":""),$1,$2}' $Z 2>/dev/null)
+    out "$(printf '%s' "$BODY" | $CTL modem wifi | sed "s/^{/{\"zones\":{$z},/")"
+  elif [ "$QUERY_STRING" = a=wifiset ]; then # the wall goes up before the network does
+    n=$(arg id); z=$(arg zone); lock # lock uses $i
+    case "$n $z" in "0 "*|[1-3]" home") z="" ;; [1-3]" guest"|[1-3]" cloud"|[1-3]" cam"|[1-3]" closed") ;; *) err "Неверная настройка" ;; esac
+    cat $Z > $RUN/zone.old 2>/dev/null
+    { grep -v "^$n " $RUN/zone.old; [ -z "$z" ] || echo "$n $z"; } > $Z
+    back() { cat $RUN/zone.old > $Z; /data/firewall_web.sh apply > /dev/null 2>&1; }
+    if ! cmp -s $Z $RUN/zone.old; then
+      /data/firewall_web.sh apply > /dev/null 2>&1 || { back; err "Не удалось обновить правила"; }
+    fi
+    r=$(printf '%s' "$BODY" | $CTL modem wifiset)
+    case "$r" in *'"ok"'*) ;; *) cmp -s $Z $RUN/zone.old || back ;; esac
+    sync; out "$r"
+  fi
   out "$(printf '%s' "$BODY" | $CTL modem ${QUERY_STRING#a=})" ;;
 
 a=sig) # polled every second or two while an antenna is being aimed
@@ -648,6 +673,7 @@ a=fix)
   csrf; getmac
   ip=$(arg ip); printf '%s\n' "$ip" | grep -qE '^[0-9]{1,3}(\.[0-9]{1,3}){3}$' || err "Неверный IP-адрес"
   o=${ip##*.}; s=$(conf Start); e=$(conf End); s=${s##*.}; e=${e##*.}
+  [ "$(conf EnbSrv)" != 0 ] && [ -n "$e" ] || err "DHCP выключен, закреплять адреса некому"
   case "$o" in 0?*) err "Неверный IP-адрес" ;; esac
   [ "${ip%.*}" = "$NET" ] && [ "$o" -ge "$s" ] && [ "$o" -le "$e" ] || err "Адрес должен быть от $NET.$s до $NET.$e"
   lock; f=$RUN/new.$$

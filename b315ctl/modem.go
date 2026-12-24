@@ -271,6 +271,10 @@ func modemMain(a string, f url.Values) {
 		r, err = apnMain(&h, a, f)
 	case "ant", "antset":
 		r, err = antenna(&h, a, f)
+	case "dhcp", "dhcpset":
+		r, err = dhcpMain(&h, a, f)
+	case "wifi", "wifiset", "wifioff":
+		r, err = wifiMain(&h, a, f)
 	default:
 		fail("Неизвестная команда")
 	}
