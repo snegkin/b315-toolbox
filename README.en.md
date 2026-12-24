@@ -23,7 +23,7 @@ The page and the installer are in Russian and English. The page takes the langua
 - **Entware**: Linux programs in the internal memory or on a USB drive (file managers, SSH, Python and more); search, install and remove packages right on the page.
 - **Extras**: AdGuard Home, fixed TTL, USB drive sharing (NTFS, exFAT, FAT32), scheduled restart, installing, moving and removing programs.
 - **Update**: with a button or automatically, with a changelog.
-- **Access**: a password for telnet, or telnet and ADB turned off.
+- **Access**: telnet and ADB can be turned off completely, and telnet can also be protected with a password.
 
 Everything that changes how the router works can be turned off on the page. AdGuard, VPN, Entware and drive sharing are off after installation.
 
