@@ -49,13 +49,14 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 @media(max-width:720px){#app{display:block}aside{flex-direction:row;overflow-x:auto;padding:8px}aside b,aside .sp{display:none}aside button,aside a{white-space:nowrap}main{padding:18px 14px}}
 .ch{position:relative;margin-top:18px}.ch svg{display:block;width:100%;height:170px;touch-action:pan-y}.ch line{stroke:var(--line)}.ch text{fill:var(--mut);font-size:12px}.ch path{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}.ch circle{fill:var(--acc);stroke:var(--card);stroke-width:2}.ch .x{stroke:var(--mut)}.ch .t{stroke:var(--mut);stroke-dasharray:3 4}
 .ch p{margin:0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.ch p b{font-size:19px;font-weight:600}
+.mos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px}.mos .card{padding:16px 18px;min-width:0}.mos .ch{margin:0}.mos .ch h2{margin:0 0 4px}.mos .ch svg{height:150px}.mos .ch .lg{color:var(--mut);justify-content:flex-start;gap:2px 16px;font-size:14px;min-height:42px;align-content:flex-start}.mos .lg b{font-size:14px;color:var(--tx);margin-left:6px}.mos small{display:block;color:var(--mut);margin-top:6px}
 .tpl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 </style></head><body>
 <div id="login" hidden><form class="card" id="lf"><h1 id="lt"></h1><p class="mut" id="lh"></p>
 <label for="p1">Пароль</label><input id="p1" type="password" required>
 <button class="p" id="lb"></button><p class="msg bad" id="lm" role="alert"></p><button type="button" class="lng"></button></form></div>
 <div id="app" hidden><aside><b>B315s-22</b>
-<button data-t="home">Главная</button><button data-t="modem">Модем</button><button data-t="ant">Антенны</button><button data-t="sms">SMS и USSD</button><button data-t="net">Домашняя сеть</button><button data-t="fw">Файрвол</button><button data-t="vpn">VPN</button><button data-t="ext">Дополнения</button><button data-t="ent">Entware</button><button data-t="atc">AT-команды</button><button data-t="sys">Доступ</button>
+<button data-t="home">Главная</button><button data-t="mon">Мониторинг</button><button data-t="modem">Модем</button><button data-t="ant">Антенны</button><button data-t="sms">SMS и USSD</button><button data-t="net">Домашняя сеть</button><button data-t="fw">Файрвол</button><button data-t="vpn">VPN</button><button data-t="ext">Дополнения</button><button data-t="ent">Entware</button><button data-t="atc">AT-команды</button><button data-t="sys">Доступ</button>
 <span class="sp"></span><a id="old" href="/">Заводской интерфейс</a><button data-t="ver" id="vnb">Обновление</button><button type="button" class="lng"></button><button id="lo">Выйти</button></aside>
 <main>
 <section id="home"><h1>Главная</h1><div class="cards">
@@ -82,6 +83,13 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 <label for="ng">Логин, если нужен</label><input id="ng" maxlength="32" autocomplete="off" autocapitalize="off"><label for="np">Пароль, если нужен</label><input id="np" type="password" maxlength="32" autocomplete="new-password">
 <label for="nt">Проверка пароля</label><select id="nt"><option value="0">Автоматически</option><option value="1">PAP</option><option value="2">CHAP</option></select><label for="nv">Адреса</label><select id="nv"><option value="0">IPv4</option><option value="2">IPv4 и IPv6</option><option value="1">IPv6</option></select>
 <div class="act"><button class="p">Добавить</button></div><p class="msg bad" role="alert"></p></form></details></div></div></div></section>
+<section id="mon" hidden><div class="top"><h1>Мониторинг</h1><div class="tpl" style="margin:0" id="mor"><button data-r="live">Сейчас</button><button data-r="h">Час</button><button data-r="d">Сутки</button><button id="mop">Пауза</button></div></div>
+<p class="mut" id="moe" hidden></p><div class="mos" id="mog"></div>
+<h2 style="margin:28px 0 12px">Процессы</h2><div class="card tw"><table><thead><tr><th>Программа</th><th>PID</th><th>Процессор</th><th>Память</th></tr></thead><tbody id="mpr"></tbody></table></div><p class="mut">Больше всего нагружают прямо сейчас. Без памяти показаны части самой системы.</p>
+<h2 style="margin:28px 0 12px">Место в разделах</h2><div class="card" id="mds"></div>
+<h2 style="margin:28px 0 12px">Что заблокировал файрвол</h2><div class="card tw"><table><thead><tr><th>Цепочка</th><th>Откуда</th><th>Куда</th><th>Пакетов</th></tr></thead><tbody id="mfw"></tbody></table></div><p class="mut">Счётчики начинаются заново, когда меняются правила файрвола.</p>
+<h2 style="margin:28px 0 12px">Сетевые интерфейсы</h2><div class="card tw"><table><thead><tr><th>Интерфейс</th><th>Принято</th><th>Отправлено</th><th>Ошибки и потери</th></tr></thead><tbody id="mif"></tbody></table></div>
+<form class="card" id="mhf" style="margin-top:28px;max-width:560px"><label style="display:flex;gap:9px;align-items:center;color:var(--tx);margin:0 0 4px"><input type="checkbox" id="mhc" disabled>Хранить историю</label><p class="mut" style="margin:0">Час с шагом 10 секунд и сутки с шагом 2 минуты. История лежит в оперативной памяти, до 150 КБ, и после перезагрузки начинается заново. Без неё графики рисуются, только пока раздел открыт.</p></form></section>
 <section id="ant" hidden><h1>Антенны</h1>
 <div class="card" style="margin-bottom:16px"><div class="top" style="margin:0"><h2 style="margin:0">Сигнал сейчас</h2><button id="anp">Пауза</button></div><p class="big" id="ans" style="margin:10px 0 0">Загрузка…</p><p class="mut" id="anc" style="margin:4px 0 0"></p>
 <div class="ch" id="an0"></div><div class="ch" id="an1"></div><p class="mut" style="margin:14px 0 0">На графиках последние три минуты. Поворачивайте антенну понемногу и ждите 10–15 секунд: показания всё время немного скачут. Сначала добейтесь лучшего SINR, он сильнее влияет на скорость, затем RSRP.</p></div>
@@ -230,14 +238,14 @@ $('lf').onsubmit=async e=>{e.preventDefault();
  $('lb').disabled=true;$('lm').textContent='';try{await api('login',{pass:$('p1').value});start()}catch(x){$('lm').textContent=x.message}$('lb').disabled=false};
 function start(){updLoad();$('login').hidden=true;$('app').hidden=false;tab=hashTab();$('pl').href=$('old').href='http://'+location.hostname+'/';show(tab);clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!$('dlg').open&&!$('fd').open&&!$('qd').open&&!$('fmd').open)load()},8000)}
 // у каждого раздела свой адрес: #/vpn
-const TABS=['home','modem','net','fw','vpn','ext','ent','sys','sms','atc','ant','ver'],hashTab=()=>{const t=location.hash.slice(2);return TABS.includes(t)?t:'home'};
+const TABS=['home','mon','modem','net','fw','vpn','ext','ent','sys','sms','atc','ant','ver'],hashTab=()=>{const t=location.hash.slice(2);return TABS.includes(t)?t:'home'};
 addEventListener('hashchange',()=>{const t=hashTab();if(t!==tab){tab=t;if(!$('app').hidden){for(const i of['dlg','fd','qd'])if($(i).open)$(i).close();show(t)}}});
-function show(t){tab=t;if(hashTab()!==t||!location.hash)history[location.hash?'pushState':'replaceState'](null,'','#/'+t);document.title=document.querySelector('[data-t='+t+']').textContent+' · Роутер B315';for(const i of TABS)$(i).hidden=i!==t;document.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});load();if(t==='modem')apnLoad();if(t==='ant'){antLoad();sigRun()}if(t==='sms')opLoad()}
+function show(t){tab=t;if(hashTab()!==t||!location.hash)history[location.hash?'pushState':'replaceState'](null,'','#/'+t);document.title=document.querySelector('[data-t='+t+']').textContent+' · Роутер B315';for(const i of TABS)$(i).hidden=i!==t;document.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});load();if(t==='modem')apnLoad();if(t==='mon')monRun();if(t==='ant'){antLoad();sigRun()}if(t==='sms')opLoad()}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
 const size=b=>{const u=['Б','КБ','МБ','ГБ','ТБ'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toFixed(i>1?1:0).replace('.',DP)+' '+u[i]};
 const dur=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+' дн. ':'')+(d||h?h+' ч ':'')+m+' мин'};
 const plur=(n,a,b,c)=>n+' '+(EN?n===1?a:c:n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
-async function load(){if(busy)return;busy=true;try{if(tab==='ver'){await updLoad();logLoad();busy=false;return}if(tab==='ext'){extra(await api('extra'));disks(await api('usb'));try{places(await api('places'))}catch(x){$('mf').hidden=false;$('mf').className='mut bad';$('mf').textContent='Не удалось узнать, где лежат программы: '+x.message;throw x};busy=false;return}if(tab==='ent'){entw(await api('ent'));busy=false;return}if(tab==='sys'){access(await api('access'));busy=false;return}if(tab==='sms'){if(!ed.sms)await smsLoad();busy=false;return}if(tab==='atc'){atList();busy=false;return}if(tab==='ant'){busy=false;return}if(tab==='modem'){modem(await api('modem'));busy=false;return}net=await api('clients');render();if(tab==='fw')fwall(await api('fw'));if(tab==='vpn')vpn(await api('vpn'));if(tab==='home'){const s=await api('status');
+async function load(){if(busy)return;busy=true;try{if(tab==='ver'){await updLoad();logLoad();busy=false;return}if(tab==='ext'){extra(await api('extra'));disks(await api('usb'));try{places(await api('places'))}catch(x){$('mf').hidden=false;$('mf').className='mut bad';$('mf').textContent='Не удалось узнать, где лежат программы: '+x.message;throw x};busy=false;return}if(tab==='ent'){entw(await api('ent'));busy=false;return}if(tab==='sys'){access(await api('access'));busy=false;return}if(tab==='sms'){if(!ed.sms)await smsLoad();busy=false;return}if(tab==='atc'){atList();busy=false;return}if(tab==='ant'||tab==='mon'){busy=false;return}if(tab==='modem'){modem(await api('modem'));busy=false;return}net=await api('clients');render();if(tab==='fw')fwall(await api('fw'));if(tab==='vpn')vpn(await api('vpn'));if(tab==='home'){const s=await api('status');
  $('inet').textContent=s.wan?'Подключён':'Нет подключения';$('inet').className='big '+(s.wan?'ok':'bad');
  $('sim').textContent={ready:'Готова',pin:'Нужен PIN-код',puk:'Нужен PUK-код',none:'Не вставлена или не читается'}[s.sim]||'Нет данных';
  $('snum').textContent=s.sim!=='ready'?'—':s.num?s.num.replace(/^\+7(\d{3})(\d{3})(\d\d)(\d\d)$/,'+7 $1 $2-$3-$4'):'не записан на карте';$('sne').hidden=s.sim!=='ready';$('sne').textContent=s.num?'Изменить':'Записать';$('sne').dataset.n=s.num;
@@ -360,6 +368,71 @@ function antView(d){$('anb').hidden=!!d.login;if(needHl($('anl'),d))return;antT=
 async function antLoad(){try{antView(await api('ant',{}))}catch(x){$('anl').hidden=false;$('anl').textContent=x.message}}
 $('antype').onchange=()=>$('ano').disabled=+$('antype').value===antT;
 $('ana').onsubmit=async e=>{e.preventDefault();const m=$('ana').querySelector('.msg');m.textContent='';$('ano').disabled=true;try{antView(await api('antset',{type:$('antype').value}));toast('Антенны переключены')}catch(x){m.textContent=x.message;$('ano').disabled=false}};
+// мониторинг: роутер отдаёт счётчики (поля описаны в monitor.sh), скорости считаем здесь
+const mrow=s=>s.trim().split(' ').map(Number),mok=r=>r.length>32&&r.every(x=>!isNaN(x));
+let moR='live',moOn=false,moStop=false,moHov=null,moX=null,moP=null,moHist=[],moAt=0;const moL=[];
+// разница счётчиков: 32-битный мог перейти через ноль, сброшенный не считаем
+const md=(a,b,i)=>{const d=b[i]-a[i];return d>=0?d:a[i]>2**31&&a[i]<2**32?d+2**32:null},mr=(i,k=1)=>(a,b,t)=>{const d=md(a,b,i);return d===null?null:d*k/t};
+const cpuP=i=>(a,b)=>{let s=0;for(let k=1;k<6;k++)s+=Math.max(0,b[k]-a[k]);return s?Math.max(0,b[i]-a[i])/s*100:0};
+const uPct=v=>fmt(v)+' %',uBit=v=>v<1e6?fmt(v/1e3)+' Кбит/с':fmt(v/1e6)+' Мбит/с',uMb=v=>Math.round(v)+' МБ',uKb=v=>v<1e3?fmt(v)+' КБ/с':fmt(v/1e3)+' МБ/с',uN=v=>fmt(v),uDeg=v=>fmt(v)+' °C';
+// название, единицы, ряды, пояснение, дополнительно: st — друг на друге, max — верх шкалы, on — показывать ли
+const MOC=[['Процессор',uPct,[['Программы',cpuP(1)],['Система',cpuP(2)],['Сеть и прерывания',cpuP(3)],['Ждёт диск',cpuP(4)]],'',{st:1,max:()=>100}],
+ ['Память',uMb,[['Занято',(a,b)=>(b[7]-b[8]-b[9])/1024],['Кэш файлов',(a,b)=>b[9]/1024]],'Кэш освобождается сам, когда память нужна программам.',{st:1,max:b=>b[7]/1024}],
+ ['Мобильный интернет',uBit,[['Принято',mr(10,8)],['Отправлено',mr(11,8)]]],
+ ['Wi-Fi',uBit,[['К устройствам',mr(16,8)],['От устройств',mr(15,8)]]],
+ ['Кабель',uBit,[['К устройствам',mr(18,8)],['От устройств',mr(17,8)]]],
+ ['Пакеты мобильного интернета в секунду',uN,[['Принято',mr(12)],['Отправлено',mr(13)],['Ошибки и потери',mr(14)]]],
+ ['Соединения через роутер',uN,[['Открыто',(a,b)=>b[19]]],'ct'],
+ ['Новые соединения в секунду',uN,[['Новые',mr(31)],['Ошибочные',mr(32)]],'Ошибочные обычно остаются от уже закрытых соединений.'],
+ ['Файрвол, заблокировано пакетов в минуту',uN,[['Заблокировано',mr(20,60)]]],
+ ['USB-диск',uKb,[['Чтение',mr(21,.512)],['Запись',mr(22,.512)]],'',{on:b=>b[21]+b[22]>0}],
+ ['Температура',uDeg,[['Усилитель передатчика',(a,b)=>b[23]<0?null:b[23]/10]],'Растёт при отправке данных и слабом сигнале.',{on:b=>b[23]>0}],
+ ['Средняя нагрузка',uN,[['За минуту',(a,b)=>b[6]]],'Сколько задач работает или ждёт. Здесь и в покое около 5: считаются спящие задачи прошивки.'],
+ ['Система, событий в секунду',uN,[['Переключения задач',mr(24)],['Прерывания',mr(25)]]],
+ ['Запуск программ в секунду',uN,[['Новые процессы',mr(26)]],'Службы и эта страница запускают короткие команды, поэтому здесь не бывает нуля.'],
+ ['TCP самого роутера',uN,[['Соединения',(a,b)=>b[28]],['Повторы в секунду',mr(30)]],'Страница, VPN и службы. Много повторов бывает при плохой связи.']];
+MOC.forEach((c,i)=>{const b=document.createElement('div'),h=document.createElement('h2'),w=document.createElement('div'),l=document.createElement('p'),s=document.createElementNS('http://www.w3.org/2000/svg','svg'),n=document.createElement('small');b.className='card';b.id='mo'+i;w.className='ch';h.textContent=c[0];l.className='lg';n.textContent=c[3]&&c[3]!=='ct'?c[3]:'';s.setAttribute('role','img');s.setAttribute('aria-label',c[0]);s.setAttribute('tabindex','0');w.append(h,l,s);b.append(w,n);$('mog').append(b);
+ s.onpointermove=e=>{const r=s.getBoundingClientRect(),d=moD();if(!d.length)return;const W=moW(),t=d[d.length-1][0]-W+(e.clientX-r.left-52)/(r.width-60)*W;moHov=d.reduce((a,q)=>Math.abs(q[0]-t)<Math.abs(a-t)?q[0]:a,d[0][0]);moDraw()};
+ s.onpointerleave=s.onblur=()=>{moHov=null;moDraw()};s.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key],d=moD();if(!k||!d.length)return;e.preventDefault();let j=d.findIndex(q=>q[0]===moHov);j=j<0?d.length-1:Math.max(0,Math.min(d.length-1,j+k));moHov=d[j][0];moDraw()}});
+const moD=()=>moR==='live'?moL:moHist,moW=()=>({live:300,h:3600,d:86400})[moR];
+const moAgo=s=>s<90?Math.round(s)+' с назад':s<5400?Math.round(s/60)+' мин назад':fmt(s/3600)+' ч назад';
+function moTop(v){if(v<=0)return 1;const p=10**Math.floor(Math.log10(v));return[1,2,5,10].map(x=>x*p).find(x=>x>=v)}
+function moDraw(){const d=moD(),W=moW();if(tab!=='mon')return;const last=d[d.length-1];
+ $('moe').hidden=d.length>1;if(d.length<2){$('moe').textContent=moR==='live'?'Собираем первые данные…':$('mhc').checked?'История ещё копится, загляните через несколько минут.':'История выключена. Включите её внизу страницы.'}
+ MOC.forEach((c,i)=>{const[,u,S,note,o={}]=c,b=$('mo'+i),s=b.querySelector('svg'),l=b.querySelector('.lg');b.hidden=!last||!!o.on&&!o.on(last);if(b.hidden)return;
+  if(note==='ct'&&moX)b.querySelector('small').textContent='Предел роутера: '+moX.ctmax+'.';
+  const w=s.clientWidth,H=150,L=52,R=8,T=8,B=20,gap=moR==='live'?30:moR==='h'?60:600,P=[];
+  for(let k=1;k<d.length;k++){const dt=d[k][0]-d[k-1][0];if(dt<=0||dt>gap){P.push({t:d[k][0],v:null});continue}const v=S.map(x=>x[1](d[k-1],d[k],dt));P.push({t:d[k][0],v})}
+  let m=0;for(const p of P)if(p.v)m=Math.max(m,o.st?p.v.reduce((a,x)=>a+(x||0),0):Math.max(...p.v.map(x=>x||0)));m=o.max?o.max(last):moTop(m);
+  const end=last[0],X=t=>L+(t-end+W)/W*(w-L-R),Y=v=>T+(1-Math.min(v,m)/m)*(H-T-B);s.textContent='';s.setAttribute('viewBox','0 0 '+w+' '+H);
+  for(const f of[0,.5,1]){const y=Y(m*f),q=u(m).split(' ');el(s,'line',{x1:L,x2:w-R,y1:y,y2:y});el(s,'text',{x:L-6,y:y+4,'text-anchor':'end'},fmt(parseFloat(q[0].replace(',','.'))*f));if(f===1&&q[1])el(s,'text',{x:L+4,y:y+12},q[1])}
+  const tx=(x,a,t)=>el(s,'text',{x,y:H-4,'text-anchor':a},t);tx(L,'start',moR==='live'?'5 мин назад':moR==='h'?'час назад':'сутки назад');tx(w-R,'end','сейчас');
+  S.forEach((_,k)=>{const col='var(--c'+(k+1)+')',segs=[[]];for(const p of P){if(!p.v||p.v[k]===null){segs.push([]);continue}const lo=o.st?p.v.slice(0,k).reduce((a,x)=>a+(x||0),0):0;segs[segs.length-1].push([X(p.t),lo,lo+p.v[k]])}
+   for(const g of segs){const q=g.filter(z=>z[0]>=L-1);if(q.length<2)continue;const up=q.map(z=>z[0].toFixed(1)+' '+Y(z[2]).toFixed(1)).join('L');
+    if(o.st)el(s,'path',{d:'M'+up+'L'+q.slice().reverse().map(z=>z[0].toFixed(1)+' '+Y(z[1]).toFixed(1)).join('L')+'Z',style:'stroke:none;fill:'+col});else el(s,'path',{d:'M'+up,style:'stroke:'+col})}});
+  const h=moHov!==null&&P.find(p=>p.t===moHov),c0=h||P[P.length-1];if(h)el(s,'line',{x1:X(h.t),x2:X(h.t),y1:T,y2:H-B,class:'x'});
+  l.textContent='';S.forEach((x,k)=>{const e=document.createElement('span'),z=document.createElement('i'),v=document.createElement('b');z.className='dot';z.style.background='var(--c'+(k+1)+')';const n=c0&&c0.v?c0.v[k]:null;v.textContent=n===null||n===undefined?'—':u(n);e.append(z,x[0],v);l.append(e)});
+  if(h&&end-h.t>1){const e=document.createElement('span');e.textContent=moAgo(end-h.t)+' · '+new Date(Date.now()-(end-h.t)*1000).toTimeString().slice(0,moR==='live'?8:5);l.append(e)}})}
+function moMore(d){const p=moX;moX=d;const cell=(r,t,k)=>{const c=r.insertCell();c.textContent=t;if(k)c.className=k;return c},none=(b,n,t)=>{const c=b.insertRow().insertCell();c.colSpan=n;c.className='mut';c.style.textAlign='left';c.textContent=t};
+ // тиков в секунде 100
+ const was=new Map(p?p.procs.map(x=>[x[0]+x[1],x[2]]):[]),dt=p?d.up-p.up:0,L=d.procs.map(x=>({n:x[1],id:x[0],m:x[3],c:dt>0&&was.has(x[0]+x[1])?Math.max(0,(x[2]-was.get(x[0]+x[1]))/dt):0})).sort((a,b)=>b.c-a.c||b.m-a.m).slice(0,15);
+ let b=$('mpr');b.textContent='';for(const x of L){const r=b.insertRow();cell(r,x.n,'n');cell(r,x.id);cell(r,dt>0?uPct(x.c):'—');cell(r,x.m?size(x.m*1024):'—')}
+ b=$('mds');b.textContent='';for(const[m,t,u]of d.disks){if(!t)continue;const e=document.createElement('div'),q=document.createElement('p'),n=document.createElement('span'),v=document.createElement('span'),i=document.createElement('i'),f=document.createElement('b');e.className='st';n.textContent=m;v.className='mut';v.textContent='занято '+size(u*1024)+' из '+size(t*1024);f.style.cssText='width:'+u/t*100+'%;background:var(--c1)';q.append(n,v);i.append(f);e.append(q,i);b.append(e)}
+ b=$('mfw');b.textContent='';for(const[v,c,pr,i,s,ds,x,n]of d.rules.sort((a,b)=>b[7]-a[7])){const r=b.insertRow(),z=cell(r,c,'n'),t=document.createElement('small');t.textContent='IPv'+v+', '+pr;z.append(t);const any=a=>/^(0\.0\.0\.0|::)\/0$/.test(a);cell(r,(any(s)?'Любой адрес':s)+(i==='*'?'':', '+i));const y=cell(r,any(ds)?'Любой адрес':ds);if(x){const t=document.createElement('small');t.textContent=x;y.append(t)}cell(r,n)}if(!d.rules.length)none(b,4,'Пока ничего');
+ b=$('mif');b.textContent='';const pi=new Map(p?p.ifs.map(x=>[x[0],x]):[]),sp=(x,k)=>{const o=pi.get(x[0]),v=o&&dt>0?md(o,x,k):null;return v===null?'':uBit(v*8/dt)};for(const x of d.ifs.sort((a,b)=>b[1]+b[2]-a[1]-a[2])){const r=b.insertRow();cell(r,x[0],'n');for(const k of[1,2]){const t=document.createElement('small');t.textContent=sp(x,k);cell(r,size(x[k])).append(t)}cell(r,x[5]+' / '+x[6])}}
+async function moHLoad(r){const d=await api('mon'+r);if(r===moR){moHist=d.l.split('|').map(mrow).filter(mok);moAt=Date.now()}return d}
+async function monRun(){if(moOn)return;moOn=true;let n=0;while(tab==='mon'&&!$('app').hidden){if(!document.hidden&&!moStop){try{
+   if(!moL.length)moL.push(...(await api('monh')).l.split('|').map(mrow).filter(mok));
+   const d=await api('mon'),q=mrow(d.s);if(!$('mhc').dataset.b){$('mhc').checked=!!d.on;$('mhc').disabled=false}
+   if(mok(q)){if(moL.length&&q[0]<moL[moL.length-1][0])moL.length=0;moL.push(q);while(moL[0][0]<q[0]-310)moL.shift()}
+   if(moR!=='live'&&Date.now()-moAt>(moR==='h'?10000:60000))await moHLoad(moR);
+   if(n++%4===0||n===2)moMore(await api('monx'));moDraw()}catch(x){$('moe').hidden=false;$('moe').textContent=x.message}}
+  await new Promise(r=>setTimeout(r,2000))}moOn=false}
+function moSet(r){moR=r;moHov=null;moHist=[];document.querySelectorAll('#mor [data-r]').forEach(b=>b.className=b.dataset.r===r?'p':'');if(r==='live')moDraw();else moHLoad(r).then(moDraw).catch(x=>toast(x.message))}
+document.querySelectorAll('#mor [data-r]').forEach(b=>b.onclick=()=>moSet(b.dataset.r));document.querySelector('#mor [data-r=live]').className='p';
+$('mop').onclick=()=>{moStop=!moStop;$('mop').textContent=moStop?'Продолжить':'Пауза'};
+$('mhc').onchange=async()=>{const c=$('mhc');c.dataset.b='1';c.disabled=true;try{await api('monset',{on:c.checked?1:0});toast('Сохранено')}catch(x){toast(x.message)}delete c.dataset.b;c.disabled=false};
+addEventListener('resize',()=>{if(tab==='mon')moDraw()});
 // живой сигнал: опрос идёт, только пока раздел открыт
 const WIN=180,sig=[];let sigOn=false,sigStop=false,hov=null;const fmt=v=>(Math.round(v*10)/10+'').replace('-','−').replace('.',DP);
 const CH=[['SINR, чистота сигнала','дБ',[0,13,20]],['RSRP, мощность сигнала','дБм',[-100,-90,-80]]];

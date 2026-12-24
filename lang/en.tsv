@@ -642,6 +642,74 @@ ADB открыт без пароля	ADB is open without a password
 Telnet под паролем	Telnet is behind a password
 Всё закрыто	Everything is closed
 Ссылка на подписку повреждена	The subscription link is damaged
+Мониторинг	Monitoring
+Сейчас	Now
+Час	Hour
+Сутки	Day
+Процессы	Processes
+Процессор	CPU
+Больше всего нагружают прямо сейчас. Без памяти показаны части самой системы.	The busiest ones right now. Entries without memory are parts of the system itself.
+Место в разделах	Partition usage
+Что заблокировал файрвол	Blocked by the firewall
+Цепочка	Chain
+Пакетов	Packets
+Счётчики начинаются заново, когда меняются правила файрвола.	The counters start over when firewall rules change.
+Сетевые интерфейсы	Network interfaces
+Интерфейс	Interface
+Ошибки и потери	Errors and drops
+Хранить историю	Keep history
+Час с шагом 10 секунд и сутки с шагом 2 минуты. История лежит в оперативной памяти, до 150 КБ, и после перезагрузки начинается заново. Без неё графики рисуются, только пока раздел открыт.	An hour in 10-second steps and a day in 2-minute steps. The history is kept in RAM, up to 150 KB, and starts over after a restart. Without it the charts are drawn only while this section is open.
+Кбит/с	Kbps
+Мбит/с	Mbps
+КБ/с	KB/s
+МБ/с	MB/s
+Сеть и прерывания	Network and interrupts
+Ждёт диск	Waiting for the drive
+Занято	Used
+Кэш файлов	File cache
+Кэш освобождается сам, когда память нужна программам.	The cache is freed automatically when programs need memory.
+Мобильный интернет	Mobile internet
+К устройствам	To devices
+От устройств	From devices
+Пакеты мобильного интернета в секунду	Mobile internet packets per second
+Соединения через роутер	Connections through the router
+Открыто	Open
+Файрвол, заблокировано пакетов в минуту	Firewall, packets blocked per minute
+Заблокировано	Blocked
+USB-диск	USB drive
+Чтение	Read
+Запись	Write
+Температура	Temperature
+Усилитель передатчика	Transmitter amplifier
+Растёт при отправке данных и слабом сигнале.	Rises when sending data and when the signal is weak.
+Средняя нагрузка	Load average
+За минуту	Per minute
+Сколько задач работает или ждёт. Здесь и в покое около 5: считаются спящие задачи прошивки.	How many tasks are running or waiting. Here it is about 5 even when idle: sleeping firmware tasks are counted.
+Система, событий в секунду	System, events per second
+Переключения задач	Context switches
+Прерывания	Interrupts
+Запуск программ в секунду	Programs started per second
+Новые процессы	New processes
+Службы и эта страница запускают короткие команды, поэтому здесь не бывает нуля.	Services and this page run short commands, so this is never zero.
+TCP самого роутера	The router’s own TCP
+Соединения	Connections
+Повторы в секунду	Retransmits per second
+Страница, VPN и службы. Много повторов бывает при плохой связи.	The page, the VPN and services. Many retransmits mean a poor connection.
+мин назад	min ago
+ч назад	h ago
+Собираем первые данные…	Collecting the first data…
+История ещё копится, загляните через несколько минут.	The history is still being collected, come back in a few minutes.
+История выключена. Включите её внизу страницы.	The history is off. Turn it on at the bottom of the page.
+Предел роутера:	Router limit:
+5 мин назад	5 min ago
+час назад	an hour ago
+сутки назад	a day ago
+занято	used
+Пока ничего	Nothing yet
+Новые соединения в секунду	New connections per second
+Новые	New
+Ошибочные	Invalid
+Ошибочные обычно остаются от уже закрытых соединений.	Invalid ones are usually leftovers of closed connections.
 [router]
 Не удалось прочитать настройки сети	Could not read the network settings
 Доступ только из домашней сети	Access is allowed only from the home network

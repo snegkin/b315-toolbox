@@ -368,6 +368,22 @@ a=sig) # polled every second or two while an antenna is being aimed
   for k in rsrp sinr rsrq rssi pci cell_id mode; do j="$j\"$k\":\"$(tag "$g" $k)\","; done
   out "{${j%,}}" ;;
 
+a=mon) # polled every two seconds while the page is open
+  need; [ -x /data/monitor.sh ] || err "Обновите страницу установщиком с компьютера"
+  o=1; [ "$(cat $DATA/monitor 2>/dev/null)" = 0 ] && o=0
+  out "{\"on\":$o,\"s\":\"$(/data/monitor.sh sample)\"}" ;;
+
+a=monx) need; out "$(/data/monitor.sh more)" ;;
+
+a=monh|a=mond) # history: lines of the same counters
+  need; f=/var/mon/${QUERY_STRING#a=mon}
+  out "{\"l\":\"$(cat $f 2>/dev/null | tr '\n' '|' | tr -cd '0-9.| -')\"}" ;;
+
+a=monset)
+  csrf; v=$(arg on); case "$v" in 0|1) ;; *) err "Неверная настройка" ;; esac
+  lock; echo $v > $DATA/monitor; sync; [ $v = 1 ] || rm -rf /var/mon
+  out '{"ok":1}' ;;
+
 a=simop) # the name on the SIM card: a virtual operator has the network code of its host
   need
   if [ ! -s $RUN/spn ]; then

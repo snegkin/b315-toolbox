@@ -9,7 +9,7 @@ W=/app/webroot
 H=$W/httpd_root
 O=/online/b315/orig
 MJ=$W/WebApp/common/js/main.js.gz
-SCRIPTS="dhcp_static router_access firewall_web extras usb_share vpn entware move update"
+SCRIPTS="dhcp_static router_access firewall_web extras usb_share vpn entware monitor move update"
 die() { echo "ERR $1"; exit 1; }
 rw() { mount -o remount,rw $1 || die "Раздел $1 не открылся для записи"; }
 ro() { sync; mount -o remount,ro $1; }
@@ -35,7 +35,7 @@ stocklink() {
 }
 stopall() { for s in $SCRIPTS; do killf "^/system/bin/busybox sh /data/$s.sh"; done; sleep 1; }
 startall() {
-  for s in firewall_web extras usb_share vpn entware; do ( /data/$s.sh watch < /dev/null > /dev/null 2>&1 & ); done
+  for s in firewall_web extras usb_share vpn entware monitor; do ( /data/$s.sh watch < /dev/null > /dev/null 2>&1 & ); done
   ( /data/dhcp_static.sh < /dev/null > /dev/null 2>&1 & )
 }
 case "$1" in

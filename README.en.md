@@ -11,6 +11,7 @@ The page and the installer are in Russian and English. The page takes the langua
 ## Features
 
 - **Home**: SIM card number (if stored on the card), IP address, connection check to websites directly and through the VPN, a warning if the carrier has blocked the internet.
+- **Monitoring**: charts of the CPU, memory, network, connections, firewall, USB drive and temperature: live, for an hour and for a day. Processes, partition usage, network interfaces. The history is kept in RAM and can be turned off.
 - **Modem**: signal with explanations of each value, cells around, the base station on the 4cells.ru map, carrier aggregation, band selection, 4G cell lock, access point (APN), carrier lock and its removal without a code, model, firmware and IMEI.
 - **Antennas**: live SINR and RSRP chart, comparison of antenna spots and positions, choice of built-in or external antennas.
 - **SMS & USSD**: read, send and delete messages, carrier requests and ready-made “Balance”, “Remaining packages” and “My number” buttons for MTS, MegaFon, Beeline, t2, Yota and other Russian carriers.
@@ -52,7 +53,7 @@ The data in the screenshots is made up. Click a screenshot to enlarge it.
 </tr>
 <tr>
 <td width="50%" valign="top"><b>Update</b>: with a button or automatically, the changelog<br><a href="docs/img/en/update.png"><img src="docs/img/en/update.png" alt="The Update section"></a></td>
-<td width="50%"></td>
+<td width="50%" valign="top"><b>Monitoring</b>: load, memory, network, processes<br><a href="docs/img/en/monitor.png"><img src="docs/img/en/monitor.png" alt="The Monitoring section"></a></td>
 </tr>
 </table>
 
