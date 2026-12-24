@@ -2,7 +2,7 @@
 
 Новая страница управления для роутера **Huawei B315s-22** (МТС 8212FT, МегаФон и другие версии) с модифицированной прошивкой. Заводская страница остаётся на месте, новая открывается рядом: `http://192.168.8.1:5080`. В меню заводской страницы появляется ссылка «Toolbox».
 
-![Раздел VPN, данные на снимке вымышленные](docs/img/vpn.png)
+![Главная страница](docs/img/home.png)
 
 ## Что умеет
 
@@ -17,6 +17,32 @@
 - **Доступ**: пароль или отключение telnet и ADB.
 
 Всё, что меняет работу роутера, можно выключить на странице. AdGuard, VPN, Entware и доступ к диску после установки выключены.
+
+## Как выглядит
+
+Данные на снимках вымышленные. Нажмите на снимок, чтобы увеличить.
+
+<table>
+<tr>
+<td width="50%" valign="top"><b>Модем</b>: сигнал, сота, диапазоны и закрепление<br><a href="docs/img/modem.png"><img src="docs/img/modem.png" alt="Раздел «Модем»"></a></td>
+<td width="50%" valign="top"><b>VPN</b>: подписки, серверы и их задержка<br><a href="docs/img/vpn.png"><img src="docs/img/vpn.png" alt="Раздел «VPN»"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Дополнения</b>: реклама, TTL, USB-диск, перенос программ, расписание<br><a href="docs/img/extras.png"><img src="docs/img/extras.png" alt="Раздел «Дополнения»"></a></td>
+<td width="50%" valign="top"><b>Entware</b>: поиск и установка программ<br><a href="docs/img/entware.png"><img src="docs/img/entware.png" alt="Раздел «Entware»"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Домашняя сеть</b>: устройства и постоянные адреса<br><a href="docs/img/network.png"><img src="docs/img/network.png" alt="Раздел «Домашняя сеть»"></a></td>
+<td width="50%" valign="top"><b>Файрвол</b>: блокировки и проброс портов<br><a href="docs/img/firewall.png"><img src="docs/img/firewall.png" alt="Раздел «Файрвол»"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>SMS</b>: чтение и отправка<br><a href="docs/img/sms.png"><img src="docs/img/sms.png" alt="Раздел «SMS»"></a></td>
+<td width="50%" valign="top"><b>AT-команды</b>: ответ модема и справочник<br><a href="docs/img/at.png"><img src="docs/img/at.png" alt="Раздел «AT-команды»"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Доступ</b>: telnet, ADB и пароль страницы<br><a href="docs/img/access.png"><img src="docs/img/access.png" alt="Раздел «Доступ»"></a></td>
+</tr>
+</table>
 
 ## Роутер
 
