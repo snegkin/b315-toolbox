@@ -1,6 +1,7 @@
 #!/system/bin/busybox sh
 # Own firewall rules for B315s-22. Rules file /data/webui/fw:
 #   id B mac|- dst|- any|tcp|udp port|- name...      block outgoing
+#   id I allow|deny src|- icmp|tcp|udp|both port|- name...   from the internet to the router
 #   id F tcp|udp|both ext_port lan_ip int_port name... port forward
 export PATH=/system/bin:/app/bin:/bin:/sbin
 BB=/system/bin/busybox
@@ -30,6 +31,27 @@ apply() {
   i=0; while ! $BB mkdir /var/fw.lock 2>/dev/null; do i=$((i+1)); [ $i -gt 15 ] && break; $BB sleep 1; done
   rules
   $BB rmdir /var/fw.lock 2>/dev/null
+}
+incoming() { # $1 = allow: before our own DROP rules; $1 = deny: the first hook, so port forwards are covered too
+  [ -s $R ] || return
+  while read -r id k a b c d n; do
+    [ "$k" = I ] && [ "$a" = "$1" ] || continue
+    s=""; [ "$b" != - ] && s="-s $b"
+    pt=""; [ "$d" != - ] && pt="--dport $d"
+    if [ "$c" = both ]; then pl="tcp udp"; else pl="$c"; fi
+    for p in $pl; do
+      if [ "$a" = deny ]; then
+        [ $p = icmp ] && pt="--icmp-type 8"
+        iptables -t mangle -A WEB_MARK -i wan0 $s -p $p $pt -m state --state NEW -j DROP
+      elif [ $p = icmp ]; then
+        iptables -A WEB_INPUT -i wan0 $s -p icmp --icmp-type 8 -m limit --limit 10/sec --limit-burst 20 -j ACCEPT
+        [ -n "$s" ] || ip6tables -A WEB_INPUT -i wan0 -p icmpv6 --icmpv6-type 128 -m limit --limit 10/sec --limit-burst 20 -j ACCEPT
+      else
+        iptables -A WEB_INPUT -i wan0 $s -p $p $pt -j ACCEPT
+        [ -n "$s" ] || ip6tables -A WEB_INPUT -i wan0 -p $p $pt -j ACCEPT
+      fi
+    done
+  done < $R
 }
 # VPN: /var/vpn/active = "vpn|block MAC MAC..." (no MACs - all devices), written by vpn.sh
 vpn() {
@@ -76,6 +98,7 @@ rules() {
   if [ -f /var/agh_ok ]; then
     for p in udp tcp; do iptables -t nat -A WEB_PRE -i br0 -p $p --dport 53 -j REDIRECT --to-ports 5353; done
   fi
+  incoming allow
   if sipoff; then
     for p in 5060 7070:7079 56005:56020; do
       iptables -A WEB_INPUT -i wan0 -p udp --dport $p -m state --state NEW -j DROP
@@ -113,6 +136,7 @@ rules() {
   # without the proxy SIP phones at home must go straight out
   sipoff && iptables -t nat -A WEB_PRE -i br0 -p udp --dport 5060 -j ACCEPT
   vpn
+  incoming deny
   jump iptables mangle WEB_MARK PREROUTING
   jump iptables filter WEB_FORWARD FORWARD; jump ip6tables filter WEB_FORWARD FORWARD; jump iptables nat WEB_PRE PREROUTING; jump iptables filter WEB_INPUT INPUT; jump ip6tables filter WEB_INPUT INPUT
   jump iptables mangle WEB_TTL POSTROUTING; jump ip6tables mangle WEB_TTL POSTROUTING

@@ -240,10 +240,12 @@ a=modem)
   need; lock
   g=$(hl /api/device/signal); o=$(hl /api/net/current-plmn)
   f=$(at 'AT^HFREQINFO?' | sed -n 's/^^HFREQINFO: *//p' | head -n 1 | tr -cd '0-9,')
+  # carriers: "index x x x", zeros - the carrier is not in use
+  ca=$(at 'AT^LCACELL?' | sed -n 's/^^LCACELL: *//p' | head -n 1 | tr -cd '0-9 ,')
   c=$(at 'AT^SYSCFGEX?' | sed -n 's/^^SYSCFGEX: *//p' | head -n 1 | tr -cd '0-9A-Fa-f,')
   j=""
   for k in pci cell_id rsrq rsrp rssi sinr rscp ecio mode; do j="$j\"$k\":\"$(tag "$g" $k)\","; done
-  out "{$j\"op\":\"$(tag "$o" FullName)\",\"plmn\":\"$(tag "$o" Numeric)\",\"freq\":\"$f\",\"cfg\":\"$c\",\"lock\":\"$(nvget)\"}" ;;
+  out "{$j\"op\":\"$(tag "$o" FullName)\",\"plmn\":\"$(tag "$o" Numeric)\",\"freq\":\"$f\",\"ca\":\"$ca\",\"cfg\":\"$c\",\"lock\":\"$(nvget)\"}" ;;
 
 a=bands)
   csrf; m=$(arg mode); b=$(arg bands)
@@ -535,6 +537,23 @@ a=fwadd)
     ipt=$(arg iport); [ -n "$ipt" ] || ipt=$ep
     case "$ep" in *:*) [ "$ipt" = "$ep" ] || err "Для диапазона портов внутренний порт не меняется" ;; *) case "$ipt" in *:*) err "Внутренний порт должен быть один" ;; esac; isport "$ipt" || err "Неверный внутренний порт" ;; esac
     line="F $pr $ep $ip $ipt"
+  elif [ "$k" = I ]; then
+    ac=$(arg act); case "$ac" in allow|deny) ;; *) err "Неверное действие" ;; esac
+    src=$(arg dst); if [ -n "$src" ]; then isnet "$src" || err "Откуда: IP или подсеть, например 1.2.3.4 или 1.2.3.0/24"; else src=-; fi
+    case "$pr" in icmp|tcp|udp|both) ;; *) err "Неверный протокол" ;; esac
+    po=$(arg port | tr '-' ':'); [ "$pr" = icmp ] && po=""
+    if [ -n "$po" ]; then isport "$po" || err "Порт от 1 до 65535 или диапазон, например 5000-5010"; else po=-; fi
+    if [ "$ac" = allow ] && [ "$pr" != icmp ]; then
+      [ $po != - ] || err "Укажите порт: открыть все сразу нельзя"
+      # router control and home services: never to the whole internet
+      if [ $src = - ]; then
+        for x in 21 22 23 53 80 137 138 139 443 445 5080 5353 5555 7895 7896; do
+          [ $x -ge ${po%:*} ] && [ $x -le ${po#*:} ] && err "Порт $x служебный. Чтобы его открыть, укажите в поле «Откуда» адрес, с которого можно подключаться"
+        done
+      fi
+    fi
+    [ "$ac$src$po$pr" != "deny--both" ] || err "Укажите адрес или порт: всё остальное и так закрыто"
+    line="I $ac $src $pr $po"
   else err "Неверный тип правила"; fi
   lock
   [ $(grep -c . $FW) -lt 32 ] || err "Можно создать не больше 32 правил"
