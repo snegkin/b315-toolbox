@@ -31,6 +31,24 @@ if [ $PUBLISH = 1 ]; then # всё, что может помешать, пров
   [ -z "$(git tag -l "v$V")" ] || die "версия $V уже выпущена"
 fi
 
+KEY=${B315_UPDATE_KEY:-$HOME/.config/b315-toolbox/update.key}   # подпись обновлений, в git не класть
+MIN=1.4.4   # с версий старше кнопкой не обновиться. Поднять, если нужны новые файлы из vendor
+sign_update() { # описание обновления и подпись
+  python3 - "$V" "$MIN" "$1" <<'PY'
+import hashlib, json, sys
+b = open("dist/b315-router.tgz", "rb").read()
+v, m, n = sys.argv[1:]
+json.dump({"v": v, "min": m, "sha256": hashlib.sha256(b).hexdigest(), "size": len(b), "notes": n}, open("dist/update.json", "w"), ensure_ascii=False)
+PY
+  openssl pkeyutl -sign -inkey "$KEY" -rawin -in dist/update.json | base64 -w0 > dist/update.sig
+}
+if [ -f "$KEY" ]; then
+  [ "$(openssl pkey -in "$KEY" -pubout -outform DER | tail -c 32 | base64)" = "$(cat b315ctl/update.pub)" ] || die "ключ $KEY не подходит к b315ctl/update.pub"
+else
+  [ $PUBLISH = 0 ] || die "нет ключа подписи обновлений: $KEY"
+  echo "Нет ключа подписи: файлы для кнопки «Обновить» не подписываю"
+fi
+
 T=$(mktemp -d)
 trap 'rm -r "$T"' EXIT
 
@@ -59,6 +77,9 @@ cp router/scripts/*.sh router/web/index.html router/web/api.cgi router/web/stock
 (cd b315ctl && go vet . && go test . && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags "-s -w" -o "$T/base/b315ctl" .)
 tar --owner=0 --group=0 --numeric-owner --sort=name -C "$T" -cf - base | gzip -9n > installer/base.tgz
 cp router/install.sh installer/install.sh
+# для кнопки «Обновить» на странице: тот же набор плюс install.sh
+cp router/install.sh "$T/install.sh"
+tar --owner=0 --group=0 --numeric-owner --sort=name -C "$T" -cf - base install.sh | gzip -9n > dist/b315-router.tgz
 (cd installer && go vet . && go test .)
 
 echo "Сборка $V"
@@ -86,6 +107,7 @@ PY
 sha256sum "$N-linux.tar.gz" "$N-windows.zip" | tee SHA256SUMS
 cd ..
 [ "$(cat VERSION)" = "$V" ] || echo "$V" > VERSION
+[ ! -f "$KEY" ] || sign_update ""
 echo "Готово: dist/$N-linux.tar.gz и dist/$N-windows.zip"
 [ $PUBLISH = 1 ] || exit 0
 
@@ -96,8 +118,10 @@ read -r -p "Что изменилось (одной строкой): " NOTES
 [ -n "$NOTES" ] || die "без описания не публикую"
 read -r -p "Отправить на GitHub и выпустить $V? (да/нет): " a
 [ "$a" = да ] || { echo "Не опубликовано, архивы остались в dist/"; exit 0; }
+sign_update "$NOTES"
 git add -A
 git diff --cached --quiet || git commit -q -m "$V: $NOTES"
 git push -q origin main
 gh release create "v$V" "dist/$N-linux.tar.gz" "dist/$N-windows.zip" dist/SHA256SUMS \
+  dist/b315-router.tgz dist/update.json dist/update.sig \
   --repo "$REPO" --target "$(git rev-parse HEAD)" --title "$V" --notes "$NOTES"

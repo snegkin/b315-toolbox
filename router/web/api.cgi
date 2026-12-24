@@ -248,7 +248,10 @@ a=modem)
   # carriers: "index x x x", zeros - the carrier is not in use
   ca=$(at 'AT^LCACELL?' | sed -n 's/^^LCACELL: *//p' | head -n 1 | tr -cd '0-9 ,')
   c=$(at 'AT^SYSCFGEX?' | sed -n 's/^^SYSCFGEX: *//p' | head -n 1 | tr -cd '0-9A-Fa-f,')
-  j=""
+  # model, firmware, IMEI: do not change until a restart
+  [ -s $RUN/ati ] || { i=$(at ATI); case "$i" in *IMEI:*OK*) printf '%s\n' "$i" > $RUN/ati ;; esac; }
+  ati() { sed -n "s/^$1: *//p" $RUN/ati 2>/dev/null | head -n 1 | tr -cd 'A-Za-z0-9._-'; }
+  j="\"model\":\"$(ati Model)\",\"fw\":\"$(ati Revision)\",\"imei\":\"$(ati IMEI)\","
   for k in pci cell_id rsrq rsrp rssi sinr rscp ecio mode; do j="$j\"$k\":\"$(tag "$g" $k)\","; done
   out "{$j\"op\":\"$(tag "$o" FullName)\",\"plmn\":\"$(tag "$o" Numeric)\",\"freq\":\"$f\",\"ca\":\"$ca\",\"cfg\":\"$c\",\"lock\":\"$(nvget)\",\"simlock\":\"$(simlock)\"}" ;;
 
@@ -517,6 +520,21 @@ a=agh)
   /data/extras.sh agh < /dev/null > /dev/null 2>&1
   out '{"ok":1}' ;;
 
+a=update) # state of the updater
+  need; U=/var/update; j=""
+  [ -f $U/job ] && [ -d "/proc/$(cat $U/job)" ] && j=$(cat $U/step 2>/dev/null)
+  c=$(cat $U/check 2>/dev/null); d=$(cat $DATA/update 2>/dev/null); case "$d" in 7|30) ;; *) d=0 ;; esac
+  out "{\"cur\":\"$(cat /online/b315/version 2>/dev/null)\",\"job\":\"$j\",\"days\":$d,\"error\":\"$(cat $U/error 2>/dev/null)\",\"done\":\"$(cat $U/done 2>/dev/null)\",\"check\":${c:-null}}" ;;
+a=updrun)
+  csrf; w=$(arg what); case "$w" in check|install) ;; *) err "Неизвестное действие" ;; esac
+  [ -x /data/update.sh ] && [ -x $CTL ] || err "Обновите страницу установщиком с компьютера"
+  [ -f /var/update/job ] && [ -d "/proc/$(cat /var/update/job)" ] && err "Обновление уже идёт"
+  $BB mkdir -p /var/update; echo "Начинаем" > /var/update/step; rm -f /var/update/error /var/update/done
+  /data/update.sh $w < /dev/null > /dev/null 2>&1 &
+  out '{"ok":1}' ;;
+a=updauto)
+  csrf; case "$(arg days)" in 0) rm -f $DATA/update ;; 7|30) arg days > $DATA/update; sync ;; *) err "Неверный срок" ;; esac
+  out '{"ok":1}' ;;
 a=autoreboot)
   csrf
   case "$(arg on)" in

@@ -397,6 +397,19 @@ func ownHeaders(f url.Values, old map[string]string) (map[string]string, error) 
 	return h, nil
 }
 
+func subName(f url.Values) (string, error) {
+	n := []rune(strings.TrimSpace(strings.Map(func(r rune) rune {
+		if r < 32 || r == 127 {
+			return -1
+		}
+		return r
+	}, f.Get("name"))))
+	if len(n) > 40 {
+		return "", errors.New("Название: до 40 символов")
+	}
+	return string(n), nil
+}
+
 // edit — настройки одной подписки; true, если её надо скачать заново
 func (c *Conf) edit(f url.Values) (bool, error) {
 	var s *Source
@@ -409,16 +422,11 @@ func (c *Conf) edit(f url.Values) (bool, error) {
 		return false, errors.New("Подписка не найдена")
 	}
 	old := *s
-	n := []rune(strings.TrimSpace(strings.Map(func(r rune) rune {
-		if r < 32 || r == 127 {
-			return -1
-		}
-		return r
-	}, f.Get("name"))))
-	if len(n) > 40 {
-		return false, errors.New("Название: до 40 символов")
+	n, err := subName(f)
+	if err != nil {
+		return false, err
 	}
-	s.Name = string(n)
+	s.Name = n
 	if l := strings.TrimSpace(f.Get("url")); l != "" && l != s.URL {
 		if u, err := url.Parse(l); err != nil || !isSub(l) || u.Host == "" || len(strings.Fields(l)) != 1 {
 			return false, errors.New("Нужна ссылка на подписку: https://…")
@@ -556,6 +564,9 @@ func addSource(f url.Values) {
 		s := Source{ID: newID(), URL: l, Via: isSub(l) && f.Get("via") == "1"}
 		if isSub(l) {
 			s.Headers = own
+			if s.Name, err = subName(f); err != nil {
+				fail(err.Error())
+			}
 		}
 		c.Sources = append(c.Sources, s)
 		via = via || isSub(l) && f.Get("via") == "1"
@@ -608,7 +619,7 @@ func direct() {
 }
 
 func main() {
-	a := append(os.Args, "", "")
+	a := append(os.Args, "", "", "")
 	form := func() url.Values {
 		b, _ := io.ReadAll(io.LimitReader(os.Stdin, 16384))
 		f, err := url.ParseQuery(strings.TrimSpace(string(b)))
@@ -652,6 +663,8 @@ func main() {
 		smsMain(a[2], form())
 	case "modem":
 		modemMain(a[2], form())
+	case "upgrade":
+		upgradeMain(a[2], a[3])
 	case "at":
 		atMain(form())
 	case "shell": // настройки для vpn.sh

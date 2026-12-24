@@ -9,7 +9,7 @@ W=/app/webroot
 H=$W/httpd_root
 O=/online/b315/orig
 MJ=$W/WebApp/common/js/main.js.gz
-SCRIPTS="dhcp_static router_access firewall_web extras usb_share vpn entware move"
+SCRIPTS="dhcp_static router_access firewall_web extras usb_share vpn entware move update"
 die() { echo "ERR $1"; exit 1; }
 rw() { mount -o remount,rw $1 || die "Раздел $1 не открылся для записи"; }
 ro() { sync; mount -o remount,ro $1; }
@@ -17,7 +17,7 @@ free() { $BB df -k $1 | tail -n 1 | awk '{print $(NF-2)}'; }
 killf() { for p in $(pgrep -f "$1"); do [ "$p" != $$ ] && kill $p; done; }
 line() { # script name -> autostart line
   case $1 in
-    move) ;; # not a service
+    move|update) ;; # not a service
     dhcp_static) echo "[ -x /data/$1.sh ] && /data/$1.sh < /dev/null > /dev/null 2>&1 &" ;;
     router_access) echo "[ -x /data/$1.sh ] && /data/$1.sh boot < /dev/null > /dev/null 2>&1" ;;
     *) echo "[ -x /data/$1.sh ] && /data/$1.sh watch < /dev/null > /dev/null 2>&1 &" ;;
@@ -70,7 +70,7 @@ base)
   chmod 644 $H/index.html; chmod 755 $H/cgi-bin/api.cgi
   cp $W/webui_init.sh $UP/init
   [ -n "$(tail -c 1 $UP/init)" ] && echo >> $UP/init
-  for s in $SCRIPTS; do [ $s = move ] || grep -qF "/data/$s.sh" $UP/init || line $s >> $UP/init; done
+  for s in $SCRIPTS; do [ -z "$(line $s)" ] || grep -qF "/data/$s.sh" $UP/init || line $s >> $UP/init; done
   $BB sh -n $UP/init && cat $UP/init > $W/webui_init.sh
   stocklink
   ro $W

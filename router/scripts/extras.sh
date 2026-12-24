@@ -83,10 +83,15 @@ case "$1" in
       elif [ -n "$(pid)" ]; then stop; fi
       sync_dns
       t=$(cat $D/reboot 2>/dev/null)
-      if [ -n "$t" ] && [ "$($BB date +%H:%M)" = "$t" ] && [ "$($BB date +%Y)" -ge 2026 ]; then
+      if [ -n "$t" ] && [ ! -f /var/update/job ] && [ "$($BB date +%H:%M)" = "$t" ] && [ "$($BB date +%Y)" -ge 2026 ]; then
         read -r u z < /proc/uptime
         if [ "${u%%.*}" -gt 600 ]; then [ -x /data/entware.sh ] && /data/entware.sh halt; sync; atc 'AT^RESET'; $BB sleep 25; reboot; fi
       fi
+      # updates by the schedule: once at night, between 3 and 4
+      h=$($BB date +%H)
+      if [ "$h" = 03 ]; then
+        [ -n "$night" ] || { night=1; [ -s $D/update ] && ( /data/update.sh auto < /dev/null > /dev/null 2>&1 & ); }
+      else night=; fi
       $BB sleep 10
     done ;;
 esac
