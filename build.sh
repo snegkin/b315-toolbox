@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 
 VENDOR_FROM=1.3.0   # выпуск, из которого берутся чужие программы, если папки vendor нет
 REPO=snegkin/b315-toolbox
+section() { awk -v v="$V" '/^## /{p=($2==v);next} p' "$1"; }
 die() { echo "Ошибка: $*" >&2; exit 1; }
 
 V=""; PUBLISH=0
@@ -40,8 +41,9 @@ sign_update() { # описание обновления и подпись
 import hashlib, json, sys
 b = open("dist/b315-router.tgz", "rb").read()
 v, m, n = sys.argv[1:]
-log = "## " + "\n## ".join(open("CHANGELOG.md", encoding="utf-8").read().split("\n## ")[1:6]) # последние пять версий
-json.dump({"v": v, "min": m, "sha256": hashlib.sha256(b).hexdigest(), "size": len(b), "notes": n, "log": log.strip()}, open("dist/update.json", "w"), ensure_ascii=False)
+def log(f): # последние пять версий
+    return ("## " + "\n## ".join(open(f, encoding="utf-8").read().split("\n## ")[1:6])).strip()
+json.dump({"v": v, "min": m, "sha256": hashlib.sha256(b).hexdigest(), "size": len(b), "notes": n, "log": log("CHANGELOG.md"), "log_en": log("CHANGELOG.en.md")}, open("dist/update.json", "w"), ensure_ascii=False)
 PY
   [ "$(wc -c < dist/update.json)" -le 15000 ] || die "update.json больше 15 КБ: роутер принимает до 16. Сократите CHANGELOG.md"
   openssl pkeyutl -sign -inkey "$KEY" -rawin -in dist/update.json | base64 -w0 > dist/update.sig
@@ -71,14 +73,19 @@ fi
 echo "Проверка"
 for f in router/scripts/*.sh router/install.sh router/web/api.cgi; do sh -n "$f"; done
 D=$(grep -oE ' id="[^"]+"' router/web/index.html | sort | uniq -d); [ -z "$D" ] || { echo "Повторяются id на странице:$D"; exit 1; }
+# английская страница и словарь установщика; строка без перевода останавливает сборку
+mkdir -p "$T/base" dist
+python3 tools/i18n.py build "$T/base/en.html" installer/en.json
 # a syntax error leaves the whole page blank
 if command -v node > /dev/null; then
-  sed -n '/<script>/,/<\/script>/p' router/web/index.html | sed 's/.*<script>//; s/<\/script>.*//' > "$T/page.js"
-  [ -s "$T/page.js" ] && node --check "$T/page.js" || { echo "Ошибка в скрипте страницы"; exit 1; }
+  for f in router/web/index.html "$T/base/en.html"; do
+    sed -n '/<script>/,/<\/script>/p' "$f" | sed 's/.*<script>//; s/<\/script>.*//' > "$T/page.js"
+    [ -s "$T/page.js" ] && node --check "$T/page.js" || { echo "Ошибка в скрипте страницы ${f##*/}"; exit 1; }
+  done
 else echo "Нет node: скрипт страницы не проверен"; fi
-mkdir -p "$T/base" dist
 cp router/scripts/*.sh router/web/index.html router/web/api.cgi router/web/stock-link.js vendor/ca.crt "$T/base/"
-cp CHANGELOG.md "$T/base/changelog.txt"
+cp CHANGELOG.md "$T/base/changelog.txt"; cp CHANGELOG.en.md "$T/base/changelog.en.txt"
+[ "$(grep '^## ' CHANGELOG.md)" = "$(grep '^## ' CHANGELOG.en.md)" ] || { echo "В CHANGELOG.md и CHANGELOG.en.md разные версии"; exit 1; }
 grep -q "^## $V\$" CHANGELOG.md || { [ $PUBLISH = 0 ] || die "в CHANGELOG.md нет раздела «## $V»"; echo "В CHANGELOG.md нет раздела «## $V»"; }
 # программы, которые страница скачивает из выпуска PARTS, должны совпадать с vendor
 PARTS=$(head -n 1 b315ctl/parts.txt)
@@ -97,13 +104,16 @@ echo "Сборка $V"
 N=b315-toolbox-$V; P=dist/$N
 [ ! -d "$P" ] || rm -r "$P"
 mkdir -p "$P/files" "$P/firmware"
-echo "Сюда кладут прошивки для роутера с заводской прошивкой, см. README.md" > "$P/firmware/ПРОЧТИ.txt"
+# BOM: старый Блокнот Windows без него показывает кракозябры
+printf '\xef\xbb\xbf%s\r\n%s\r\n' "Сюда кладут прошивки для роутера с заводской прошивкой, см. README.md в папке выше." "Put the firmware for a stock router here, see README.en.md in the folder above." > "$P/firmware/README.txt"
 cp vendor/agh.tgz vendor/usb.tgz vendor/entware.tgz vendor/xray.gz vendor/sing-box.gz "$P/files/"
-cp README.md LICENSE THIRD-PARTY.md "$P/"
+cp README.md README.en.md LICENSE THIRD-PARTY.md "$P/"
 for t in linux/amd64/b315-setup-linux linux/arm64/b315-setup-linux-arm64 windows/amd64/b315-setup.exe; do
   IFS=/ read -r os arch name <<< "$t"
   (cd installer && CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$V" -o "../$P/$name" .)
 done
+BAD=$(find "$P" | LC_ALL=C grep -a '[^ -~]' || true)
+[ -z "$BAD" ] || die "имена файлов в архиве только латиницей: $BAD"
 cd dist
 tar --owner=0 --group=0 -czf "$N-linux.tar.gz" --exclude='*.exe' "$N"
 python3 - "$N" <<'PY'
@@ -136,4 +146,4 @@ git push -q origin main
 EXTRA=(); [ "$PARTS" != "$V" ] || EXTRA=(vendor/agh.tgz vendor/usb.tgz vendor/entware.tgz vendor/xray.gz vendor/sing-box.gz)
 gh release create "v$V" "dist/$N-linux.tar.gz" "dist/$N-windows.zip" dist/SHA256SUMS \
   dist/b315-router.tgz dist/update.json dist/update.sig "${EXTRA[@]}" \
-  --repo "$REPO" --target "$(git rev-parse HEAD)" --title "$V" --notes "$(awk -v v="$V" '/^## /{p=($2==v);next} p' CHANGELOG.md)"
+  --repo "$REPO" --target "$(git rev-parse HEAD)" --title "$V" --notes "$(section CHANGELOG.md; echo; echo '**English**'; echo; section CHANGELOG.en.md)"

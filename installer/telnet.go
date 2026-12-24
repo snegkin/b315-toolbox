@@ -20,7 +20,7 @@ type router struct {
 	n    int
 }
 
-var errAuth = errors.New("пароль не подошёл")
+var errAuth = errors.New(T("пароль не подошёл"))
 
 // read — читать до одной из строк; служебные команды telnet (IAC) отбрасываются
 func (r *router) read(t time.Duration, ends ...string) (string, error) {
@@ -45,7 +45,7 @@ func (r *router) read(t time.Duration, ends ...string) (string, error) {
 			}
 		}
 		if err != nil {
-			return string(b), fmt.Errorf("роутер не ответил вовремя")
+			return string(b), errors.New(T("роутер не ответил вовремя"))
 		}
 	}
 }
@@ -98,7 +98,7 @@ func (r *router) step(args string, t time.Duration) (string, error) {
 	}
 	for _, l := range strings.Split(s, "\n") {
 		if e, ok := strings.CutPrefix(strings.TrimSpace(l), "ERR "); ok {
-			return s, errors.New(e)
+			return s, errors.New(routerMsg(e))
 		}
 	}
 	return s, nil
@@ -124,7 +124,7 @@ func (r *router) send(src io.ReadSeeker, size int64, dst, title string) (string,
 				return sum, nil
 			}
 			if err == nil {
-				err = errors.New("файл передан с ошибкой")
+				err = errors.New(T("файл передан с ошибкой"))
 			}
 		}
 		if try == 3 {
@@ -148,7 +148,7 @@ func (r *router) sendOnce(src io.ReadSeeker, size int64, dst, title string) erro
 		}
 	}
 	if err != nil {
-		return fmt.Errorf("не удалось начать передачу: %w", err)
+		return fmt.Errorf(T("не удалось начать передачу: %w"), err)
 	}
 	defer c.Close()
 	buf := make([]byte, 64<<10)
@@ -158,7 +158,7 @@ func (r *router) sendOnce(src io.ReadSeeker, size int64, dst, title string) erro
 		if n > 0 {
 			c.SetWriteDeadline(time.Now().Add(time.Minute))
 			if _, err := c.Write(buf[:n]); err != nil {
-				return fmt.Errorf("передача прервалась: %w", err)
+				return fmt.Errorf(T("передача прервалась: %w"), err)
 			}
 			done += int64(n)
 			if p := done * 10 / size; size > 1<<20 && p != shown {
@@ -180,7 +180,7 @@ func (r *router) sendOnce(src io.ReadSeeker, size int64, dst, title string) erro
 		return err
 	}
 	if size > 1<<20 {
-		fmt.Printf("\r  %s: передано\n", title)
+		say("\r  %s: передано\n", title)
 	}
 	return nil
 }

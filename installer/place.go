@@ -27,18 +27,22 @@ type spot struct {
 
 func (s spot) name() string {
 	if s.id == "int" {
-		return "Внутренняя память"
+		return T("Внутренняя память")
 	}
-	return "Флешка " + s.id
+	return T("Флешка ") + s.id
 }
 
 func placed(id string) bool { return id == "entware" || id == "xray" || id == "sing-box" }
 
 func mb(kb int64) string {
 	if kb >= 1<<20 {
-		return strings.Replace(fmt.Sprintf("%.1f ГБ", float64(kb)/(1<<20)), ".", ",", 1)
+		s := fmt.Sprintf(T("%.1f ГБ"), float64(kb)/(1<<20))
+		if !english {
+			s = strings.Replace(s, ".", ",", 1)
+		}
+		return s
 	}
-	return fmt.Sprintf("%d МБ", kb>>10)
+	return fmt.Sprintf(T("%d МБ"), kb>>10)
 }
 
 // entwareKB — начальный набор вместе с программами для образа
@@ -100,16 +104,16 @@ func pick(name string, need func(at string) int64, spots []spot, cur, want strin
 		if s.id == cur || s.free >= need(s.id)+reserve {
 			ok = append(ok, s)
 		} else {
-			short = append(short, fmt.Sprintf("%s: свободно %s, нужно %s", strings.ToLower(s.name()[:2])+s.name()[2:], mb(s.free), mb(need(s.id)+reserve)))
+			short = append(short, fmt.Sprintf(T("%s: свободно %s, нужно %s"), low(s.name()), mb(s.free), mb(need(s.id)+reserve)))
 		}
 	}
 	if len(ok) == 0 {
 		if len(short) == 0 {
-			short = []string{"флешка не найдена, для неё нужна часть «Общий доступ к USB-диску»"}
+			short = []string{T("флешка не найдена, для неё нужна часть «Общий доступ к USB-диску»")}
 		} else if len(spots) == 1 {
-			short = append(short, "флешка не найдена")
+			short = append(short, T("флешка не найдена"))
 		}
-		return choice{err: errors.New("не хватает места. " + strings.Join(short, "; "))}
+		return choice{err: errors.New(T("не хватает места. ") + strings.Join(short, "; "))}
 	}
 	def := 0
 	for i, s := range ok {
@@ -118,18 +122,18 @@ func pick(name string, need func(at string) int64, spots []spot, cur, want strin
 		}
 	}
 	if ask != nil && len(ok) > 1 {
-		fmt.Printf("\nКуда поставить %s?\n", name)
+		say("\nКуда поставить %s?\n", name)
 		for i, s := range ok {
-			note := ", займёт " + mb(need(s.id))
+			note := T(", займёт ") + mb(need(s.id))
 			if s.id == cur {
-				note = ", стоит сейчас"
+				note = T(", стоит сейчас")
 			} else if cur != "" {
-				note += ", будет перенесено"
+				note += T(", будет перенесено")
 			}
-			fmt.Printf("%d  %s: свободно %s%s\n", i+1, s.name(), mb(s.free), note)
+			say("%d  %s: свободно %s%s\n", i+1, s.name(), mb(s.free), note)
 		}
 		for {
-			a := ask(fmt.Sprintf("Выберите (Enter = %d): ", def+1))
+			a := ask(fmt.Sprintf(T("Выберите (Enter = %d): "), def+1))
 			if a == "" || a == "0" {
 				break
 			}
@@ -139,7 +143,7 @@ func pick(name string, need func(at string) int64, spots []spot, cur, want strin
 			}
 		}
 	} else if len(short) > 0 {
-		fmt.Printf("%s: ставим сюда: %s, свободно %s. Не подходит %s.\n", name, strings.ToLower(ok[def].name()[:2])+ok[def].name()[2:], mb(ok[def].free), strings.Join(short, "; "))
+		say("%s: ставим сюда: %s, свободно %s. Не подходит %s.\n", name, low(ok[def].name()), mb(ok[def].free), strings.Join(short, "; "))
 	}
 	return choice{at: ok[def].id, move: cur != "" && cur != ok[def].id}
 }
@@ -166,7 +170,7 @@ func choose(r *router, todo map[string]bool) map[string]choice {
 			continue
 		}
 		need := func(a string) int64 { n, _ := size(p, a); return n }
-		title, _, _ := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(p.title, "VPN: "), " (рекомендуется)"), ":")
+		title, _, _ := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(p.title, "VPN: "), T(" (рекомендуется)")), ":")
 		c := pick(title, need, spots, at[p.id], *where, q)
 		plan[p.id] = c
 		for i := range spots { // следующая часть считает место уже без этой

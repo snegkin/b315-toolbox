@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Роутер B315</title>
+<script id="lng">(function(){var l='',n=navigator.languages||[navigator.language||''],i;try{l=localStorage.getItem('b315lang')}catch(e){}for(i=0;l!=='ru'&&l!=='en'&&i<n.length;i++)l=n[i].slice(0,2).toLowerCase();if(l!=='ru')l='en';if(l!==document.documentElement.lang)location.replace((l==='en'?'/en.html':'/')+location.hash)})()</script>
 <style>
 :root{--bg:#f2f4f7;--card:#fff;--tx:#1f2a37;--mut:#64707f;--line:#e1e6ec;--acc:#0a7cc4;--acctx:#fff;--soft:#e6f2fa;--ok:#1b8a4b;--bad:#c0362c;--side:#17324a;--sidetx:#c9d8e5}
 @media(prefers-color-scheme:dark){:root{--bg:#12181f;--card:#1b232c;--tx:#e4eaf0;--mut:#94a2b1;--line:#2c3743;--acc:#3ba3e6;--acctx:#08131c;--soft:#1d3547;--ok:#4cc27f;--bad:#f0776d;--side:#0d141b}}
@@ -18,7 +19,7 @@ aside{background:var(--side);color:var(--sidetx);padding:22px 12px;display:flex;
 aside b{color:#fff;font-size:17px;padding:0 12px 18px}
 aside button,aside a{background:none;border:0;color:inherit;text-align:left;padding:10px 12px;border-radius:6px;text-decoration:none}
 aside button:hover,aside a:hover{background:#ffffff14}aside button.on{background:#ffffff22;color:#fff}
-aside .sp{flex:1}#vnb.new::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4cc38a;margin-left:8px;vertical-align:middle}.log ul{margin:6px 0 18px;padding-left:20px}.log li{margin:4px 0}.log h3{margin:0;font-size:16px}
+aside .sp{flex:1}#lf .lng{border:0;background:none;color:var(--acc);padding:6px 0;margin-top:10px;display:block}#vnb.new::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4cc38a;margin-left:8px;vertical-align:middle}.log ul{margin:6px 0 18px;padding-left:20px}.log li{margin:4px 0}.log h3{margin:0;font-size:16px}
 main{padding:28px;max-width:1080px;width:100%;min-width:0}
 h1{font-size:23px;font-weight:600;margin:0 0 20px}h2{font-size:16px;font-weight:600;margin:0 0 12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
@@ -52,15 +53,15 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 </style></head><body>
 <div id="login" hidden><form class="card" id="lf"><h1 id="lt"></h1><p class="mut" id="lh"></p>
 <label for="p1">Пароль</label><input id="p1" type="password" required>
-<button class="p" id="lb"></button><p class="msg bad" id="lm" role="alert"></p></form></div>
+<button class="p" id="lb"></button><p class="msg bad" id="lm" role="alert"></p><button type="button" class="lng"></button></form></div>
 <div id="app" hidden><aside><b>B315s-22</b>
 <button data-t="home">Главная</button><button data-t="modem">Модем</button><button data-t="ant">Антенны</button><button data-t="sms">SMS и USSD</button><button data-t="net">Домашняя сеть</button><button data-t="fw">Файрвол</button><button data-t="vpn">VPN</button><button data-t="ext">Дополнения</button><button data-t="ent">Entware</button><button data-t="atc">AT-команды</button><button data-t="sys">Доступ</button>
-<span class="sp"></span><a id="old" href="/">Заводской интерфейс</a><button data-t="ver" id="vnb">Обновление</button><button id="lo">Выйти</button></aside>
+<span class="sp"></span><a id="old" href="/">Заводской интерфейс</a><button data-t="ver" id="vnb">Обновление</button><button type="button" class="lng"></button><button id="lo">Выйти</button></aside>
 <main>
 <section id="home"><h1>Главная</h1><div class="cards">
 <div class="card"><h2>Интернет</h2><p class="big" id="inet">Загрузка…</p><dl><dt>SIM-карта</dt><dd id="sim">Загрузка…</dd><dt>Номер</dt><dd><span id="snum">—</span> <button type="button" id="sne" hidden style="padding:2px 9px;margin-left:6px">Изменить</button></dd><dt>IP-адрес</dt><dd id="wip">—</dd><dt>Принято</dt><dd id="rx">Загрузка…</dd><dt>Отправлено</dt><dd id="tx">Загрузка…</dd></dl></div>
 <div class="card"><h2>Домашняя сеть</h2><p class="big" id="cnt">Загрузка…</p><dl><dt>Адрес роутера</dt><dd id="rip">Загрузка…</dd><dt>Раздаёт адреса</dt><dd id="pool">Загрузка…</dd><dt>Закреплено</dt><dd id="fx">Загрузка…</dd></dl></div>
-<div class="card"><h2>Роутер</h2><p class="big" id="model">Загрузка…</p><dl><dt>Работает</dt><dd id="up">Загрузка…</dd><dt>Память</dt><dd id="mem">Загрузка…</dd><dt>Нагрузка</dt><dd id="load">Загрузка…</dd></dl></div>
+<div class="card"><h2>Роутер</h2><p class="big" id="model">Загрузка…</p><dl><dt>Время работы</dt><dd id="up">Загрузка…</dd><dt>Память</dt><dd id="mem">Загрузка…</dd><dt>Нагрузка</dt><dd id="load">Загрузка…</dd></dl></div>
 <form class="card" id="gf"><h2>Проверка связи</h2><p class="mut" id="gm" role="status">Измеряет, за сколько отвечают сайты.</p><dl id="gl"></dl>
 <label for="gh">Свой сайт, если нужен</label><input id="gh" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com"><div class="act"><button class="p" id="gb">Проверить</button></div></form>
 </div></section>
@@ -210,7 +211,16 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 <div id="toast" role="status" hidden></div>
 <script>
 const $=i=>document.getElementById(i);let csrf='',net=null,cur=null,tab='home',timer=0,busy=false;
-async function api(a,d){let r;try{r=await fetch('/cgi-bin/api.cgi?a='+a,d?{method:'POST',body:new URLSearchParams({...d,csrf})}:{});r=await r.json()}catch(e){throw Error('Роутер не отвечает')}
+// из этой страницы tools/i18n.py делает английскую en.html; словарь сообщений роутера попадает в RDICT
+const EN=document.documentElement.lang==='en',DP=EN?'.':',',RDICT={};
+document.querySelectorAll('.lng').forEach(b=>{b.textContent=EN?'\u0420\u0443\u0441\u0441\u043a\u0438\u0439':'English';b.lang=EN?'ru':'en';b.onclick=()=>{try{localStorage.setItem('b315lang',EN?'ru':'en')}catch(e){}location.href=(EN?'/':'/en.html')+location.hash}});
+const RP=Object.keys(RDICT).filter(k=>k.includes('%')).sort((a,b)=>b.length-a.length).map(k=>[new RegExp('^'+k.split('%').map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.+?)')+'$','s'),RDICT[k]]);
+const RK=Object.keys(RDICT).filter(k=>!k.includes('%')&&k.length>7).sort((a,b)=>b.length-a.length);
+// сообщение роутера: целиком, по образцу с %, иначе по известным кускам
+function RM(s){if(!EN||typeof s!=='string'||!/[\u0400-\u04ff]/.test(s))return s;const t=s.trim();if(Object.hasOwn(RDICT,t))return RDICT[t];for(const[r,e]of RP){const m=r.exec(t);if(m){let i=0;return e.replace(/%/g,()=>RM(m[++i]))}}for(const k of RK)s=s.split(k).join(RDICT[k]);return s}
+const RF=['err','error','job','why','msg','direct_err','vpn_err'];
+function RT(o){if(EN&&o&&typeof o==='object')for(const k in o)if(typeof o[k]==='object')RT(o[k]);else if(RF.includes(k))o[k]=RM(o[k]);else if(k==='text'){const t=RM(o[k]);if((''+t).startsWith('Report: '))o[k]=t}return o}
+async function api(a,d){let r;try{r=await fetch('/cgi-bin/api.cgi?a='+a,d?{method:'POST',body:new URLSearchParams({...d,csrf})}:{});r=RT(await r.json())}catch(e){throw Error('Роутер не отвечает')}
  if(r.auth===0&&r.err){login();throw Error(r.err)}if(r.err)throw Error(r.err);if(r.csrf)csrf=r.csrf;return r}
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4500)}
 function login(){clearInterval(timer);for(const i of['dlg','fd','qd'])if($(i).open)$(i).close();$('app').hidden=true;$('login').hidden=false;
@@ -224,9 +234,9 @@ const TABS=['home','modem','net','fw','vpn','ext','ent','sys','sms','atc','ant',
 addEventListener('hashchange',()=>{const t=hashTab();if(t!==tab){tab=t;if(!$('app').hidden){for(const i of['dlg','fd','qd'])if($(i).open)$(i).close();show(t)}}});
 function show(t){tab=t;if(hashTab()!==t||!location.hash)history[location.hash?'pushState':'replaceState'](null,'','#/'+t);document.title=document.querySelector('[data-t='+t+']').textContent+' · Роутер B315';for(const i of TABS)$(i).hidden=i!==t;document.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});load();if(t==='modem')apnLoad();if(t==='ant'){antLoad();sigRun()}if(t==='sms')opLoad()}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
-const size=b=>{const u=['Б','КБ','МБ','ГБ','ТБ'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toFixed(i>1?1:0).replace('.',',')+' '+u[i]};
+const size=b=>{const u=['Б','КБ','МБ','ГБ','ТБ'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toFixed(i>1?1:0).replace('.',DP)+' '+u[i]};
 const dur=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+' дн. ':'')+(d||h?h+' ч ':'')+m+' мин'};
-const plur=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const plur=(n,a,b,c)=>n+' '+(EN?n===1?a:c:n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 async function load(){if(busy)return;busy=true;try{if(tab==='ver'){await updLoad();logLoad();busy=false;return}if(tab==='ext'){extra(await api('extra'));disks(await api('usb'));try{places(await api('places'))}catch(x){$('mf').hidden=false;$('mf').className='mut bad';$('mf').textContent='Не удалось узнать, где лежат программы: '+x.message;throw x};busy=false;return}if(tab==='ent'){entw(await api('ent'));busy=false;return}if(tab==='sys'){access(await api('access'));busy=false;return}if(tab==='sms'){if(!ed.sms)await smsLoad();busy=false;return}if(tab==='atc'){atList();busy=false;return}if(tab==='ant'){busy=false;return}if(tab==='modem'){modem(await api('modem'));busy=false;return}net=await api('clients');render();if(tab==='fw')fwall(await api('fw'));if(tab==='vpn')vpn(await api('vpn'));if(tab==='home'){const s=await api('status');
  $('inet').textContent=s.wan?'Подключён':'Нет подключения';$('inet').className='big '+(s.wan?'ok':'bad');
  $('sim').textContent={ready:'Готова',pin:'Нужен PIN-код',puk:'Нужен PUK-код',none:'Не вставлена или не читается'}[s.sim]||'Нет данных';
@@ -234,7 +244,7 @@ async function load(){if(busy)return;busy=true;try{if(tab==='ver'){await updLoad
  const w=$('wip');w.textContent=s.ip4||'—';if(s.ip4&&gray(s.ip4)){const e=document.createElement('small');e.className='mut';e.style.display='block';e.textContent='внутренний адрес оператора';w.append(e)}if(s.ip6){const e=document.createElement('small');e.className='mut';e.style.display='block';e.textContent=s.ip6;w.append(e)}
  if(s.wan&&portal){$('inet').textContent='Оператор ограничил доступ';$('inet').className='big bad'}
  $('rx').textContent=s.wan?size(s.rx):'—';$('tx').textContent=s.wan?size(s.tx):'—';$('rip').textContent=s.ip;$('model').textContent=s.model;$('up').textContent=dur(s.uptime);
- $('mem').textContent=Math.round(s.memused/1024)+' из '+Math.round(s.memtotal/1024)+' МБ';$('load').textContent=s.load.replace('.',',')}}catch(x){if(!$('app').hidden)toast(x.message)}busy=false}
+ $('mem').textContent=Math.round(s.memused/1024)+' из '+Math.round(s.memtotal/1024)+' МБ';$('load').textContent=s.load.replace('.',DP)}}catch(x){if(!$('app').hidden)toast(x.message)}busy=false}
 const gray=a=>{const o=a.split('.').map(Number);return o[0]===10||o[0]===100&&o[1]>63&&o[1]<128||o[0]===172&&o[1]>15&&o[1]<32||o[0]===192&&o[1]===168};
 const GN={'ya.ru':'Яндекс','www.google.com':'Google','www.youtube.com':'YouTube','api.telegram.org':'Telegram'};let portal='';try{$('gh').value=localStorage.getItem('b315ping')||''}catch(e){}
 $('gf').onsubmit=async e=>{e.preventDefault();const m=$('gm'),l=$('gl'),h=$('gh').value.trim();$('gb').disabled=true;m.className='mut';m.textContent='Проверяем, до 10 секунд…';l.textContent='';
@@ -250,7 +260,7 @@ $('ba').onclick=()=>{boxes().forEach(i=>i.checked=true);$('bf').oninput()};
 $('bf').onsubmit=async e=>{e.preventDefault();$('bm').textContent='';$('bs').disabled=true;$('bs').textContent='Сохраняем…';
  try{await api('bands',{mode:$('mode').value,bands:boxes().filter(i=>i.checked).map(i=>i.value).join()});dirty=false;toast('Сохранено. Модем заново ищет сеть');setTimeout(load,6000)}catch(x){$('bm').textContent=x.message;$('bs').disabled=false}$('bs').textContent='Сохранить'};
 let last=null,kd=false;for(const b in BN){const o=document.createElement('option');o.value=b;o.textContent='B'+b+' · '+BN[b];$('kb').append(o)}
-const mhz=x=>(x/10).toFixed(1).replace('.',',');
+const mhz=x=>(x/10).toFixed(1).replace('.',DP);
 function fillCell(){const f=last?last.freq.split(','):[];if(!last||last.mode!=='7'||f.length<8||!last.pci)return false;$('kb').value=f[2];$('kp').value=last.pci;$('kq').value=mhz(f[4]);return true}
 function lockView(d){last=d;const n=d.lock.split(' ').map(x=>parseInt(x,16)),ok=n.length===16,on=ok&&n.some(x=>x);
  $('ks').textContent=!ok?'Нет данных':on?'B'+n[4]+', PCI '+(n[8]+n[9]*256)+', '+mhz(n[10]+n[11]*256)+' МГц':'Не закреплено';$('ki').hidden=on;$('kc').hidden=on;$('kg').hidden=on||!ok;$('ku').hidden=!on;
@@ -277,7 +287,7 @@ function modem(d){lockView(d);$('sla').hidden=!slOn(d.simlock);$('mi').textConte
   const w=document.createElement('div'),r=document.createElement('div'),t=document.createElement('span'),z=document.createElement('span'),i=document.createElement('i'),f=document.createElement('b');w.className='m';t.textContent=n;z.textContent=(''+v).replace('-','−')+' '+u;
   f.style.width=Math.max(3,Math.min(100,(v-a)/(b-a)*100))+'%';r.append(t,z);i.append(f);const h=document.createElement('small');h.className='mut';h.style.cssText='display:block;margin-top:5px';h.textContent=HINT[n]||'';w.append(r,i,h);$('mt').append(w)}
  $('sq').textContent=q===null?'Нет сигнала':'Сигнал '+Q[q];$('sq').className='big '+(q===null||q===0?'bad':q>1?'ok':'');
- const f=d.freq.split(','),id=+d.cell_id,R=[['Сеть',{7:'LTE',2:'3G',0:'2G'}[d.mode]]],dec=x=>(x/10).toFixed(1).replace('.',',');
+ const f=d.freq.split(','),id=+d.cell_id,R=[['Сеть',{7:'LTE',2:'3G',0:'2G'}[d.mode]]],dec=x=>(x/10).toFixed(1).replace('.',DP);
  if(f.length>7&&d.mode!=='')R.push(['Диапазон',(lte?'B':'Band ')+f[2]+(lte&&BN[f[2]]?' · '+BN[f[2]]+' МГц':'')],['EARFCN',f[3]],['Частота приёма',dec(f[4])+' МГц'],['Ширина канала',f[5]/1000+' МГц']);if(lte&&f.length>7){const n=carriers(f,d.ca);R.push(['Агрегация частот',n>1?'Есть, частот: '+n:'Нет'])}
  if(d.pci)R.push(['PCI',d.pci]);if(id)R.push(['Cell ID',d.cell_id]);if(lte&&id)R.push(['БС / сектор',(id>>8)+' / '+(id&255)]);if(d.plmn)R.push(['Код оператора',d.plmn]);
  $('op').textContent=d.op||'Нет сети';$('cl').textContent='';for(const[a,b]of R)if(b){const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=a;v.textContent=b;if(a==='БС / сектор'&&/^\d{5,6}$/.test(d.plmn)){const l=document.createElement('a');l.href='https://4cells.ru/?plmn='+d.plmn.slice(0,3)+d.plmn.slice(3).padStart(3,'0')+'&tech=3&num='+(id>>8);l.target='_blank';l.rel='noreferrer noopener';l.textContent='на карте ↗';l.title='Базовая станция на 4cells.ru';l.style.cssText='display:block;font-size:13px;color:var(--acc)';v.append(l)}$('cl').append(t,v)}
@@ -351,7 +361,7 @@ async function antLoad(){try{antView(await api('ant',{}))}catch(x){$('anl').hidd
 $('antype').onchange=()=>$('ano').disabled=+$('antype').value===antT;
 $('ana').onsubmit=async e=>{e.preventDefault();const m=$('ana').querySelector('.msg');m.textContent='';$('ano').disabled=true;try{antView(await api('antset',{type:$('antype').value}));toast('Антенны переключены')}catch(x){m.textContent=x.message;$('ano').disabled=false}};
 // живой сигнал: опрос идёт, только пока раздел открыт
-const WIN=180,sig=[];let sigOn=false,sigStop=false,hov=null;const fmt=v=>(Math.round(v*10)/10+'').replace('-','−').replace('.',',');
+const WIN=180,sig=[];let sigOn=false,sigStop=false,hov=null;const fmt=v=>(Math.round(v*10)/10+'').replace('-','−').replace('.',DP);
 const CH=[['SINR, чистота сигнала','дБ',[0,13,20]],['RSRP, мощность сигнала','дБм',[-100,-90,-80]]];
 async function sigRun(){if(sigOn)return;sigOn=true;while(tab==='ant'&&!$('app').hidden){if(!document.hidden&&!sigStop){try{const d=await api('sig');const l=d.mode==='7';sig.push({t:Date.now()/1000,v:l?[num(d.sinr),num(d.rsrp)]:[null,null],pci:l?d.pci:'',id:+d.cell_id,m:d.mode})}catch(x){sig.push({t:Date.now()/1000,v:[null,null],pci:'',id:0,e:x.message})}
   while(sig.length&&sig[0].t<sig[sig.length-1].t-WIN)sig.shift();sigDraw()}await new Promise(r=>setTimeout(r,1000))}sigOn=false}
@@ -484,7 +494,7 @@ function extra(d){
  if(!ed.tf){$('gc').checked=d.agh>0;$('ga').value=d.allow.join('\n')}
  if(!ed.tl){$('lc').checked=d.ttl>0;$('lv').value=d.ttl||64}
  if(!ed.rf){$('rc').checked=!!d.reboot;$('rv').value=d.reboot||'04:30'}}
-function disks(d){const gb=k=>(k/1048576).toFixed(1).replace('.',',')+' ГБ';
+function disks(d){const gb=k=>(k/1048576).toFixed(1).replace('.',DP)+' ГБ';
  $('uc').disabled=d.have===0;$('us').textContent=d.have===0?'Поддержка дисков не установлена':!d.on?'Выключен':d.disks.length?(d.run?'Работает':'Запускается…'):d.plugged?'Диск не подключён или извлечён':'Диск не вставлен';$('us').className='big '+(d.on&&d.run&&d.disks.length?'ok':'');
  const l=$('ul');l.textContent='';for(const x of d.disks){const a=document.createElement('dt'),b=document.createElement('dd'),e=document.createElement('button');a.textContent=x.dev;b.textContent='свободно '+gb(x.free)+' из '+gb(x.size)+(x.ro?', только чтение':'')+' ';e.type='button';e.textContent='Извлечь';e.onclick=async()=>{e.disabled=true;try{await api('usbeject',{dev:x.dev});toast('Диск можно вынимать')}catch(y){toast(y.message)}load()};b.append(e);l.append(a,b)}
  $('uh').textContent=d.pw?'Новый пароль, пусто = не менять':'Пароль диска, от 4 символов';
@@ -497,10 +507,10 @@ let ut=null,upRun=false,lgV=null;
 // журнал: «## версия», ниже строки «- что изменилось»; f отбирает версии
 function logView(box,t,f){box.textContent='';for(const p of t.split(/^## /m).slice(1)){const[v,...L]=p.trim().split('\n');if(!f(v.trim()))continue;const h=document.createElement('h3'),u=document.createElement('ul');h.textContent=v;for(const x of L)if(x.startsWith('- ')){const i=document.createElement('li');i.textContent=x.slice(2);u.append(i)}box.append(h,u)}return box.children.length>0}
 const vnew=(a,b)=>{const x=a.split('.').map(Number),y=(b||'0').split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
-async function logLoad(){if(lgV)return;try{const r=await fetch('/changelog.txt',{cache:'no-cache'});if(!r.ok)throw 0;lgV=logView($('upl'),await r.text(),()=>true);if(!lgV)throw 0}catch(x){$('upl').textContent='Не удалось загрузить список'}}
+async function logLoad(){if(lgV)return;try{const r=await fetch(EN?'/changelog.en.txt':'/changelog.txt',{cache:'no-cache'});if(!r.ok)throw 0;lgV=logView($('upl'),await r.text(),()=>true);if(!lgV)throw 0}catch(x){$('upl').textContent='Не удалось загрузить список'}}
 function updView(d){const c=d.check,n=c&&c.newer&&c.new!==d.cur;clearTimeout(ut);$('upv').textContent='Версия '+(d.cur||'неизвестна');$('vnb').classList.toggle('new',!!n);$('vnb').title=n?'Есть версия '+c.new:'';if(!ed.upf){$('upd').value=d.days;$('upm').value=d.time}$('upm').disabled=$('upd').value==='0';$('uph').textContent='На роутере сейчас '+d.clock+'. Обновляются страница и её службы, настройки сохраняются.';
- $('upn').hidden=!n||!!d.job||!logView($('upn'),c.log||'',v=>vnew(v,d.cur));
- $('upt').className='mut'+(d.error?' bad':'');$('upt').textContent=d.job?d.job+'…'+(d.job.startsWith('Пров')?'':' Не выключайте роутер.'):d.error?d.error+'.':d.done?'Обновлено до '+d.done+'.':n?'Есть версия '+c.new+'.'+($('upn').hidden&&c.notes?' '+c.notes:'')+(c.full?' Для неё нужен установщик с компьютера.':''):c?'Установлена последняя версия.':'';
+ $('upn').hidden=!n||!!d.job||!logView($('upn'),(EN?c.log_en:c.log)||'',v=>vnew(v,d.cur));
+ $('upt').className='mut'+(d.error?' bad':'');$('upt').textContent=d.job?d.job+'…'+(d.job.startsWith('Пров')?'':' Не выключайте роутер.'):d.error?d.error+'.':d.done?'Обновлено до '+d.done+'.':n?'Есть версия '+c.new+'.'+($('upn').hidden&&c.notes&&!EN?' '+c.notes:'')+(c.full?' Для неё нужен установщик с компьютера.':''):c?'Установлена последняя версия.':'';
  $('upk').disabled=!!d.job;$('upi').hidden=!n||c.full||!!d.job||!!d.done;
  if(d.job){upRun=true;ut=setTimeout(updLoad,2000)}else if(upRun){upRun=false;if(d.done){toast('Обновлено до '+d.done);setTimeout(()=>location.reload(),1500)}}}
 async function updLoad(){try{updView(await api('update'))}catch(x){if(upRun){clearTimeout(ut);ut=setTimeout(updLoad,3000)}else{$('upt').className='mut bad';$('upt').textContent=x.message}}}

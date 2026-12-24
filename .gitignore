@@ -2,6 +2,7 @@
 /vendor/
 /installer/base.tgz
 /installer/install.sh
+/installer/en.json
 /.dev/
 /CLAUDE.local.md
 /private/

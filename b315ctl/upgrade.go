@@ -38,6 +38,7 @@ type release struct {
 	Size  int64  `json:"size"`
 	Notes string `json:"notes"`
 	Log   string `json:"log"` // последние разделы CHANGELOG.md
+	LogEn string `json:"log_en"`
 }
 
 var (
@@ -128,7 +129,7 @@ func upCheck() (M, error) {
 		return nil, err
 	}
 	c := curVer()
-	return M{"cur": c, "new": r.V, "newer": newer(r.V, c), "full": newer(r.Min, c), "notes": r.Notes, "log": r.Log}, nil
+	return M{"cur": c, "new": r.V, "newer": newer(r.V, c), "full": newer(r.Min, c), "notes": r.Notes, "log": r.Log, "log_en": r.LogEn}, nil
 }
 
 // upGet — скачать и проверить архив, вернуть версию

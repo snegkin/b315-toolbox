@@ -55,7 +55,7 @@ install() {
   cp -r $UP/base $UP/old || bad "Не хватило места для обновления"
   for f in $UP/old/*.sh; do s=/data/${f##*/}; [ -f $s ] && { cp $s $f || bad "Не хватило места для обновления"; }; done
   cp $L/b315ctl $L/ca.crt $H/index.html $H/cgi-bin/api.cgi $UP/old/ || bad "Не хватило места для обновления"
-  [ -f $H/changelog.txt ] && cp $H/changelog.txt $UP/old/
+  for f in changelog.txt changelog.en.txt en.html; do rm -f $UP/old/$f; [ -f $H/$f ] && { cp $H/$f $UP/old/ || bad "Не хватило места для обновления"; }; done
   step "Устанавливаем версию $v"
   r=$(base $v)
   if [ "$r" = OK ] && alive; then

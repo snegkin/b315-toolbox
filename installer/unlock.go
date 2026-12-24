@@ -43,14 +43,14 @@ const modVersion = "21.333.01.00.00"
 func bridgeFor(v string) (firmware, error) {
 	m := versionRe.FindStringSubmatch(v)
 	if m == nil {
-		return firmware{}, fmt.Errorf("версия прошивки %q незнакома", v)
+		return firmware{}, fmt.Errorf(T("версия прошивки %q незнакома"), v)
 	}
 	if n, _ := strconv.Atoi(m[1]); n < 318 {
-		return firmware{}, fmt.Errorf("прошивку %s нельзя сменить через заводскую страницу, нужен другой способ (см. тему B315 на 4PDA)", v)
+		return firmware{}, fmt.Errorf(T("прошивку %s нельзя сменить через заводскую страницу, нужен другой способ (см. тему B315 на 4PDA)"), v)
 	}
 	b, ok := bridges[m[2]]
 	if !ok {
-		return b, fmt.Errorf("для версии оператора .%s нет переходной прошивки (есть .143, .983 и .1096)", m[2])
+		return b, fmt.Errorf(T("для версии оператора .%s нет переходной прошивки (есть .143, .983 и .1096)"), m[2])
 	}
 	return b, nil
 }
@@ -72,7 +72,7 @@ func (f firmware) find() (string, error) {
 		return nil
 	})
 	if res == "" {
-		return "", fmt.Errorf("в папке %s нет файла %s (или он повреждён)", dir, f.title)
+		return "", fmt.Errorf(T("в папке %s нет файла %s (или он повреждён)"), dir, f.title)
 	}
 	return res, nil
 }
@@ -129,18 +129,18 @@ func (s *stock) call(path, body string, out any) error {
 		Code    int `xml:"code"`
 	}
 	if xml.Unmarshal(b, &e) != nil {
-		return errors.New("заводская страница ответила непонятно")
+		return errors.New(T("заводская страница ответила непонятно"))
 	}
 	switch {
 	case e.XMLName.Local != "error":
 	case e.Code == 108001 || e.Code == 108002 || e.Code == 108006:
 		return errAuth
 	case e.Code == 108007:
-		return errors.New("слишком много попыток входа, подождите минуту")
+		return errors.New(T("слишком много попыток входа, подождите минуту"))
 	case e.Code == 108003:
-		return errors.New("на заводской странице уже кто-то вошёл, выйдите из неё")
+		return errors.New(T("на заводской странице уже кто-то вошёл, выйдите из неё"))
 	default:
-		return fmt.Errorf("роутер вернул ошибку %d", e.Code)
+		return fmt.Errorf(T("роутер вернул ошибку %d"), e.Code)
 	}
 	if out != nil {
 		return xml.Unmarshal(b, out)
@@ -194,7 +194,7 @@ func (s *stock) upload(path string) error {
 		return err
 	}
 	if len(s.tokens) == 0 {
-		return errors.New("нет ключа для загрузки, повторите вход")
+		return errors.New(T("нет ключа для загрузки, повторите вход"))
 	}
 	var b bytes.Buffer
 	w := multipart.NewWriter(&b)
@@ -222,7 +222,7 @@ func (s *stock) upload(path string) error {
 	defer r.Body.Close()
 	a, _ := io.ReadAll(io.LimitReader(r.Body, 1<<16))
 	if !strings.Contains(strings.ToLower(string(a)), "ok") {
-		return errors.New("заводская страница не приняла файл, прошивка роутера не изменилась")
+		return errors.New(T("заводская страница не приняла файл, прошивка роутера не изменилась"))
 	}
 	return nil
 }
@@ -237,7 +237,7 @@ func (p *progress) Read(b []byte) (int, error) {
 	p.done += int64(n)
 	if x := p.done * 10 / max(p.size, 1); n > 0 && x != p.shown {
 		p.shown = x
-		fmt.Printf("\r  передача: %d%% ", x*10)
+		say("\r  передача: %d%% ", x*10)
 	}
 	return n, err
 }
@@ -246,8 +246,8 @@ var tick = 5 * time.Second
 
 // waitUpdate — роутер записывает прошивку, перезагружается и снова отвечает
 func (s *stock) waitUpdate() error {
-	fmt.Println("  Роутер записывает прошивку. Не выключайте его и не закрывайте программу, это займёт до 10 минут.")
-	fmt.Println("  Если компьютер подключён по Wi-Fi, после перезагрузки подключитесь к роутеру снова.")
+	say("  Роутер записывает прошивку. Не выключайте его и не закрывайте программу, это займёт до 10 минут.\n")
+	say("  Если компьютер подключён по Wi-Fi, после перезагрузки подключитесь к роутеру снова.\n")
 	down := false
 	for end := time.Now().Add(180 * tick); time.Now().Before(end); time.Sleep(tick) {
 		c, err := net.DialTimeout("tcp", strings.TrimPrefix(s.base, "http://")+portOf(s.base), tick)
@@ -264,11 +264,11 @@ func (s *stock) waitUpdate() error {
 		if s.call("/api/monitoring/check-notifications", "", &n) == nil {
 			switch n.OnlineUpdateStatus {
 			case 20, 70, 80:
-				return errors.New("роутер отклонил прошивку и остался на прежней")
+				return errors.New(T("роутер отклонил прошивку и остался на прежней"))
 			}
 		}
 	}
-	return errors.New("роутер не перезагрузился за отведённое время. Не выключайте его ещё 10 минут, затем запустите программу снова")
+	return errors.New(T("роутер не перезагрузился за отведённое время. Не выключайте его ещё 10 минут, затем запустите программу снова"))
 }
 
 func portOf(base string) string {
@@ -290,13 +290,13 @@ func telnetOpen(host string) bool {
 func (s *stock) signIn(pass *string) error {
 	for i := 0; ; i++ {
 		if *pass == "" {
-			*pass = ask("Пароль заводской страницы (http://192.168.8.1, логин admin): ")
+			*pass = ask(T("Пароль заводской страницы (http://192.168.8.1, логин admin): "))
 		}
 		err := s.login(*pass)
 		if !errors.Is(err, errAuth) || i == 2 {
 			return err
 		}
-		fmt.Println("Пароль не подошёл.")
+		say("Пароль не подошёл.\n")
 		*pass = ""
 	}
 }
@@ -311,9 +311,9 @@ func unlock(host string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Роутер: %s, прошивка %s\n", model, soft)
+	say("Роутер: %s, прошивка %s\n", model, soft)
 	if model != "B315s-22" {
-		return fmt.Errorf("модель %q не поддерживается, только B315s-22", model)
+		return fmt.Errorf(T("модель %q не поддерживается, только B315s-22"), model)
 	}
 	var steps []firmware
 	if soft != modVersion {
@@ -333,17 +333,17 @@ func unlock(host string) error {
 			return err
 		}
 	}
-	fmt.Println("\nБудут записаны по очереди:")
+	say("\nБудут записаны по очереди:\n")
 	for _, x := range steps {
 		fmt.Println(" -", x.title)
 	}
-	fmt.Println("\nПрошивка роутера изменится, гарантия пропадёт. Если во время записи отключится питание, роутер может перестать загружаться.")
-	fmt.Println("Этот способ собран по инструкциям с 4PDA и ещё не проверен автором программы на заводском роутере.")
-	if ask("Напишите ДА, чтобы продолжить: ") != "ДА" {
-		return errors.New("отменено, роутер не изменён")
+	say("\nПрошивка роутера изменится, гарантия пропадёт. Если во время записи отключится питание, роутер может перестать загружаться.\n")
+	say("Этот способ собран по инструкциям с 4PDA и ещё не проверен автором программы на заводском роутере.\n")
+	if a := ask(T("Напишите ДА, чтобы продолжить: ")); a != "ДА" && a != "YES" {
+		return errors.New(T("отменено, роутер не изменён"))
 	}
 	for i, x := range steps {
-		fmt.Printf("\nШаг %d из %d: %s\n", i+1, len(steps), x.title)
+		say("\nШаг %d из %d: %s\n", i+1, len(steps), x.title)
 		if i > 0 {
 			if err := s.signIn(&pass); err != nil {
 				return err
@@ -355,7 +355,7 @@ func unlock(host string) error {
 		if err := s.waitUpdate(); err != nil {
 			return err
 		}
-		fmt.Println("  Готово")
+		say("  Готово\n")
 	}
 	return nil
 }

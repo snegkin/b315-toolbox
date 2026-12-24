@@ -1,0 +1,1022 @@
+# Русское<TAB>английское. Проверка: python3 tools/i18n.py missing. % = подстановка (число, имя), порядок не менять.
+[page]
+Роутер B315	B315 router
+Пароль	Password
+Главная	Home
+Модем	Modem
+Антенны	Antennas
+SMS и USSD	SMS & USSD
+Домашняя сеть	Home network
+Файрвол	Firewall
+Дополнения	Extras
+AT-команды	AT commands
+Доступ	Access
+Заводской интерфейс	Stock interface
+Обновление	Update
+Выйти	Log out
+Интернет	Internet
+Загрузка…	Loading…
+SIM-карта	SIM card
+Номер	Number
+Изменить	Edit
+IP-адрес	IP address
+Принято	Received
+Отправлено	Sent
+Адрес роутера	Router address
+Раздаёт адреса	DHCP range
+Закреплено	Reserved
+Роутер	Router
+Работает	Running
+Время работы	Uptime
+Память	Memory
+Нагрузка	Load
+Проверка связи	Connection check
+Измеряет, за сколько отвечают сайты.	Measures how fast websites respond.
+Свой сайт, если нужен	Your own site, optional
+Проверить	Check
+Сигнал	Signal
+Сота	Cell
+Диапазоны	Bands
+Режим сети	Network mode
+Автоматически	Automatic
+Только LTE	LTE only
+Только 3G	3G only
+Только 2G	2G only
+Диапазоны LTE	LTE bands
+После сохранения интернет прервётся на несколько секунд.	After saving, the internet will drop for a few seconds.
+Выбрать все	Select all
+Сохранить	Save
+Закрепление на соте	Cell lock
+Диапазон	Band
+Частота приёма, МГц	Downlink frequency, MHz
+Текущая сота	Current cell
+Снять закрепление	Unlock
+Закрепить	Lock
+Сведения о модеме	Modem details
+Работают только SIM-карты одного оператора. Привязку можно снять без кода, IMEI не меняется.	Only SIM cards of one carrier work. The lock can be removed without a code, the IMEI does not change.
+Снять привязку	Remove carrier lock
+Точка доступа (APN)	Access point (APN)
+Какую использовать	Which one to use
+Удалить	Delete
+Использовать	Use
+Добавить точку доступа	Add an access point
+Название, латиницей	Name, Latin letters
+Как APN	Same as APN
+Логин, если нужен	Login, if needed
+Пароль, если нужен	Password, if needed
+Проверка пароля	Authentication
+Адреса	Addresses
+IPv4 и IPv6	IPv4 and IPv6
+Добавить	Add
+Сигнал сейчас	Signal now
+Пауза	Pause
+На графиках последние три минуты. Поворачивайте антенну понемногу и ждите 10–15 секунд: показания всё время немного скачут. Сначала добейтесь лучшего SINR, он сильнее влияет на скорость, затем RSRP.	The charts show the last three minutes. Turn the antenna a little at a time and wait 10–15 seconds: the readings always jump a bit. Aim for the best SINR first, it affects speed more, then RSRP.
+Сравнение мест	Compare spots
+Запоминает средний сигнал за последние 15 секунд. Записи хранятся в этом браузере.	Remembers the average signal over the last 15 seconds. Records are kept in this browser.
+Место или положение антенны	Antenna spot or position
+Окно на кухне	Kitchen window
+Очистить	Clear
+Записать	Record
+Какие антенны работают	Which antennas are used
+Режим	Mode
+Встроенные	Built-in
+Внешняя антенна 1	External antenna 1
+Внешние антенны 1 и 2	External antennas 1 and 2
+Место	Spot
+SINR, дБ	SINR, dB
+RSRP, дБм	RSRP, dBm
+Добавить по MAC	Add by MAC
+Устройство	Device
+Подключение	Connection
+Новый закреплённый адрес устройство получит при следующем подключении к сети.	The device will get its new reserved address the next time it joins the network.
+SIP-телефония	SIP telephony
+Нужна только SIP-телефонам в домашней сети. Если выключить, порты телефонии закроются снаружи, а посредник siproxd остановится.	Only needed for SIP phones in the home network. When off, the telephony ports are closed from outside and the siproxd helper is stopped.
+Входящие из интернета	Incoming from the internet
+Добавить правило	Add a rule
+Отвечать на ping из интернета	Reply to ping from the internet
+Откуда	From
+Действие	Action
+Протокол и порт	Protocol and port
+Правила для самого роутера. По умолчанию снаружи закрыто всё. Запрет сильнее разрешения и действует на проброшенные порты тоже.	Rules for the router itself. By default everything is closed from outside. Deny overrides allow and also applies to forwarded ports.
+Блокировки	Blocks
+Добавить блокировку	Add a block
+Куда	To
+Проброс портов	Port forwarding
+Добавить проброс	Add a forward
+Название	Name
+Внешний порт	External port
+Нужен пароль	Password required
+SMS, USSD, точками доступа и антеннами управляет заводская программа роутера, а прежний пароль ей больше не подходит. Введите нынешний пароль от заводской страницы.	SMS, USSD, access points and antennas are handled by the router’s stock software, and the old password no longer works for it. Enter the current password of the stock page.
+Войти	Log in
+Запросы оператору	Carrier requests
+Оператор	Carrier
+USSD-код	USSD code
+Завершить	Finish
+Отправить	Send
+Коды собраны из открытых источников, оператор может их менять. Кнопка SMS только заполняет сообщение, отправляете его вы.	The codes come from public sources and carriers may change them. The SMS button only fills in the message, you send it yourself.
+Новое сообщение	New message
+Текст	Text
+Команда	Command
+Выполнить	Run
+Справочник	Reference
+Нажмите на команду, чтобы подставить её. Вопросительный знак в конце — прочитать значение, «=?» — узнать допустимые параметры.	Click a command to insert it. A question mark at the end reads the value, “=?” lists the allowed parameters.
+Поиск: сигнал, SIM, NVRD…	Search: signal, SIM, NVRD…
+Поиск команды	Search commands
+Группы команд	Command groups
+Программа	Program
+Когда	When
+Всегда	Always
+Только при белых списках	Only when carrier whitelists are on
+Если VPN не работает	If the VPN is down
+Интернет напрямую	Direct internet
+Закрыть интернет	Block the internet
+Устройства	Devices
+Все	All
+Выбранные	Selected
+Подписки и ссылки	Subscriptions and links
+Подписка, ссылка на сервер или текст файла WireGuard	Subscription, server link or the text of a WireGuard file
+Название, скачивание через VPN и данные HWID у каждой подписки свои. Они спрашиваются при добавлении, потом меняются в меню «⋮».	Each subscription has its own name, VPN download option and HWID data. You are asked for them when adding, later change them in the “⋮” menu.
+Обновить подписки	Refresh subscriptions
+Файл .conf	.conf file
+Общие данные HWID	Shared HWID data
+Для всех подписок, у которых нет своих. Нужно, если подписка привязана к устройству. Данные должны совпадать с устройством, которое уже есть в подписке.	For all subscriptions without their own data. Needed if a subscription is tied to a device. The data must match a device already registered in the subscription.
+Система	System
+Версия системы	System version
+Модель	Model
+Язык	Language
+Сохранить устройство	Save device
+Серверы	Servers
+Проверить серверы	Check servers
+Показывать только рабочие	Show working only
+Сервер	Server
+Протокол	Protocol
+Задержка	Latency
+При включённом VPN серверы проверяются при запуске и каждые 15 минут, при выключенном — после обновления подписок и по кнопке. Если не ответил ни один, роутер сам повторит проверку через пару минут.	With the VPN on, servers are checked at start and every 15 minutes; with it off, after subscriptions are refreshed and by the button. If none responds, the router repeats the check in a couple of minutes.
+Система пакетов	Package system
+Дополнительные программы для Linux: файловые менеджеры, SSH, Python и другие. Хранятся во внутренней памяти или на флешке, перенести можно в разделе «Дополнения». Пока Entware включён, вход на роутер из интернета по TCP закрыт. Памяти в роутере мало: ставьте только нужное.	Extra Linux programs: file managers, SSH, Python and more. They are kept in the internal memory or on a USB drive, you can move them in “Extras”. While Entware is on, TCP access to the router from the internet is closed. The router has little memory: install only what you need.
+Установленные пакеты	Installed packages
+Обновить список	Refresh the list
+Обновить пакеты	Upgrade packages
+Найти пакет	Find a package
+Название или слово из описания, латиницей	Name or a word from the description
+Найти	Find
+Версия	Version
+Обновить	Update
+Обновлять само	Automatic updates
+Как часто	How often
+Никогда	Never
+Раз в неделю	Once a week
+Раз в месяц	Once a month
+Время	Time
+Список изменений	Changelog
+Блокировка рекламы	Ad blocking
+Не блокировать сайты, по одному в строке	Sites never blocked, one per line
+Работает для всех устройств сети. Рекламу внутри YouTube и приложений с собственным DNS не убирает.	Works for all devices in the network. It does not remove ads inside YouTube and apps with their own DNS.
+Фиксация TTL	Fixed TTL
+Фиксировать TTL	Set a fixed TTL
+Значение, от 1 до 255	Value from 1 to 255
+Обычно 64. Слишком малое значение оставит без интернета. Для IPv6 меняется Hop Limit.	Usually 64. Too small a value will cut off the internet. For IPv6 the Hop Limit is changed.
+USB-диск в сети	USB drive sharing
+Общий доступ	Sharing
+Пароль диска, от 4 символов	Drive password, at least 4 characters
+Программы	Programs
+Проверить место на флешке	Check space on the drive
+Перезагрузка по расписанию	Scheduled restart
+Перезагружать каждый день	Restart every day
+Telnet и ADB	Telnet and ADB
+Выключен	Off
+Включён, вход по паролю	On, with a password
+Логин root, пароль тот же, что у этой страницы. После смены пароля войдите сюда заново, чтобы telnet его узнал.	Login root, the password is the same as for this page. After changing the password, log in here again so that telnet learns it.
+ADB (вход без пароля)	ADB (no password)
+Нужен редко, обычно держите выключенным.	Rarely needed, normally keep it off.
+Пароль один на две страницы: эту и заводскую. Он меняется на	Both pages, this one and the stock one, share one password. Change it on the
+заводской странице	stock page
+в настройках системы. После смены выйдите отсюда и войдите с новым паролем.	in the system settings. Then log out here and log in with the new password.
+Форматировать флешку	Format the drive
+Будет один раздел FAT32: его открывают роутер, Windows, macOS и Linux. Файлы больше 4 ГБ на него не запишутся.	There will be one FAT32 partition: the router, Windows, macOS and Linux can read it. Files over 4 GB will not fit.
+Стереть всё, восстановить будет нельзя	Erase everything, this cannot be undone
+Отмена	Cancel
+Форматировать	Format
+Проверка серверов	Server check
+Проверить ещё раз	Check again
+Закрыть	Close
+MAC-адрес	MAC address
+Постоянный IP-адрес	Fixed IP address
+Открепить адрес	Release the address
+Разрешить	Allow
+Запретить	Deny
+Адрес назначения, пусто = любой	Destination address, empty = any
+1.2.3.4 или 1.2.3.0/24	1.2.3.4 or 1.2.3.0/24
+Порт на устройстве, пусто = такой же	Port on the device, empty = the same
+Подписка включена	Subscription is on
+Новая ссылка, пусто = не менять	New link, empty = keep
+Скачивать только через VPN	Download only through the VPN
+Без галочки: сначала напрямую, а если не получится, через VPN.	Unchecked: directly first, and through the VPN if that fails.
+Свои данные HWID	Own HWID data
+Пустые поля берутся из общих данных HWID.	Empty fields are taken from the shared HWID data.
+Роутер не отвечает	The router is not responding
+Вход	Log in
+Пароль тот же, что у заводской страницы роутера (	The password is the same as for the router’s stock page (
+· Роутер B315	· B315 router
+Б	B
+КБ	KB
+МБ	MB
+ГБ	GB
+ТБ	TB
+дн.	d
+ч	h
+мин	min
+Не удалось узнать, где лежат программы:	Could not find out where the programs are:
+Подключён	Connected
+Нет подключения	Not connected
+Готова	Ready
+Нужен PIN-код	PIN required
+Нужен PUK-код	PUK required
+Не вставлена или не читается	Missing or unreadable
+Нет данных	No data
+не записан на карте	not stored on the card
+внутренний адрес оператора	the carrier’s internal address
+Оператор ограничил доступ	The carrier has restricted access
+из	of
+Яндекс	Yandex
+Проверяем, до 10 секунд…	Checking, up to 10 seconds…
+мс	ms
+Оператор закрыл интернет и отправляет на свою страницу:	The carrier has blocked the internet and redirects to its page:
+Время ответа. Меньше значит быстрее.	Response time. Lower is faster.
+Напрямую сайты не отвечают, через VPN работают.	Sites do not respond directly but work through the VPN.
+Ни один сайт не ответил.	No site responded.
+Сохраняем…	Saving…
+Сохранено. Модем заново ищет сеть	Saved. The modem is searching for a network again
+МГц	MHz
+Не закреплено	Not locked
+Роутер подключается только к этой соте. Если она пропадёт, интернета не будет, пока вы не снимете закрепление.	The router connects only to this cell. If it disappears, there will be no internet until you unlock it.
+Роутер останется только на этой соте и только в LTE. Для применения он перезагрузится, это около минуты.	The router will stay on this cell only and in LTE only. It will restart to apply this, about a minute.
+Сейчас нет подключения к LTE	There is no LTE connection right now
+Роутер перезагружается. Страница откроется сама	The router is restarting. The page will open by itself
+Ждём роутер…	Waiting for the router…
+Проверьте частоту	Check the frequency
+Закрепить роутер на соте B	Lock the router to cell B
+? Роутер перезагрузится.	? The router will restart.
+Снять закрепление? Роутер перезагрузится.	Unlock? The router will restart.
+Мощность сигнала вышки. Хорошо от −90, слабо ниже −100.	Power of the tower’s signal. Good from −90, weak below −100.
+Насколько сигнал чище помех. Сильнее всего влияет на скорость. Хорошо от 13, плохо ниже 0.	How much the signal stands out from noise. Affects speed the most. Good from 13, bad below 0.
+Качество сигнала с учётом помех и загрузки соты. Хорошо от −10, плохо ниже −15.	Signal quality including noise and cell load. Good from −10, bad below −15.
+Общая мощность в канале вместе с помехами. Сама по себе о качестве не говорит.	Total power in the channel including noise. Says little about quality by itself.
+Мощность сигнала вышки в 3G. Хорошо от −85, слабо ниже −95.	Power of the tower’s 3G signal. Good from −85, weak below −95.
+Чистота сигнала в 3G. Хорошо от −10, плохо ниже −14.	Purity of the 3G signal. Good from −10, bad below −14.
+слабый	weak
+средний	fair
+хороший	good
+отличный	excellent
+Снять привязку к оператору? Изменится служебная память модема. Копия прежнего значения сохранится на роутере. Не выключайте питание: роутер перезагрузится, это около минуты.	Remove the carrier lock? The modem’s service memory will be changed. A copy of the old value will be kept on the router. Do not cut the power: the router will restart, about a minute.
+Прошивка	Firmware
+Привязка к оператору	Carrier lock
+есть	yes
+нет	no
+нет данных	no data
+дБм	dBm
+дБ	dB
+Нет сигнала	No signal
+Сеть	Network
+Частота приёма	Downlink frequency
+Ширина канала	Channel width
+Агрегация частот	Carrier aggregation
+Есть, частот:	Yes, carriers:
+Нет	No
+БС / сектор	eNB / sector
+Код оператора	Operator code
+Нет сети	No network
+на карте ↗	on the map ↗
+Базовая станция на 4cells.ru	Base station on 4cells.ru
+Без имени	Unnamed
+устройство	device
+устройства	devices
+устройств	devices
+в сети	online
+это устройство	this device
+закреплён	reserved
+после переподключения:	after reconnecting:
+Кабель	Cable
+Не в сети	Offline
+Закрепить IP	Reserve IP
+Разбудить	Wake
+Сигнал отправлен	Signal sent
+Подключённых устройств нет	No connected devices
+Новое устройство	New device
+От	From
+до	to
+Сохранено	Saved
+Адрес откреплён	Address released
+Любой	Any
+TCP и UDP	TCP and UDP
+Входящие из интернета закрыты	Incoming from the internet is closed
+Входящие по IPv6 не закрыты	Incoming over IPv6 is not closed
+Входящие из интернета не закрыты	Incoming from the internet is not closed
+По IPv4 и IPv6. Исключения: проброшенные порты и ваши разрешения из списков ниже	Over IPv4 and IPv6. Exceptions: forwarded ports and your allow rules from the lists below
+и UDP-порты телефонии 5060, 7070–7079, 56005–56020.	and the telephony UDP ports 5060, 7070–7079, 56005–56020.
+Включите файрвол в заводском интерфейсе.	Turn on the firewall in the stock interface.
+Сейчас нет подключения к интернету.	There is no internet connection right now.
+Оператор выдал внутренний адрес	The carrier has assigned the internal address
+, поэтому из интернета проброшенные порты недоступны. Нужна услуга «белый IP».	, so forwarded ports cannot be reached from the internet. You need a public IP from the carrier.
+Внешний адрес:	External address:
+Сейчас у вас внутренний адрес оператора, поэтому снаружи ping до роутера не дойдёт.	You now have the carrier’s internal address, so ping from outside will not reach the router.
+Удобно, чтобы проверять связь с роутером издалека. Обычно держат выключенным.	Handy for checking the router from afar. Usually kept off.
+Любой адрес	Any address
+Все устройства	All devices
+Весь интернет	The whole internet
+Без названия	Unnamed
+Правило удалено	Rule deleted
+Своих правил нет	No rules of your own
+Блокировок нет	No blocks
+Проброшенных портов нет	No forwarded ports
+Новое правило для входящих	New incoming rule
+Новая блокировка	New block
+Новый проброс порта	New port forward
+(адрес не закреплён)	(address is not reserved)
+Откуда, пусто = любой адрес	From, empty = any address
+Порт роутера или диапазон	Router port or range
+Порт или диапазон, пусто = любой	Port or range, empty = any
+Внешний порт или диапазон	External port or range
+8080 или 5000-5010	8080 or 5000-5010
+SIP включён	SIP is on
+SIP выключен	SIP is off
+Роутер отвечает на ping	The router replies to ping
+Ping снаружи закрыт	Ping from outside is closed
+Правило добавлено	Rule added
+Связь и сигнал	Connection and signal
+Уровень сигнала: сеть, RSSI, RSRP, SINR, RSRQ (в условных единицах)	Signal level: network, RSSI, RSRP, SINR, RSRQ (in arbitrary units)
+Текущий диапазон: band, EARFCN, частота и ширина канала приёма и передачи	Current band: band, EARFCN, downlink and uplink frequency and width
+Сигнал LTE подробно: RSRP и RSRQ в дБ, SINR	LTE signal in detail: RSRP and RSRQ in dB, SINR
+Уровень сигнала от 0 до 31, 99 — неизвестно	Signal level from 0 to 31, 99 means unknown
+Частоты приёма и передачи: 26300 — это 2630,0 МГц	Downlink and uplink frequencies: 26300 means 2630.0 MHz
+Мощность передатчика	Transmitter power
+Схема модуляции: чем больше число, тем выше скорость	Modulation scheme: the higher the number, the higher the speed
+Состояние соединения LTE	LTE connection state
+Состояние сети: регистрация, роуминг, SIM, режим	Network state: registration, roaming, SIM, mode
+Температура модема, десятые доли градуса; 65535 — нет датчика	Modem temperature in tenths of a degree; 65535 means no sensor
+Сеть и оператор	Network and carrier
+Текущий оператор	Current carrier
+Поиск операторов вокруг. До двух минут, интернет на это время пропадёт	Search for carriers nearby. Takes up to two minutes, no internet meanwhile
+Автоматический выбор оператора	Choose the carrier automatically
+Регистрация в сети 2G/3G, код зоны и соты	2G/3G registration, area and cell code
+Регистрация в сети LTE	LTE registration
+Подключение к передаче данных: 1 — есть	Data connection: 1 means connected
+Код страны и оператора	Country and operator code
+Поиск сот 3G: число строк 1–20, порог сигнала от −110 до −47 дБм, вид сети 0 или 1. Мобильный интернет надо сначала выключить, иначе ошибка	Search for 3G cells: number of rows 1–20, signal threshold from −110 to −47 dBm, network type 0 or 1. Turn mobile internet off first, otherwise it fails
+Точки доступа (APN) в модеме	Access points (APN) in the modem
+Задать APN: номер профиля, IP / IPV6 / IPV4V6, имя точки доступа	Set the APN: profile number, IP / IPV6 / IPV4V6, access point name
+IP-адрес, выданный оператором	IP address given by the carrier
+Счётчики трафика: время, передано, принято (шестнадцатеричные числа)	Traffic counters: time, sent, received (hexadecimal numbers)
+Режим и диапазоны	Mode and bands
+Текущие режим сети и диапазоны	Current network mode and bands
+Какие режимы и диапазоны поддерживаются	Supported modes and bands
+Все сети и диапазоны (по умолчанию). Первое поле: 00 — авто, 01 — 2G, 02 — 3G, 03 — 4G	All networks and bands (default). First field: 00 auto, 01 2G, 02 3G, 03 4G
+Только 4G. Последнее число — маска диапазонов: B1=1, B3=4, B7=40, B8=80, B20=80000, складываются в шестнадцатеричном виде	4G only. The last number is the band mask: B1=1, B3=4, B7=40, B8=80, B20=80000, added up in hexadecimal
+Закреплена ли частота 3G	Whether the 3G frequency is locked
+Закрепить частоту 3G по номеру канала (UARFCN), нужна перезагрузка	Lock the 3G frequency by channel number (UARFCN), needs a restart
+Снять закрепление частоты 3G	Unlock the 3G frequency
+Закрепление соты 4G: все нули — не закреплена. Менять удобнее во вкладке «Модем»	4G cell lock: all zeros means not locked. Easier to change in the “Modem” section
+Режим работы радио	Radio mode
+Выключить радио: связь пропадёт	Turn the radio off: the connection will drop
+Включить радио	Turn the radio on
+Нужен ли PIN-код	Whether a PIN is required
+Состояние PIN и число оставшихся попыток	PIN state and attempts left
+Номер SIM-карты	SIM card number
+IMSI: номер абонента в сети	IMSI: subscriber number in the network
+Телефонный номер, если записан на SIM	Phone number, if stored on the SIM
+Включён ли запрос PIN-кода	Whether the PIN request is on
+Номер SMS-центра	SMS center number
+Привязка к оператору: 1 — есть, 2 — снята; затем число попыток	Carrier lock: 1 locked, 2 removed; then the number of attempts
+Производитель, модель, версия, IMEI	Manufacturer, model, version, IMEI
+Версии прошивки и платы, дата сборки	Firmware and board versions, build date
+Версия прошивки и платы одной строкой	Firmware and board version in one line
+Версия прошивки	Firmware version
+Все команды, которые знает модем	All commands the modem knows
+Обслуживание	Maintenance
+Перезапустить модем. Интернет вернётся после перезагрузки роутера	Restart the modem. The internet will come back after the router restarts
+Сохранить копию номеров и ключей модема, чтобы пережить сброс настроек	Save a copy of the modem’s numbers and keys so that they survive a settings reset
+Резервная копия настроек модема (NV)	Backup of the modem settings (NV)
+Опасные	Dangerous
+Сбросить настройки модема (NV) к заводским	Reset the modem settings (NV) to factory defaults
+Записать ячейку NV: номер, длина, байты. Ошибка может лишить связи	Write an NV item: number, length, bytes. A mistake may leave you without a connection
+Состав USB-портов модема. Неверное значение отключит доступ по USB	Set of the modem’s USB ports. A wrong value will cut off USB access
+Режим прошивки: после перезапуска роутер ждёт прошивку по сети и сам не загрузится	Firmware mode: after a restart the router waits for firmware over the network and will not boot by itself
+Перейти в загрузчик для прошивки по USB	Go to the bootloader for flashing over USB
+Входящие	Inbox
+Отправленные	Sent
+Черновики	Drafts
+новое	new
+Прочитано	Mark as read
+Ответить	Reply
+Удалить сообщение от	Delete the message of
+Удалено	Deleted
+Сообщений нет	No messages
+Новее	Newer
+Старее	Older
+Нужен пароль от заводской страницы.	The stock page password is required.
+Ввести	Enter
+, логин	, login
+. После переключения интернет прервётся на несколько секунд.	. After switching, the internet will drop for a few seconds.
+Точка доступа выбрана	Access point selected
+Удалить точку доступа «	Delete the access point “
+Добавлено. Теперь её можно выбрать	Added. Now you can select it
+Антенна	Antenna
+Внешняя	External
+Встроенная	Built-in
+Антенны переключены	Antennas switched
+SINR, чистота сигнала	SINR, signal purity
+RSRP, мощность сигнала	RSRP, signal power
+Роутер не в LTE	The router is not in LTE
+Сота PCI	Cell PCI
+, базовая станция	, base station
+, сектор	, sector
+с назад	s ago
+: сейчас	: now
+, лучший	, best
+, худший	, worst
+3 мин назад	3 min ago
+1,5 мин	1.5 min
+сейчас	now
+Продолжить	Resume
+Лучшее	Best
+Сначала снимите паузу	Resume first
+Подождите несколько секунд: мало измерений	Wait a few seconds: not enough readings
+Удалить все записанные места?	Delete all recorded spots?
+МТС	MTS
+Баланс	Balance
+Остатки пакетов	Remaining packages
+Мой номер	My number
+МегаФон	MegaFon
+Билайн	Beeline
+Мой тариф	My plan
+Остаток трафика	Remaining data
+Ростелеком	Rostelecom
+СберМобайл	SberMobile
+Т-Мобайл	T-Mobile (RU)
+Другой	Other
+по SMS	by SMS
+Сообщение готово, нажмите «Отправить»	The message is ready, press “Send”
+Номер записан на SIM-карту	The number is stored on the SIM card
+Номер этой SIM-карты. Он запишется на саму карту как подсказка, на связь не влияет.	The number of this SIM card. It is stored on the card itself as a note and does not affect the connection.
+Ответ оператору (номер пункта)	Reply to the carrier (menu item number)
+Ждём ответа на	Waiting for a reply to
+Запрос принят. Ответ придёт по SMS	Request accepted. The reply will come by SMS
+на SIM-карту	to the SIM card
+знаков, сообщений:	characters, messages:
+Ничего не найдено	Nothing found
+Ждём ответ модема…	Waiting for the modem…
+Команда может лишить роутер связи или настроек. Выполнить	This command may leave the router without a connection or settings. Run
+Пустой ответ	Empty reply
+Авто	Auto
+Обход белых списков	Whitelist bypass
+Обычные	Regular
+Не установлен	Not installed
+Напрямую, белых списков нет	Direct, no whitelists
+Запускается…	Starting…
+Программа VPN не найдена	VPN program not found
+Ошибка	Error
+Установите её в «Дополнениях» или вставьте флешку, на которой она стоит.	Install it in “Extras” or plug in the drive it is on.
+Подписки обновляются…	Subscriptions are refreshing…
+(не установлен)	(not installed)
+не в сети	offline
+отключена	off
+сервер	server
+сервера	servers
+серверов	servers
+не скачалась	not downloaded
+серверов нет, проверьте HWID	no servers, check the HWID
+напрямую не скачалась (	direct download failed (
+), повторит через VPN, когда он заработает	), will retry through the VPN once it works
+не обновлена, ждёт включения VPN	not refreshed, waiting for the VPN
+ещё не скачана	not downloaded yet
+подписка	subscription
+ссылка	link
+Действия	Actions
+Действия:	Actions:
+Настроить	Configure
+Удалить «	Delete “
+только через VPN	only through the VPN
+свои данные HWID	own HWID data
+Пока ничего не добавлено	Nothing added yet
+HWID (задан, пусто = не менять)	HWID (set, empty = keep)
+Выбрано:	Selected:
+Ход проверки	Check progress
+Отвечают	Responding:
+Обычные серверы не отвечают, скорее всего у оператора включены белые списки. Выбирайте серверы для обхода.	Regular servers do not respond, most likely the carrier has turned on whitelists. Choose bypass servers.
+Проверка серверов начнётся после запуска.	The server check will begin after the start.
+Идёт проверка, до минуты: ответили	Checking, up to a minute: responded
+, проверено	, checked
+. VPN остаётся выключенным.	. The VPN stays off.
+Проверить не удалось:	The check failed:
+VPN выключен. По проверке	The VPN is off. As of the check
+меньше минуты	less than a minute
+назад:	ago:
+отвечают	responding:
+не ответил ни один сервер. Проверьте интернет на «Главной».	no server responded. Check the internet on “Home”.
+VPN выключен, серверы ещё не проверялись. Нажмите «Проверить серверы».	The VPN is off, the servers have not been checked yet. Press “Check servers”.
+Идёт проверка: ответили	Checking: responded
+Не ответил ни один сервер. Проверьте интернет на «Главной», проверка скоро повторится.	No server responded. Check the internet on “Home”, the check will be repeated soon.
+Рабочих серверов пока нет. Снимите галочку, чтобы увидеть все	No working servers yet. Clear the checkbox to see all of them
+нужен xray	needs xray
+не отвечает	no response
+✓ Выбран	✓ Selected
+Выбрать	Select
+Сервер выбран	Server selected
+Добавьте подписку или ссылку	Add a subscription or a link
+Новая подписка:	New subscription:
+Добавлено, подписка скачивается	Added, the subscription is downloading
+Сохранено, подписка обновляется	Saved, the subscription is refreshing
+Выберите хотя бы одно устройство	Select at least one device
+Добавлено	Added
+Файл слишком большой	The file is too large
+программа VPN не запустилась	the VPN program did not start
+Не ответил ни один сервер. Проверьте интернет на «Главной».	No server responded. Check the internet on “Home”.
+Проверка затянулась.	The check is taking too long.
+Готово.	Done.
+Запускаем программу VPN…	Starting the VPN program…
+Проверено	Checked
+, отвечают	, responding:
+Обычно до минуты. Окно можно закрыть, проверка продолжится.	Usually up to a minute. You can close this window, the check will go on.
+VPN при этом остаётся выключенным.	The VPN stays off.
+не проверен	not checked
+проверяется…	checking…
+ждёт	waiting
+Роутер не отвечает, повторяем…	The router is not responding, retrying…
+Проверить все серверы? VPN перезапустится, связь прервётся на несколько секунд.	Check all servers? The VPN will restart, the connection will drop for a few seconds.
+Запускаем проверку…	Starting the check…
+Подписки обновляются	Subscriptions are refreshing
+AdGuard Home не установлен	AdGuard Home is not installed
+Выключена	Off
+Включена, но ещё не работает	On but not working yet
+Включена, TTL	On, TTL
+Каждый день в	Every day at
+На роутере сейчас	Router time is
+. Интернет пропадёт примерно на минуту.	. The internet will be gone for about a minute.
+Поддержка дисков не установлена	Drive support is not installed
+Диск не подключён или извлечён	The drive is not mounted or was ejected
+Диск не вставлен	No drive plugged in
+свободно	free
+, только чтение	, read only
+Извлечь	Eject
+Диск можно вынимать	You can unplug the drive
+Новый пароль, пусто = не менять	New password, empty = keep
+Адрес \\	Address \\
+\usb, на Mac и Linux smb://	\usb, on Mac and Linux smb://
+/usb. Логин usb. Диски FAT32, NTFS и exFAT.	/usb. Login usb. FAT32, NTFS and exFAT drives.
+Диск только для чтения: Windows на нём в гибернации или файлы повреждены. Полностью выключите Windows или проверьте диск на компьютере.	The drive is read only: Windows on it is hibernated or the files are damaged. Shut Windows down completely or check the drive on a computer.
+Не удалось загрузить список	Could not load the list
+неизвестна	unknown
+Есть версия	New version:
+. Обновляются страница и её службы, настройки сохраняются.	. The page and its services are updated, settings are kept.
+Пров	Check
+Не выключайте роутер.	Do not turn off the router.
+Обновлено до	Updated to
+Для неё нужен установщик с компьютера.	It needs the installer on a computer.
+Установлена последняя версия.	The latest version is installed.
+Обновить страницу и службы? Интернет не пропадёт, VPN может прерваться на несколько секунд. Не выключайте роутер, это около минуты.	Update the page and services? The internet will stay on, the VPN may drop for a few seconds. Do not turn off the router, it takes about a minute.
+Внутренняя память	Internal memory
+Флешка	Drive
+Другие файлы	Other files
+другие файлы,	other files,
+, не подключена	, not mounted
+Действия: флешка	Actions: drive
+Форматировать…	Format…
+, разделов:	, partitions:
+Сотрутся все файлы	All files will be erased
+во всех разделах	on all partitions
+и программы:	and programs:
+. Возможно, на ней стоит Entware с вашими пакетами	. Entware with your packages may be on it
+блокировка рекламы	ad blocking
+USB-диски	USB drives
+общий доступ, NTFS и exFAT	sharing, NTFS and exFAT
+пакеты для Linux	Linux packages
+Реклама снова появится. Настройки и статистика AdGuard сотрутся, список сайтов-исключений останется.	Ads will be back. AdGuard settings and statistics will be erased, the list of exceptions will stay.
+Общий доступ пропадёт, диски NTFS и exFAT перестанут открываться. Файлы на диске останутся.	Sharing will stop, NTFS and exFAT drives will no longer open. Files on the drive will stay.
+Удалятся все пакеты Entware, их настройки и файлы в /opt.	All Entware packages, their settings and files in /opt will be deleted.
+Подписки и серверы останутся.	Subscriptions and servers will stay.
+роутер прислал неполный ответ	the router sent an incomplete reply
+внутренняя память	internal memory
+флешка не подключена	drive not mounted
+флешка	drive
+Форматируем флешку	Formatting the drive
+Ставим	Installing
+, скачано	, downloaded
+Удаляем	Deleting
+Переносим	Moving
+Не вынимайте флешку и не выключайте роутер.	Do not unplug the drive or turn off the router.
+Не установлено:	Not installed:
+Не отформатировано:	Not formatted:
+Не удалено:	Not deleted:
+Не перенесено:	Not moved:
+неизвестная ошибка	unknown error
+Установлено.	Installed.
+Флешка отформатирована.	The drive is formatted.
+Удалено.	Deleted.
+Перенесено.	Moved.
+Установить во внутреннюю память	Install to the internal memory
+Установить	Install
+? Роутер скачает	? The router will download
+с GitHub.	from GitHub.
+Установить на флешку	Install to drive
+на флешку	to drive
+Перенести во внутреннюю память	Move to the internal memory
+Перенести на флешку	Move to drive
+(нужно	(needs
+Перенести	Move
+? На это время программа остановится.	? The program will stop meanwhile.
+не установлено,	not installed,
+Поставьте его в «Дополнениях», карточка «Программы».	Install it in “Extras”, the “Programs” card.
+Нет флешки с Entware	No drive with Entware
+Свободно	Free:
+Стоит во внутренней памяти.	Kept in the internal memory.
+Стоит на флешке.	Kept on the drive.
+Вставьте флешку, на которую его ставили.	Plug in the drive it was installed on.
+Обновляем список	Refreshing the list
+Обновляем пакеты	Upgrading packages
+Не получилось, подробности ниже.	Failed, see the details below.
+и то, что ставилось только ради него?	and what was installed only for it?
+Своих пакетов пока нет	No packages of your own yet
+Поставить	Install
+Telnet открыт без пароля	Telnet is open without a password
+ADB открыт без пароля	ADB is open without a password
+Telnet под паролем	Telnet is behind a password
+Всё закрыто	Everything is closed
+Ссылка на подписку повреждена	The subscription link is damaged
+[router]
+Не удалось прочитать настройки сети	Could not read the network settings
+Доступ только из домашней сети	Access is allowed only from the home network
+Откройте страницу по адресу http://%:5080	Open the page at http://%:5080
+Пустой запрос	Empty request
+Слишком большой запрос	The request is too large
+Нужен POST-запрос	A POST request is required
+Войдите заново	Log in again
+Обновите страницу и повторите	Reload the page and try again
+Не удалось сохранить пароль	Could not save the password
+Слишком много попыток. Подождите минуту	Too many attempts. Wait a minute
+Заводская программа роутера сейчас не отвечает. Повторите через минуту	The router’s stock software is not responding. Try again in a minute
+Пароль не подошёл. Заводская программа сейчас не отвечает, поэтому подойдёт только тот пароль, с которым вы входили в прошлый раз	Wrong password. The stock software is not responding, so only the password you used last time will work
+Неверный MAC-адрес	Invalid MAC address
+Неверный номер	Invalid number
+SIM-карта не даёт записать номер	The SIM card does not allow storing the number
+SIM-карта не сохранила номер	The SIM card did not store the number
+Неверный режим сети	Invalid network mode
+Неверный список диапазонов	Invalid list of bands
+Диапазон B% не поддерживается	Band B% is not supported
+Выберите хотя бы один диапазон LTE	Select at least one LTE band
+Сначала снимите закрепление на соте	Remove the cell lock first
+Модем не принял настройку	The modem did not accept the setting
+Проверьте диапазон, PCI и частоту	Check the band, PCI and frequency
+PCI должен быть от 0 до 503	PCI must be from 0 to 503
+Этот диапазон не поддерживается	This band is not supported
+Для B% частота должна быть от % до % МГц	For B% the frequency must be from % to % MHz
+Модем не ответил, попробуйте ещё раз	The modem did not reply, try again
+Модем не принял диапазон	The modem did not accept the band
+Модем не сохранил закрепление	The modem did not save the lock
+Привязки к оператору нет	There is no carrier lock
+Модем не дал прочитать служебную память. Ничего не изменено	The modem did not let its service memory be read. Nothing was changed
+На этом роутере способ не подходит: в памяти модема уже стоит «без привязки»	This method does not suit this router: the modem memory already says “no lock”
+Не удалось сохранить копию. Ничего не изменено	Could not save a copy. Nothing was changed
+Запись не удалась, и вернуть прежнее значение не получилось. Не перезагружайте роутер. Копия: /data/webui/simlock.bak	The write failed and the old value could not be restored. Do not restart the router. The copy: /data/webui/simlock.bak
+Модем не принял запись. Прежнее значение на месте	The modem did not accept the write. The old value is in place
+Неверная настройка telnet	Invalid telnet setting
+Неверная настройка ADB	Invalid ADB setting
+Не удалось применить настройку	Could not apply the setting
+Программа b315ctl не установлена	The b315ctl program is not installed
+Раздел VPN не установлен	The VPN part is not installed
+Неверная настройка	Invalid setting
+Samba не установлена	Samba is not installed
+Пароль диска: от 4 символов	Drive password: at least 4 characters
+Слишком длинный пароль	The password is too long
+Задайте пароль диска	Set a drive password
+Неизвестное действие	Unknown action
+Флешка не найдена	Drive not found
+Эта программа работает только из внутренней памяти	This program works only from the internal memory
+Неизвестная программа	Unknown program
+Неизвестное место	Unknown location
+Дождитесь окончания обновления	Wait for the update to finish
+Дождитесь окончания переноса	Wait for the current operation to finish
+Дождитесь окончания установки пакета	Wait for the package installation to finish
+Неверное имя пакета	Invalid package name
+Это часть самой системы Entware	This is a part of Entware itself
+Сначала включите Entware	Turn Entware on first
+Дождитесь окончания предыдущей операции	Wait for the previous operation to finish
+Поиск: латиница и цифры	Search: Latin letters and digits
+Сначала обновите список пакетов	Refresh the package list first
+Диск не найден	Drive not found
+Диск занят, попробуйте ещё раз	The drive is busy, try again
+TTL: число от 1 до 255	TTL: a number from 1 to 255
+Неверная настройка TTL	Invalid TTL setting
+Не удалось обновить правила	Could not update the rules
+Неверная настройка фильтра	Invalid filter setting
+AdGuard Home не установлен	AdGuard Home is not installed
+Неверное имя сайта: %	Invalid site name: %
+Обновите страницу установщиком с компьютера	Update the page with the installer on a computer
+Обновление уже идёт	An update is already running
+Начинаем	Starting
+Неверный срок	Invalid interval
+Время в виде 04:30	The time must look like 04:30
+Неверная настройка перезагрузки	Invalid restart setting
+Не удалось отправить сигнал	Could not send the signal
+Неверная настройка SIP	Invalid SIP setting
+Не удалось переключить SIP	Could not switch SIP
+Адрес назначения: IP или подсеть, например 1.2.3.4 или 1.2.3.0/24	Destination: an IP or a subnet, for example 1.2.3.4 or 1.2.3.0/24
+Неверный протокол	Invalid protocol
+Порт от 1 до 65535 или диапазон, например 5000-5010	A port from 1 to 65535 or a range, for example 5000-5010
+Укажите устройство, адрес или порт, иначе интернет закроется для всех	Specify a device, an address or a port, otherwise the internet will be closed for everyone
+Внешний порт: от 1 до 65535 или диапазон, например 5000-5010	External port: from 1 to 65535 or a range, for example 5000-5010
+Адрес устройства должен быть из сети %.x	The device address must be from the network %.x
+Для диапазона портов внутренний порт не меняется	For a port range the internal port stays the same
+Внутренний порт должен быть один	The internal port must be a single one
+Неверный внутренний порт	Invalid internal port
+Неверное действие	Invalid action
+Откуда: IP или подсеть, например 1.2.3.4 или 1.2.3.0/24	From: an IP or a subnet, for example 1.2.3.4 or 1.2.3.0/24
+Укажите порт: открыть все сразу нельзя	Specify a port: you cannot open all of them at once
+Порт % служебный. Чтобы его открыть, укажите в поле «Откуда» адрес, с которого можно подключаться	Port % is a service port. To open it, enter in “From” the address allowed to connect
+Укажите адрес или порт: всё остальное и так закрыто	Specify an address or a port: everything else is closed anyway
+Неверный тип правила	Invalid rule type
+Можно создать не больше 32 правил	You can create no more than 32 rules
+Такое правило уже есть	This rule already exists
+Роутер не принял правило	The router did not accept the rule
+Правило не найдено	Rule not found
+Неверный IP-адрес	Invalid IP address
+Адрес должен быть от %.% до %.%	The address must be from %.% to %.%
+Этот адрес уже закреплён за другим устройством	This address is already reserved for another device
+Можно закрепить не больше 10 адресов	You can reserve no more than 10 addresses
+Не удалось сохранить	Could not save
+Неизвестная команда	Unknown command
+Раздел % не открылся для записи	Partition % could not be opened for writing
+Нужна модифицированная прошивка rust3028: на этом роутере нет веб-сервера на порту 5080	The modified rust3028 firmware is required: this router has no web server on port 5080
+Архив неполный	The archive is incomplete
+Повреждён %.sh	%.sh is damaged
+b315ctl не запускается на этом роутере	b315ctl does not run on this router
+Нет места в /data	No space in /data
+Не удалось записать страницу	Could not write the page
+Не хватило места для AdGuard	Not enough space for AdGuard
+Не хватило места для поддержки дисков	Not enough space for drive support
+Сначала обновите поддержку USB-дисков	Update USB drive support first
+Не хватило места для Entware	Not enough space for Entware
+На флешке мало места	Not enough space on the drive
+Во внутренней памяти мало места для обновления %	Not enough internal memory to update %
+Во внутренней памяти мало места	Not enough internal memory
+В памяти роутера мало места. Сначала установите поддержку USB-дисков	Not enough internal memory. Install USB drive support first
+Нужна USB-флешка (FAT32, exFAT или NTFS), вставленная в роутер, со свободными 100 МБ	A USB drive (FAT32, exFAT or NTFS) with 100 MB free must be plugged into the router
+Файл % повреждён при передаче	File % was damaged in transfer
+Копия заводских файлов не найдена, удалять нечего	The copy of the factory files was not found, nothing to remove
+Не удалось подключить Entware	Could not mount Entware
+Файл Entware на флешке повреждён. Удалите b315/entware.img и поставьте Entware заново	The Entware file on the drive is damaged. Delete b315/entware.img and install Entware again
+В файле Entware нет системы, поставьте её заново	There is no system in the Entware file, install it again
+Сервер Entware недоступен. Если оператор включил белые списки, включите VPN и повторите.	The Entware server is unavailable. If the carrier has turned on whitelists, turn on the VPN and try again.
+Entware не работает	Entware is not running
+Осталось меньше 8 МБ места. Удалите лишнее или перенесите Entware на флешку установщиком.	Less than 8 MB of space left. Delete something or move Entware to a USB drive.
+Флешка не найдена или только для чтения	The drive was not found or is read only
+Entware не установлен	Entware is not installed
+Не удалось открыть Entware на флешке. %	Could not open Entware on the drive. %
+Entware с пакетами занимает % МБ, во внутренней памяти столько нет	Entware with its packages takes % MB, there is not enough internal memory
+Не удалось перенести Entware	Could not move Entware
+Не удалось распаковать Entware	Could not unpack Entware
+С флешки на флешку сразу перенести нельзя, сначала перенесите во внутреннюю память	Moving from one drive to another is not possible, move it to the internal memory first
+На флешке уже есть другой Entware. Удалите с неё b315/entware.img и повторите	There is another Entware on the drive. Delete b315/entware.img from it and try again
+На флешке нужно 612 МБ свободного места	The drive needs 612 MB of free space
+Entware с пакетами не помещается на флешку	Entware with its packages does not fit on the drive
+Не удалось создать файл на флешке	Could not create a file on the drive
+Не удалось сохранить файл на флешке	Could not save the file on the drive
+% не установлен	% is not installed
+Мало места: нужно % МБ	Not enough space: % MB needed
+Не удалось скопировать %	Could not copy %
+Файл % изменён или повреждён	File % was changed or damaged
+Не удалось сохранить %	Could not save %
+Загрузка не сработала	The download failed
+Мало места: нужно % МБ, свободно % МБ	Not enough space: % MB needed, % MB free
+% уже установлен	% is already installed
+Уже установлено	Already installed
+Не удалось распаковать	Could not unpack
+Entware уже установлен	Entware is already installed
+Сначала обновите поддержку USB-дисков установщиком	Update USB drive support with the installer first
+VPN сейчас работает на %. Выключите VPN или выберите другую программу	The VPN is running on %. Turn the VPN off or choose another program
+Идёт проверка серверов, повторите через минуту	Servers are being checked, try again in a minute
+AdGuard Home не остановился, повторите	AdGuard Home did not stop, try again
+На флешке стоит: %. Сначала перенесите во внутреннюю память или удалите	Installed on the drive: %. Move it to the internal memory or delete it first
+Флешка занята, извлеките её и повторите	The drive is busy, eject it and try again
+Entware не остановился, повторите	Entware did not stop, try again
+Неизвестная флешка	Unknown drive
+Флешка защищена от записи	The drive is write protected
+Такой диск не поддерживается, отформатируйте его на компьютере	This drive is not supported, format it on a computer
+Флешка занята. Выньте её, вставьте снова и повторите	The drive is busy. Unplug it, plug it in again and retry
+Форматирование прервалось, повторите	Formatting was interrupted, try again
+Флешка отформатирована, но не подключилась. Выньте её и вставьте снова	The drive is formatted but did not mount. Unplug it and plug it in again
+Проверяем обновления	Checking for updates
+Проверка обновлений не сработала	The update check failed
+Дождитесь окончания переноса программ	Wait until the programs are moved
+Для обновления нужно 22 МБ свободной внутренней памяти	The update needs 22 MB of free internal memory
+Скачиваем обновление	Downloading the update
+Архив не распаковался. Ничего не изменено	The archive could not be unpacked. Nothing was changed
+Не хватило места для обновления	Not enough space for the update
+Устанавливаем версию %	Installing version %
+Новая версия не заработала	The new version did not work
+Установка прервалась	The installation was interrupted
+Возвращаем прежнюю версию	Restoring the previous version
+%. Возвращена прежняя версия %	%. The previous version % has been restored
+%, и прежняя версия не вернулась. Запустите установщик с компьютера	%, and the previous version could not be restored. Run the installer on a computer
+Файл ядра на флешке изменён, запуск запрещён	The program file on the drive was changed, it will not be started
+Команда должна начинаться с AT, только латиница, до 400 знаков	A command must start with AT, Latin letters only, up to 400 characters
+Модем не ответил за	The modem did not reply in
+с	s
+Флешка меньше 64 МБ	The drive is smaller than 64 MB
+Диск больше 2 ТБ: отформатируйте его на компьютере	The drive is larger than 2 TB: format it on a computer
+Флешка слишком маленькая для FAT32	The drive is too small for FAT32
+ERR Флешка занята. Выньте её, вставьте снова и повторите	ERR The drive is busy. Unplug it, plug it in again and retry
+ERR Флешка не открылась	ERR The drive could not be opened
+Ошибка записи: флешка неисправна или защищена от записи	Write error: the drive is faulty or write protected
+глушилок	глушилок
+ОБХОД	ОБХОД
+( БС )	( БС )
+это не ссылка	this is not a link
+неизвестный вид ссылки: %	unknown link type: %
+ссылка повреждена	the link is damaged
+ссылка vmess повреждена	the vmess link is damaged
+ss с плагином не поддерживается	ss with a plugin is not supported
+ссылка ss повреждена	the ss link is damaged
+Не удалось сохранить настройки	Could not save the settings
+VPN не работает	The VPN is not working
+сайт ответил ошибкой %	the site replied with error %
+Скачивать через VPN пока не через что: сначала добавьте сервер или другую подписку без этой галочки	There is nothing to download through the VPN with yet: first add a server or another subscription without this option
+нет серверов	no servers
+sing-box не поддерживает эти серверы, выберите xray	sing-box does not support these servers, choose xray
+Данные HWID: только латиница, до 200 символов	HWID data: Latin letters only, up to 200 characters
+Название: до 40 символов	Name: up to 40 characters
+Подписка не найдена	Subscription not found
+Нужна ссылка на подписку: https://…	A subscription link is required: https://…
+Такая подписка уже добавлена	This subscription has already been added
+Больше включённых подписок и ссылок нет. Сначала выключите VPN	There are no other active subscriptions or links. Turn the VPN off first
+Неизвестное ядро	Unknown core
+Неверный список устройств	Invalid list of devices
+Такого сервера нет	There is no such server
+Сначала добавьте или включите подписку либо ссылку на сервер	First add or turn on a subscription or a server link
+Программа	Program
+не найдена. Вставьте флешку с папкой b315	was not found. Plug in the drive with the b315 folder
+Не удалось разобрать:	Could not parse:
+Ссылка на подписку повреждена	The subscription link is damaged
+В ссылке нет адреса сервера	There is no server address in the link
+Можно добавить не больше 50 ссылок	You can add no more than 50 links
+Новых ссылок нет	No new links
+Ссылка не найдена	Link not found
+Неверный запрос	Invalid request
+b315ctl state|set|add|edit|del|update|build ФАЙЛ|direct|core|shell|ping	b315ctl state|set|add|edit|del|update|build ФАЙЛ|direct|core|shell|ping
+USSD: только цифры, * и #, например *100#	USSD: only digits, * and #, for example *100#
+Оператор не ответил за 30 секунд	The carrier did not reply in 30 seconds
+Оператор не принял запрос. Проверьте код, а если карта новая или долго лежала, USSD может быть временно закрыт	The carrier rejected the request. Check the code; if the card is new or was unused for long, USSD may be temporarily closed
+Не удалось прочитать точки доступа	Could not read the access points
+Роутер не переключил точку доступа. Попробуйте ещё раз	The router did not switch the access point. Try again
+Точка доступа не найдена	Access point not found
+Эту точку доступа удалить нельзя	This access point cannot be deleted
+Она сейчас используется. Сначала выберите другую	It is in use now. Select another one first
+Точка доступа: латиница, цифры, точка и дефис	Access point: Latin letters, digits, dots and hyphens
+Название: латиница, до 20 символов	Name: Latin letters, up to 20 characters
+Логин и пароль: латиница, до 32 символов	Login and password: Latin letters, up to 32 characters
+Точка доступа с таким названием уже есть	An access point with this name already exists
+Неверная настройка антенны	Invalid antenna setting
+ответ %	reply %
+Не удалось создать файл	Could not create the file
+файл больше ожидаемого	the file is larger than expected
+Не хватило места	Not enough space
+Файл повреждён при загрузке. Ничего не установлено	The file was damaged in download. Nothing was installed
+адрес не найден	address not found
+чужой сертификат	wrong certificate
+не отвечает	no response
+соединение закрыто	connection closed
+Адрес сайта вида example.com	A site address like example.com
+заводская программа роутера не отвечает	the router’s stock software is not responding
+заводская страница ответила непонятно (код %)	the stock page gave an unclear reply (code %)
+Пароль заводской страницы не подошёл	The stock page password is wrong
+На заводской странице уже кто-то вошёл. Выйдите из неё и повторите	Someone is already logged in to the stock page. Log out there and try again
+Слишком много попыток входа. Подождите минуту	Too many login attempts. Wait a minute
+Модем занят, повторите через несколько секунд	The modem is busy, try again in a few seconds
+Роутер вернул ошибку %	The router returned error %
+Введите пароль заводской страницы	Enter the stock page password
+Не удалось прочитать сообщения	Could not read the messages
+Отчёт: доставлено	Report: delivered
+Отчёт: не доставлено	Report: not delivered
+Текст: от 1 до 600 знаков	Text: from 1 to 600 characters
+Сообщение не отправлено. Проверьте номер и баланс	The message was not sent. Check the number and the balance
+Роутер не подтвердил отправку. Проверьте папку «Отправленные»	The router did not confirm sending. Check the “Sent” folder
+Сообщение не найдено	Message not found
+Подпись обновления не подошла. Ничего не изменено	The update signature is wrong. Nothing was changed
+GitHub недоступен. Если у оператора белый список, включите VPN и повторите	GitHub is unavailable. If the carrier uses a whitelist, turn on the VPN and try again
+Описание обновления повреждено	The update description is damaged
+Уже установлена последняя версия	The latest version is already installed
+Для этого обновления нужен установщик с компьютера	This update needs the installer on a computer
+Файл обновления повреждён при загрузке. Ничего не изменено	The update file was damaged in download. Nothing was changed
+это файл AmneziaWG, он пока не поддерживается, нужен обычный WireGuard	this is an AmneziaWG file, it is not supported yet, a regular WireGuard one is needed
+в файле нет раздела [Peer]	there is no [Peer] section in the file
+этот туннель не для всего интернета, в AllowedIPs нужно 0.0.0.0/0	this tunnel is not for the whole internet, AllowedIPs must contain 0.0.0.0/0
+в файле нет адреса сервера (Endpoint)	there is no server address (Endpoint) in the file
+в ссылке нет ключа	there is no key in the link
+неверный закрытый ключ (PrivateKey)	invalid private key (PrivateKey)
+неверный адрес сервера, нужен вид адрес:порт	invalid server address, it must look like address:port
+неверный ключ сервера (PublicKey)	invalid server key (PublicKey)
+неверный PresharedKey	invalid PresharedKey
+нет адреса IPv4 в туннеле (Address)	no IPv4 address in the tunnel (Address)
+неверный параметр reserved	invalid reserved parameter
+Программа % не найдена. Вставьте флешку с папкой b315	Program % was not found. Plug in the drive with the b315 folder
+Модем не ответил за % с	The modem did not reply in % s
+[setup]
+Страница управления: модем, SMS, AT-команды, сеть, файрвол, TTL, доступ	Control page: modem, SMS, AT commands, network, firewall, TTL, access
+Блокировка рекламы AdGuard Home	AdGuard Home ad blocking
+Общий доступ к USB-диску, NTFS и exFAT	USB drive sharing, NTFS and exFAT
+Entware: дополнительные программы	Entware: extra programs
+VPN: xray (рекомендуется)	VPN: xray (recommended)
+(д/н):	(y/n):
+д	д
+да	да
+Нажмите Enter, чтобы закрыть.	Press Enter to close.
+адрес роутера	router address
+части через запятую: base,agh,usb,entware,xray,sing-box; без вопросов	parts separated by commas: base,agh,usb,entware,xray,sing-box; no questions asked
+удалить всё и вернуть заводские файлы; без вопросов	remove everything and restore the factory files; no questions asked
+куда ставить Entware и VPN: int (внутренняя память) или usb (флешка); по умолчанию выбирается сама	where to put Entware and VPN: int (internal memory) or usb (USB drive); chosen automatically by default
+пароль telnet, если он включён	telnet password, if it is on
+Неизвестное место, нужно int или usb	Unknown location, use int or usb
+B315 Toolbox % — установка на Huawei B315s-22	B315 Toolbox %: setup for Huawei B315s-22
+Пароль страницы управления:	Control page password:
+Не удалось войти в роутер	Could not log in to the router
+Прошивка записана, но telnet не открылся. Перезагрузите роутер и запустите программу снова	The firmware is written, but telnet did not open. Restart the router and run the program again
+Нет связи с роутером	No connection to the router
+Не удалось передать файлы	Could not transfer the files
+Нужна модифицированная	The modified
+Запустите программу ещё раз, чтобы поставить B315 Toolbox.	Run the program again to install B315 Toolbox.
+Роутер не подходит	The router is not suitable
+Модель роутера: %. Программа проверена только на B315s-22.	Router model: %. The program was tested only on B315s-22.
+Продолжить на свой страх и риск?	Continue at your own risk?
+Роутер: %. Установлено: %	Router: %. Installed: %
+ничего	nothing
+Неизвестная часть	Unknown part
+1  Установить или обновить всё\n2  Выбрать части\n3  Удалить и вернуть заводские файлы\n0  Выход	1  Install or update everything\n2  Choose parts\n3  Remove and restore the factory files\n0  Exit
+Выберите:	Choose:
+Удалить всё, что поставила программа?	Remove everything the program has installed?
+B315 Toolbox уже стоит, но telnet закрыт. Включите его в разделе «Доступ» на http://%:5080 и запустите программу снова.	B315 Toolbox is already installed, but telnet is closed. Turn it on in the “Access” section at http://%:5080 and run the program again.
+Роутер % не отвечает (%). Проверьте, что компьютер подключён к нему.	Router % is not responding (%). Check that the computer is connected to it.
+Роутер работает на заводской прошивке или telnet в нём закрыт.	The router runs the stock firmware, or its telnet is closed.
+Подготовка роутера возможна только с вопросами: запустите программу без параметров.	The router can be prepared only interactively: run the program without parameters.
+Программа может записать модифицированную прошивку через обычное обновление, без вскрытия корпуса.	The program can write the modified firmware through a regular update, without opening the case.
+Подготовить роутер?	Prepare the router?
+Подготовка не выполнена	The preparation failed
+Не установлено: %	Not installed: %
+файлы	files
+Распаковка, это может занять несколько минут	Unpacking, this may take a few minutes
+Готово	Done
+Не удалось завершить установку	Could not finish the installation
+Откройте % и войдите с паролем от заводской страницы роутера. Дополнения и VPN включаются там же.	Open % and log in with the password of the router’s stock page. Extras and the VPN are turned on there too.
+Telnet пока открыт для всех в домашней сети: закройте его или поставьте пароль в разделе «Доступ».	Telnet is still open to everyone in the home network: close it or set a password in the “Access” section.
+роутер не нашёл место для программы	the router found no place for the program
+программа	program
+Место: %	Location: %
+Стереть и настройки страницы: пароль, правила, подписки VPN?	Also erase the page settings: password, rules, VPN subscriptions?
+Не удалось удалить	Could not remove
+Удалено. Выключите и включите роутер. Папку b315 на флешке можно стереть вручную.	Removed. Turn the router off and on. You can delete the b315 folder on the drive by hand.
+Внутренняя память	Internal memory
+Флешка	USB drive
+% ГБ	% GB
+% МБ	% MB
+%: свободно %, нужно %	%: % free, % needed
+флешка не найдена, для неё нужна часть «Общий доступ к USB-диску»	the drive was not found, it requires the “USB drive sharing” part
+флешка не найдена	the drive was not found
+не хватает места.	not enough space.
+Куда поставить %?	Where to put %?
+, займёт	, takes
+, стоит сейчас	, it is here now
+, будет перенесено	, will be moved
+%  %: свободно %%	%  %: % free%
+Выберите (Enter = %):	Choose (Enter = %):
+%: ставим сюда: %, свободно %. Не подходит %.	%: putting it here: %, % free. Not suitable: %.
+(рекомендуется)	(recommended)
+пароль не подошёл	wrong password
+роутер не ответил вовремя	the router did not reply in time
+файл передан с ошибкой	the file was transferred with an error
+не удалось начать передачу: %	could not start the transfer: %
+передача прервалась: %	the transfer was interrupted: %
+%: передано	%: transferred
+версия прошивки % незнакома	firmware version % is unknown
+прошивку % нельзя сменить через заводскую страницу, нужен другой способ (см. тему B315 на 4PDA)	firmware % cannot be changed through the stock page, another method is needed (see the B315 topic on 4PDA)
+для версии оператора .% нет переходной прошивки (есть .143, .983 и .1096)	there is no transition firmware for the carrier version .% (only .143, .983 and .1096)
+в папке % нет файла % (или он повреждён)	folder % does not contain the file % (or it is damaged)
+заводская страница ответила непонятно	the stock page gave an unclear reply
+слишком много попыток входа, подождите минуту	too many login attempts, wait a minute
+на заводской странице уже кто-то вошёл, выйдите из неё	someone is already logged in to the stock page, log out there
+роутер вернул ошибку %	the router returned error %
+нет ключа для загрузки, повторите вход	there is no upload key, log in again
+заводская страница не приняла файл, прошивка роутера не изменилась	the stock page did not accept the file, the router’s firmware has not changed
+передача: %%%	transfer: %%%
+Роутер записывает прошивку. Не выключайте его и не закрывайте программу, это займёт до 10 минут.	The router is writing the firmware. Do not turn it off or close the program, it takes up to 10 minutes.
+Если компьютер подключён по Wi-Fi, после перезагрузки подключитесь к роутеру снова.	If the computer is connected over Wi-Fi, join the router’s network again after it restarts.
+роутер отклонил прошивку и остался на прежней	the router rejected the firmware and kept the old one
+роутер не перезагрузился за отведённое время. Не выключайте его ещё 10 минут, затем запустите программу снова	the router did not restart in the allotted time. Do not turn it off for another 10 minutes, then run the program again
+Пароль заводской страницы (http://192.168.8.1, логин admin):	Password of the stock page (http://192.168.8.1, login admin):
+Пароль не подошёл.	Wrong password.
+Роутер: %, прошивка %	Router: %, firmware %
+модель % не поддерживается, только B315s-22	model % is not supported, only B315s-22
+Будут записаны по очереди:	These will be written in turn:
+Прошивка роутера изменится, гарантия пропадёт. Если во время записи отключится питание, роутер может перестать загружаться.	The router’s firmware will change and the warranty will be void. If the power fails during writing, the router may stop booting.
+Этот способ собран по инструкциям с 4PDA и ещё не проверен автором программы на заводском роутере.	This method is based on 4PDA instructions and has not yet been tested by the author on a stock router.
+Напишите ДА, чтобы продолжить:	Type YES to continue:
+ДА	YES
+отменено, роутер не изменён	cancelled, the router has not been changed
+Шаг % из %: %	Step % of %: %

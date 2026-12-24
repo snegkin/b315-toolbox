@@ -31,11 +31,11 @@ const up = "/online/b315up"
 type part struct{ id, title, file string }
 
 var parts = []part{
-	{"base", "Страница управления: модем, SMS, AT-команды, сеть, файрвол, TTL, доступ", ""},
-	{"agh", "Блокировка рекламы AdGuard Home", "agh.tgz"},
-	{"usb", "Общий доступ к USB-диску, NTFS и exFAT", "usb.tgz"},
-	{"entware", "Entware: дополнительные программы", "entware.tgz"},
-	{"xray", "VPN: xray (рекомендуется)", "xray.gz"},
+	{"base", T("Страница управления: модем, SMS, AT-команды, сеть, файрвол, TTL, доступ"), ""},
+	{"agh", T("Блокировка рекламы AdGuard Home"), "agh.tgz"},
+	{"usb", T("Общий доступ к USB-диску, NTFS и exFAT"), "usb.tgz"},
+	{"entware", T("Entware: дополнительные программы"), "entware.tgz"},
+	{"xray", T("VPN: xray (рекомендуется)"), "xray.gz"},
 	{"sing-box", "VPN: sing-box", "sing-box.gz"},
 }
 
@@ -51,7 +51,7 @@ func ask(q string) string {
 }
 
 func yes(q string) bool {
-	a := strings.ToLower(ask(q + " (д/н): "))
+	a := strings.ToLower(ask(q + T(" (д/н): ")))
 	return a == "д" || a == "да" || a == "y" || a == "yes"
 }
 
@@ -59,7 +59,7 @@ var auto bool
 
 func finish(code int) {
 	if !auto {
-		ask("\nНажмите Enter, чтобы закрыть. ")
+		ask(T("\nНажмите Enter, чтобы закрыть. "))
 	}
 	os.Exit(code)
 }
@@ -83,61 +83,62 @@ func filesDir() string {
 }
 
 func main() {
-	host := flag.String("host", "192.168.8.1", "адрес роутера")
-	sel := flag.String("parts", "", "части через запятую: base,agh,usb,entware,xray,sing-box; без вопросов")
-	del := flag.Bool("remove", false, "удалить всё и вернуть заводские файлы; без вопросов")
-	where = flag.String("place", "", "куда ставить Entware и VPN: int (внутренняя память) или usb (флешка); по умолчанию выбирается сама")
-	pw := flag.String("pass", "", "пароль telnet, если он включён")
+	host := flag.String("host", "192.168.8.1", T("адрес роутера"))
+	sel := flag.String("parts", "", T("части через запятую: base,agh,usb,entware,xray,sing-box; без вопросов"))
+	del := flag.Bool("remove", false, T("удалить всё и вернуть заводские файлы; без вопросов"))
+	where = flag.String("place", "", T("куда ставить Entware и VPN: int (внутренняя память) или usb (флешка); по умолчанию выбирается сама"))
+	pw := flag.String("pass", "", T("пароль telnet, если он включён"))
+	flag.String("lang", "", "ru / en")
 	flag.Parse()
 	auto = *sel != "" || *del
 	if *where != "" && *where != "int" && *where != "usb" {
-		must(errors.New(*where), "Неизвестное место, нужно int или usb")
+		must(errors.New(*where), T("Неизвестное место, нужно int или usb"))
 	}
-	fmt.Printf("B315 Toolbox %s — установка на Huawei B315s-22\n\n", version)
+	say("B315 Toolbox %s — установка на Huawei B315s-22\n\n", version)
 
 	tries := 0
 	login := func() string {
 		if tries++; *pw != "" && tries == 1 {
 			return *pw
 		}
-		return ask("Пароль страницы управления: ")
+		return ask(T("Пароль страницы управления: "))
 	}
 	r, err := connect(*host, login)
 	if errors.Is(err, errAuth) {
-		must(err, "Не удалось войти в роутер")
+		must(err, T("Не удалось войти в роутер"))
 	}
 	if err != nil {
 		offerUnlock(*host, err)
 		r, err = connect(*host, login)
-		must(err, "Прошивка записана, но telnet не открылся. Перезагрузите роутер и запустите программу снова")
+		must(err, T("Прошивка записана, но telnet не открылся. Перезагрузите роутер и запустите программу снова"))
 	}
 	_, err = r.run("/system/bin/busybox mkdir -p "+up+"; /system/bin/busybox chmod 700 "+up, 10*time.Second)
-	must(err, "Нет связи с роутером")
+	must(err, T("Нет связи с роутером"))
 	_, err = r.send(bytes.NewReader(script), int64(len(script)), up+"/install.sh", "")
-	must(err, "Не удалось передать файлы")
+	must(err, T("Не удалось передать файлы"))
 	info, err := r.step("check", 30*time.Second)
-	if err != nil && strings.Contains(err.Error(), "Нужна модифицированная") && !auto {
+	if err != nil && strings.Contains(err.Error(), T("Нужна модифицированная")) && !auto {
 		// прошивка уже открыта, не хватает только модифицированной страницы
 		offerUnlock(*host, err)
-		fmt.Println("Запустите программу ещё раз, чтобы поставить B315 Toolbox.")
+		say("Запустите программу ещё раз, чтобы поставить B315 Toolbox.\n")
 		finish(0)
 	}
 	if err != nil {
 		r.run("/system/bin/busybox rm -rf "+up, 10*time.Second)
 	}
-	must(err, "Роутер не подходит")
+	must(err, T("Роутер не подходит"))
 	v := map[string]string{}
 	for _, l := range strings.Split(info, "\n") {
 		k, x, _ := strings.Cut(strings.TrimSpace(l), " ")
 		v[k] = x
 	}
 	if !strings.Contains(v["MODEL"], "B315") {
-		fmt.Printf("Модель роутера: %q. Программа проверена только на B315s-22.\n", v["MODEL"])
-		if auto || !yes("Продолжить на свой страх и риск?") {
+		say("Модель роутера: %q. Программа проверена только на B315s-22.\n", v["MODEL"])
+		if auto || !yes(T("Продолжить на свой страх и риск?")) {
 			finish(1)
 		}
 	}
-	fmt.Printf("Роутер: %s. Установлено: %s\n", v["MODEL"], strings.TrimSpace(or(v["VER"], "ничего")+" "+v["HAVE"]))
+	say("Роутер: %s. Установлено: %s\n", v["MODEL"], strings.TrimSpace(or(v["VER"], T("ничего"))+" "+v["HAVE"]))
 
 	todo := map[string]bool{}
 	if *del {
@@ -151,13 +152,13 @@ func main() {
 				known = known || p.id == x
 			}
 			if !known {
-				must(errors.New(x), "Неизвестная часть")
+				must(errors.New(x), T("Неизвестная часть"))
 			}
 			todo[x] = true
 		}
 	} else {
-		fmt.Println("\n1  Установить или обновить всё\n2  Выбрать части\n3  Удалить и вернуть заводские файлы\n0  Выход")
-		switch ask("Выберите: ") {
+		say("\n1  Установить или обновить всё\n2  Выбрать части\n3  Удалить и вернуть заводские файлы\n0  Выход\n")
+		switch ask(T("Выберите: ")) {
 		case "1":
 			for _, p := range parts {
 				todo[p.id] = true
@@ -168,7 +169,7 @@ func main() {
 				todo[p.id] = yes(p.title)
 			}
 		case "3":
-			if yes("Удалить всё, что поставила программа?") {
+			if yes(T("Удалить всё, что поставила программа?")) {
 				remove(r)
 			}
 			return
@@ -195,26 +196,26 @@ func offerUnlock(host string, why error) {
 		b, _ := io.ReadAll(io.LimitReader(x.Body, 4096))
 		x.Body.Close()
 		if strings.Contains(string(b), `"setup"`) {
-			fmt.Printf("B315 Toolbox уже стоит, но telnet закрыт. Включите его в разделе «Доступ» на http://%s:5080 и запустите программу снова.\n", host)
+			say("B315 Toolbox уже стоит, но telnet закрыт. Включите его в разделе «Доступ» на http://%s:5080 и запустите программу снова.\n", host)
 			finish(1)
 		}
 	}
 	x, err := c.Get("http://" + host + "/api/webserver/SesTokInfo")
 	if err != nil {
-		fmt.Printf("Роутер %s не отвечает (%v). Проверьте, что компьютер подключён к нему.\n", host, why)
+		say("Роутер %s не отвечает (%v). Проверьте, что компьютер подключён к нему.\n", host, why)
 		finish(1)
 	}
 	x.Body.Close()
-	fmt.Println("Роутер работает на заводской прошивке или telnet в нём закрыт.")
+	say("Роутер работает на заводской прошивке или telnet в нём закрыт.\n")
 	if auto {
-		fmt.Println("Подготовка роутера возможна только с вопросами: запустите программу без параметров.")
+		say("Подготовка роутера возможна только с вопросами: запустите программу без параметров.\n")
 		finish(1)
 	}
-	fmt.Println("Программа может записать модифицированную прошивку через обычное обновление, без вскрытия корпуса.")
-	if !yes("Подготовить роутер?") {
+	say("Программа может записать модифицированную прошивку через обычное обновление, без вскрытия корпуса.\n")
+	if !yes(T("Подготовить роутер?")) {
 		finish(1)
 	}
-	must(unlock(host), "Подготовка не выполнена")
+	must(unlock(host), T("Подготовка не выполнена"))
 }
 
 func or(a, b string) string {
@@ -239,12 +240,12 @@ func install(r *router, todo map[string]bool) {
 		var err error
 		if c := plan[p.id]; placed(p.id) && c.err != nil {
 			bad++
-			fmt.Printf("  Не установлено: %v\n", c.err)
+			say("  Не установлено: %v\n", c.err)
 			continue
 		}
 		switch p.id {
 		case "base":
-			if _, err = r.send(bytes.NewReader(base), int64(len(base)), up+"/base.tgz", "файлы"); err == nil {
+			if _, err = r.send(bytes.NewReader(base), int64(len(base)), up+"/base.tgz", T("файлы")); err == nil {
 				_, err = r.run("cd "+up+" && /system/bin/busybox gzip -dc base.tgz | /system/bin/busybox tar x -f - ; cd /", time.Minute)
 			}
 			if err == nil {
@@ -254,11 +255,11 @@ func install(r *router, todo map[string]bool) {
 			var f *os.File
 			if f, err = os.Open(filepath.Join(filesDir(), p.file)); err == nil {
 				st, _ := f.Stat()
-				if _, err = r.send(f, st.Size(), up+"/"+p.file, "файлы"); err == nil {
+				if _, err = r.send(f, st.Size(), up+"/"+p.file, T("файлы")); err == nil {
 					t := 3 * time.Minute
 					cmd := p.id
 					if p.id == "entware" {
-						fmt.Println("  Распаковка, это может занять несколько минут")
+						say("  Распаковка, это может занять несколько минут\n")
 						t = 15 * time.Minute
 						cmd += " " + plan[p.id].at
 					}
@@ -272,20 +273,20 @@ func install(r *router, todo map[string]bool) {
 		}
 		if err != nil {
 			bad++
-			fmt.Printf("  Не установлено: %v\n", err)
+			say("  Не установлено: %v\n", err)
 			if noBase = p.id == "base"; noBase {
 				break
 			}
 			continue
 		}
-		fmt.Println("  Готово")
+		say("  Готово\n")
 	}
 	s, err := r.step("finish", 2*time.Minute)
-	must(err, "Не удалось завершить установку")
+	must(err, T("Не удалось завершить установку"))
 	for _, l := range strings.Split(s, "\n") {
 		if u, ok := strings.CutPrefix(strings.TrimSpace(l), "URL "); ok && !noBase {
-			fmt.Printf("\nОткройте %s и войдите с паролем от заводской страницы роутера. Дополнения и VPN включаются там же.\n", u)
-			fmt.Println("Telnet пока открыт для всех в домашней сети: закройте его или поставьте пароль в разделе «Доступ».")
+			say("\nОткройте %s и войдите с паролем от заводской страницы роутера. Дополнения и VPN включаются там же.\n", u)
+			say("Telnet пока открыт для всех в домашней сети: закройте его или поставьте пароль в разделе «Доступ».\n")
 		}
 	}
 	if bad > 0 {
@@ -316,9 +317,9 @@ func core(r *router, p part, c choice) error {
 	_, d, _ := strings.Cut(s, "DIR ")
 	d = strings.TrimSpace(strings.Split(d, "\n")[0])
 	if d == "" || strings.ContainsAny(d, "'\" ") {
-		return errors.New("роутер не нашёл место для программы")
+		return errors.New(T("роутер не нашёл место для программы"))
 	}
-	sum, err := r.send(bytes.NewReader(b), int64(len(b)), d+"/"+p.id+".new", "программа")
+	sum, err := r.send(bytes.NewReader(b), int64(len(b)), d+"/"+p.id+".new", T("программа"))
 	if err != nil {
 		return err
 	}
@@ -328,18 +329,18 @@ func core(r *router, p part, c choice) error {
 	}
 	_, err = r.step(fmt.Sprintf("core %s '%s' %s%s", p.id, d, sum, move), 3*time.Minute)
 	if err == nil {
-		fmt.Println("  Место:", d)
+		say("  Место: %s\n", d)
 	}
 	return err
 }
 
 func remove(r *router) {
 	all := ""
-	if !auto && yes("Стереть и настройки страницы: пароль, правила, подписки VPN?") {
+	if !auto && yes(T("Стереть и настройки страницы: пароль, правила, подписки VPN?")) {
 		all = " all"
 	}
 	_, err := r.step("remove"+all, 2*time.Minute)
-	must(err, "Не удалось удалить")
-	fmt.Println("Удалено. Выключите и включите роутер. Папку b315 на флешке можно стереть вручную.")
+	must(err, T("Не удалось удалить"))
+	say("Удалено. Выключите и включите роутер. Папку b315 на флешке можно стереть вручную.\n")
 	finish(0)
 }
