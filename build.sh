@@ -31,7 +31,7 @@ if [ $PUBLISH = 1 ]; then # всё, что может помешать, пров
   [ -z "$(git tag -l "v$V")" ] || die "версия $V уже выпущена"
 fi
 
-KEY=${B315_UPDATE_KEY:-$HOME/.config/b315-toolbox/update.key}   # подпись обновлений, в git не класть
+KEY=${B315_UPDATE_KEY:-private/update.key}   # подпись обновлений; папка private не в git
 MIN=1.4.4   # с версий старше кнопкой не обновиться. Поднять, если нужны новые файлы из vendor
 sign_update() { # описание обновления и подпись
   python3 - "$V" "$MIN" "$1" <<'PY'
