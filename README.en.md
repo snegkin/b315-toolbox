@@ -137,7 +137,7 @@ Flash memory does not replace RAM: you can install both xray and sing-box, but o
 
 Windows may warn about an unknown publisher: the program is not signed.
 
-The installer window opens in Edge or Chrome, but it works only on your computer and needs no internet. On Linux, `-gui` opens the same window. For questions in the console instead of the window on Windows: `b315-setup.exe -gui=false`.
+The installer window opens in Edge, Chrome or another browser, but it works only on your computer and needs no internet. On Linux, `-gui` opens the same window. For a menu in the console instead of the window on Windows: `b315-setup.exe -gui=false`. If there is no suitable browser, the menu with checkboxes appears in the console by itself.
 
 The installer uses the language of the system; to choose it yourself, add `-lang en` or `-lang ru`.
 

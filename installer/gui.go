@@ -9,6 +9,7 @@ import (
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"io"
@@ -391,30 +392,32 @@ func runGUI(host, pass string) error {
 	if err := openWindow(w.url()); err != nil {
 		return err
 	}
-	say("Установщик открыт в отдельном окне. Если его не видно, откройте в браузере:\n%s\n", w.url())
-	win = w
-	hideConsole()
-	w.probe(host)
+	say("Установщик открывается в отдельном окне. Если его не видно, откройте в браузере:\n%s\n", w.url())
 	again := false
 	for start := time.Now(); ; {
 		select {
 		case <-w.quit:
 			return nil
-		case <-time.After(time.Second):
+		case <-time.After(300 * time.Millisecond):
 		}
 		w.mu.Lock()
 		first := w.seen.IsZero()
 		w.mu.Unlock()
 		switch {
 		case !first:
+			if win == nil { // страница ответила, теперь консоль не нужна
+				win = w
+				hideConsole()
+				w.probe(host)
+			}
 			if w.away(15 * time.Second) {
 				return nil
 			}
 		case !again && time.Since(start) > 20*time.Second: // Edge не показал страницу: пробуем обычный браузер
 			again = true
 			openBrowser(w.url())
-		case time.Since(start) > 3*time.Minute:
-			return nil
+		case time.Since(start) > time.Minute:
+			return errors.New(T("браузер не показал страницу"))
 		}
 	}
 }

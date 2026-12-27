@@ -1159,8 +1159,10 @@ Telnet пока открыт для всех в домашней сети: за�
 Шаг % из %: %	Step % of %: %
 Ошибка в программе: %	Program error: %
 Ищу роутер %…	Looking for the router %…
-Установщик открыт в отдельном окне. Если его не видно, откройте в браузере:\n%	The installer is open in a separate window. If you do not see it, open this in a browser:\n%
+Установщик открывается в отдельном окне. Если его не видно, откройте в браузере:\n%	The installer is opening in a separate window. If you do not see it, open this in a browser:\n%
 окно с галочками вместо вопросов в консоли; -gui=false выключает	a window with checkboxes instead of questions in the console; -gui=false turns it off
+браузер не показал страницу	the browser did not show the page
+не найден подходящий браузер	no suitable browser found
 Окно не открылось (%), продолжаем здесь.	The window did not open (%), continuing here.
 Установить выбранное	Install selected
 Удалить всё и вернуть заводские файлы	Remove everything and restore the factory files

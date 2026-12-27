@@ -1,27 +1,19 @@
 package main
 
-// Меню с галочками в терминале. Без библиотек: режим клавиатуры переключает stty,
-// нет его (Windows) или это не терминал: остаются обычные вопросы.
+// Меню с галочками в терминале. Без библиотек: режим клавиатуры переключает termMode,
+// не вышло (это не терминал или очень старая консоль): остаются обычные вопросы.
 
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"os/signal"
 	"strings"
 	"syscall"
 )
 
-func stty(args ...string) (string, error) {
-	c := exec.Command("stty", args...)
-	c.Stdin = os.Stdin
-	b, err := c.Output()
-	return strings.TrimSpace(string(b)), err
-}
-
 // hideInput прячет пароль при вводе; возвращает функцию, которая всё возвращает
 func hideInput() func() {
-	old, err := stty("-g")
+	back, err := termMode(false)
 	if err != nil {
 		return func() {}
 	}
@@ -31,17 +23,16 @@ func hideInput() func() {
 	go func() {
 		select {
 		case <-stop:
-			stty(old)
+			back()
 			fmt.Println()
 			os.Exit(130)
 		case <-done:
 		}
 	}()
-	stty("-echo")
 	return func() {
 		signal.Stop(stop)
 		close(done)
-		stty(old)
+		back()
 		fmt.Println()
 	}
 }
@@ -209,7 +200,7 @@ func readKey() string {
 		return "down"
 	case 27:
 		if in.Buffered() == 0 {
-			return "quit"
+			return "" // одиночный Esc: стрелка могла прийти по частям
 		}
 		in.ReadByte() // [ или O
 		for in.Buffered() > 0 {
@@ -224,24 +215,22 @@ func readKey() string {
 
 // runTUI показывает меню и заполняет todo; ok = false, если терминал для него не годится
 func runTUI(r *router, v map[string]string, todo map[string]bool) (act string, ok bool) {
-	if st, err := os.Stdout.Stat(); err != nil || st.Mode()&os.ModeCharDevice == 0 || os.Getenv("TERM") == "" || os.Getenv("TERM") == "dumb" {
+	if st, err := os.Stdout.Stat(); err != nil || st.Mode()&os.ModeCharDevice == 0 || !termOK() {
 		return "", false
 	}
-	old, err := stty("-g")
+	back, err := termMode(true) // сначала проверить, что терминал умеет
 	if err != nil {
 		return "", false
 	}
+	back()
 	items, spots := survey(r, v)
 	f := newForm(v, items, spots)
-	if _, err = stty("-echo", "-icanon", "-isig", "min", "1", "time", "0"); err != nil {
+	if back, err = termMode(true); err != nil {
 		return "", false
 	}
 	fmt.Print("\x1b[?1049h\x1b[?25l") // отдельный экран, курсор спрятан
 	for act == "" {
-		w, h := 80, 0
-		if s, err := stty("size"); err == nil {
-			fmt.Sscan(s, &h, &w)
-		}
+		w := termWidth()
 		if w < 20 {
 			w = 80
 		}
@@ -249,7 +238,7 @@ func runTUI(r *router, v map[string]string, todo map[string]bool) (act string, o
 		act = f.key(readKey())
 	}
 	fmt.Print("\x1b[?25h\x1b[?1049l")
-	stty(old)
+	back()
 	wants = map[string]string{}
 	for _, x := range f.items {
 		if x.On {
