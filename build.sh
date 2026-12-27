@@ -3,6 +3,7 @@
 #   ./build.sh                    собрать версию из файла VERSION
 #   ./build.sh 1.2.0              собрать версию 1.2.0
 #   ./build.sh 1.2.0 --publish    собрать, затем коммит, отправка и выпуск на GitHub (с подтверждением)
+#   --installer-only              изменился только установщик: роутеры не увидят обновления
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -11,11 +12,12 @@ REPO=snegkin/b315-toolbox
 section() { awk -v v="$V" '/^## /{p=($2==v);next} p' "$1"; }
 die() { echo "Ошибка: $*" >&2; exit 1; }
 
-V=""; PUBLISH=0
+V=""; PUBLISH=0; ONLY=0
 for a in "$@"; do
   case "$a" in
     --publish) PUBLISH=1 ;;
-    -h|--help) sed -n '2,5s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    --installer-only) ONLY=1 ;;
+    -h|--help) sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 0 ;;
     -*) die "неизвестный ключ $a" ;;
     *) [ -z "$V" ] || die "версия указана дважды"; V=$a ;;
   esac
@@ -56,6 +58,18 @@ else
 fi
 
 T=$(mktemp -d)
+keep_update() { # описание обновления берём из последнего выпуска: архив роутеры качают из выпуска, названного в нём
+  local u=https://github.com/$REPO/releases f old
+  for f in update.json update.sig; do curl -fsSL --retry 3 -o "$T/$f" "$u/latest/download/$f" || die "не скачался $f последнего выпуска"; done
+  base64 -d "$T/update.sig" > "$T/sig"
+  { printf '\x30\x2a\x30\x05\x06\x03\x2b\x65\x70\x03\x21\x00'; base64 -d b315ctl/update.pub; } > "$T/pub.der"
+  openssl pkeyutl -verify -pubin -inkey "$T/pub.der" -keyform DER -rawin -in "$T/update.json" -sigfile "$T/sig" > /dev/null || die "подпись update.json последнего выпуска не сходится"
+  old=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["v"])' "$T/update.json")
+  git diff --quiet "v$old" -- router b315ctl || die "после $old изменились router или b315ctl: выпускайте без --installer-only"
+  curl -fsSLI -o /dev/null "$u/download/v$old/b315-router.tgz" || die "в выпуске $old нет b315-router.tgz"
+  cp "$T/update.json" "$T/update.sig" dist/
+  echo "Для роутеров последней останется $old"
+}
 trap 'rm -r "$T"' EXIT
 
 if ! (cd vendor 2> /dev/null && sha256sum --quiet -c ../vendor.sha256 > /dev/null 2>&1); then
@@ -128,7 +142,7 @@ PY
 sha256sum "$N-linux.tar.gz" "$N-windows.zip" | tee SHA256SUMS
 cd ..
 [ "$(cat VERSION)" = "$V" ] || echo "$V" > VERSION
-[ ! -f "$KEY" ] || sign_update ""
+if [ $ONLY = 1 ]; then keep_update; elif [ -f "$KEY" ]; then sign_update ""; fi
 echo "Готово: dist/$N-linux.tar.gz и dist/$N-windows.zip"
 [ $PUBLISH = 1 ] || exit 0
 
@@ -139,11 +153,12 @@ read -r -p "Что изменилось (одной строкой): " NOTES
 [ -n "$NOTES" ] || die "без описания не публикую"
 read -r -p "Отправить на GitHub и выпустить $V? (да/нет): " a
 [ "$a" = да ] || { echo "Не опубликовано, архивы остались в dist/"; exit 0; }
-sign_update "$NOTES"
+[ $ONLY = 1 ] || sign_update "$NOTES"
 git add -A
 git diff --cached --quiet || git commit -q -m "$V: $NOTES"
 git push -q origin main
+ROUTER=(dist/b315-router.tgz); [ $ONLY = 0 ] || ROUTER=()
 EXTRA=(); [ "$PARTS" != "$V" ] || EXTRA=(vendor/agh.tgz vendor/usb.tgz vendor/entware.tgz vendor/xray.gz vendor/sing-box.gz)
 gh release create "v$V" "dist/$N-linux.tar.gz" "dist/$N-windows.zip" dist/SHA256SUMS \
-  dist/b315-router.tgz dist/update.json dist/update.sig "${EXTRA[@]}" \
+  "${ROUTER[@]}" dist/update.json dist/update.sig "${EXTRA[@]}" \
   --repo "$REPO" --target "$(git rev-parse HEAD)" --title "$V" --notes "$(section CHANGELOG.md; echo; echo '**English**'; echo; section CHANGELOG.en.md)"

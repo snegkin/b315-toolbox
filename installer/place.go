@@ -11,7 +11,10 @@ import (
 	"time"
 )
 
-var where *string
+var where = new(string)
+
+// wants — место, выбранное галочками в окне или меню; "" = решить самим. nil = выбирали не там, можно спрашивать
+var wants map[string]string
 
 // choice — место для части: int (внутренняя память) или имя флешки
 type choice struct {
@@ -154,7 +157,7 @@ func choose(r *router, todo map[string]bool) map[string]choice {
 	s, err := r.step("space", time.Minute)
 	spots, at := parseSpace(s)
 	q := ask
-	if auto {
+	if auto || wants != nil {
 		q = nil
 	}
 	for _, p := range parts {
@@ -171,7 +174,7 @@ func choose(r *router, todo map[string]bool) map[string]choice {
 		}
 		need := func(a string) int64 { n, _ := size(p, a); return n }
 		title, _, _ := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(p.title, "VPN: "), T(" (рекомендуется)")), ":")
-		c := pick(title, need, spots, at[p.id], *where, q)
+		c := pick(title, need, spots, at[p.id], or(wants[p.id], *where), q)
 		plan[p.id] = c
 		for i := range spots { // следующая часть считает место уже без этой
 			if c.err == nil && spots[i].id == c.at && c.at != at[p.id] {
@@ -179,6 +182,6 @@ func choose(r *router, todo map[string]bool) map[string]choice {
 			}
 		}
 	}
-	fmt.Println()
+	out("\n")
 	return plan
 }

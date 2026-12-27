@@ -20,6 +20,8 @@ type router struct {
 	n    int
 }
 
+var telnetPort = "23" // в проверках другой
+
 var errAuth = errors.New(T("пароль не подошёл"))
 
 // read — читать до одной из строк; служебные команды telnet (IAC) отбрасываются
@@ -51,7 +53,7 @@ func (r *router) read(t time.Duration, ends ...string) (string, error) {
 }
 
 func connect(host string, pass func() string) (*router, error) {
-	c, err := net.DialTimeout("tcp", net.JoinHostPort(host, "23"), 6*time.Second)
+	c, err := net.DialTimeout("tcp", net.JoinHostPort(host, telnetPort), 6*time.Second)
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +165,7 @@ func (r *router) sendOnce(src io.ReadSeeker, size int64, dst, title string) erro
 			done += int64(n)
 			if p := done * 10 / size; size > 1<<20 && p != shown {
 				shown = p
-				fmt.Printf("\r  %s: %d%% ", title, p*10)
+				out(fmt.Sprintf("\r  %s: %d%% ", title, p*10))
 			}
 		}
 		if e == io.EOF {

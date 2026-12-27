@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 CYR = re.compile('[А-Яа-яЁё]')
 PAGE = 'router/web/index.html'
 ROUTER = ['router/web/api.cgi', 'router/install.sh'] + sorted(glob.glob('router/scripts/*.sh')) + sorted(glob.glob('b315ctl/*.go'))
-SETUP = sorted(glob.glob('installer/*.go'))
+SETUP = sorted(glob.glob('installer/*.go')) + ['installer/gui.html']
 
 
 def load():

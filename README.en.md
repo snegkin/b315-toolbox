@@ -130,16 +130,18 @@ Flash memory does not replace RAM: you can install both xray and sing-box, but o
 ## Installation
 
 1. Download the archive for your system from **Releases** and unpack all of it.
-2. Run `b315-setup.exe` on Windows or `./b315-setup-linux` on Linux.
-3. Choose what to install. No internet is needed for the installation.
+2. Run `b315-setup.exe` on Windows (a window opens) or `./b315-setup-linux` in a Linux terminal (a menu opens).
+3. Check what to install. No internet is needed for the installation.
 4. Open `http://192.168.8.1:5080` and log in with the password of the stock page.
 5. In the “Access” section, close telnet or set a password for it: until then anyone in the home network can get into the router.
 
 Windows may warn about an unknown publisher: the program is not signed.
 
+The installer window opens in Edge or Chrome, but it works only on your computer and needs no internet. On Linux, `-gui` opens the same window. For questions in the console instead of the window on Windows: `b315-setup.exe -gui=false`.
+
 The installer uses the language of the system; to choose it yourself, add `-lang en` or `-lang ru`.
 
-Updating: the “Update” section at the bottom of the menu (in 1.4.4, a card in “Extras”). **Automatic updates are on by default**: once a month, at 03:00. You can change the interval and time, “Never” turns them off. The page and its services are updated this way, while AdGuard, xray, sing-box, Samba and Entware are updated by the installer. If GitHub is blocked by a whitelist, turn on the VPN. From versions older than 1.4.4, run the new installer, your settings will be kept. Removal: item 3 in the installer menu. It restores the saved factory files.
+Updating: the “Update” section at the bottom of the menu (in 1.4.4, a card in “Extras”). **Automatic updates are on by default**: once a month, at 03:00. You can change the interval and time, “Never” turns them off. The page and its services are updated this way, while AdGuard, xray, sing-box, Samba and Entware are updated by the installer. If GitHub is blocked by a whitelist, turn on the VPN. From versions older than 1.4.4, run the new installer, your settings will be kept. Removal: the button in the installer window or the item in its menu. It restores the saved factory files.
 
 Without questions: `b315-setup-linux -parts base,agh,usb,entware,xray,sing-box`, `b315-setup-linux -remove`. Location for Entware and the VPN: `-place int` or `-place usb`. Another router address: `-host 192.168.1.1`.
 

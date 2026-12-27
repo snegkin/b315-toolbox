@@ -215,7 +215,7 @@ func (s *stock) upload(path string) error {
 	q.Header.Set("Content-Type", w.FormDataContentType())
 	q.Header.Set("Cookie", s.cookie)
 	r, err := (&http.Client{Timeout: 15 * time.Minute}).Do(q)
-	fmt.Println()
+	out("\n")
 	if err != nil {
 		return err
 	}
@@ -290,7 +290,7 @@ func telnetOpen(host string) bool {
 func (s *stock) signIn(pass *string) error {
 	for i := 0; ; i++ {
 		if *pass == "" {
-			*pass = ask(T("Пароль заводской страницы (http://192.168.8.1, логин admin): "))
+			*pass = askPass(T("Пароль заводской страницы (http://192.168.8.1, логин admin): "))
 		}
 		err := s.login(*pass)
 		if !errors.Is(err, errAuth) || i == 2 {
@@ -335,7 +335,7 @@ func unlock(host string) error {
 	}
 	say("\nБудут записаны по очереди:\n")
 	for _, x := range steps {
-		fmt.Println(" -", x.title)
+		out(" - " + x.title + "\n")
 	}
 	say("\nПрошивка роутера изменится, гарантия пропадёт. Если во время записи отключится питание, роутер может перестать загружаться.\n")
 	say("Этот способ собран по инструкциям с 4PDA и ещё не проверен автором программы на заводском роутере.\n")

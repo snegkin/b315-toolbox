@@ -1157,3 +1157,49 @@ Telnet пока открыт для всех в домашней сети: за�
 ДА	YES
 отменено, роутер не изменён	cancelled, the router has not been changed
 Шаг % из %: %	Step % of %: %
+Ошибка в программе: %	Program error: %
+Ищу роутер %…	Looking for the router %…
+Установщик открыт в отдельном окне. Если его не видно, откройте в браузере:\n%	The installer is open in a separate window. If you do not see it, open this in a browser:\n%
+окно с галочками вместо вопросов в консоли; -gui=false выключает	a window with checkboxes instead of questions in the console; -gui=false turns it off
+Окно не открылось (%), продолжаем здесь.	The window did not open (%), continuing here.
+Установить выбранное	Install selected
+Удалить всё и вернуть заводские файлы	Remove everything and restore the factory files
+Выход	Exit
+само	automatic
+Свободно:	Free:
+внутренняя память	internal memory
+флешка	USB drive
+нет файла в папке files	the file is missing from the files folder
+уже стоит, будет обновлено	installed, will be updated
+нужна всегда	always required
+место:	location:
+↑↓ выбор, пробел: галочка, ←→ место, Enter: выполнить, q: выход	↑↓ move, Space: check, ←→ location, Enter: run, q: exit
+Установка на роутер Huawei B315s-22	Setup for the Huawei B315s-22 router
+Рядом с программой нет папки files. Распакуйте архив целиком и запустите программу из распакованной папки.	There is no files folder next to the program. Extract the whole archive and run the program from the extracted folder.
+Адрес роутера	Router address
+Подключиться	Connect
+Что установить	What to install
+Удалить Toolbox…	Remove Toolbox…
+Другой роутер	Another router
+Заводские файлы страницы вернутся на место.	The factory page files will be restored.
+Стереть и настройки: пароли, правила, подписки VPN	Also erase the settings: passwords, rules, VPN subscriptions
+Удалить	Remove
+Отмена	Cancel
+Открыть страницу управления	Open the control page
+Назад к списку	Back to the list
+Закрыть	Close
+Нет	No
+Программа завершила работу, окно можно закрыть.	The program has finished, you can close this window.
+Место: авто	Location: auto
+Выбранное может не поместиться во внутреннюю память. Снимите лишнее или выберите флешку для Entware и VPN.	The selection may not fit in the internal memory. Uncheck something or choose the USB drive for Entware and the VPN.
+Выбранное может не поместиться во внутреннюю память роутера.	The selection may not fit in the internal memory of the router.
+Роутер:	Router:
+Установлено:	Installed:
+Идёт установка, не выключайте роутер	Installing, do not turn the router off
+Идёт удаление, не выключайте роутер	Removing, do not turn the router off
+Установлено	Installed
+Удалено	Removed
+Установлено не всё	Not everything was installed
+Удалить не удалось	Could not remove
+Да	Yes
+Продолжить	Continue

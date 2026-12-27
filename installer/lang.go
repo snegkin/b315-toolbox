@@ -59,7 +59,7 @@ func T(s string) string {
 	return strings.Replace(s, k, e, 1)
 }
 
-func say(f string, a ...any) { fmt.Printf(T(f), a...) }
+func say(f string, a ...any) { out(fmt.Sprintf(T(f), a...)) }
 
 // routerMsg — перевод готового сообщения роутера: целиком или по образцу
 func routerMsg(s string) string {

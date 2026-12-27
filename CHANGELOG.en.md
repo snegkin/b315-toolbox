@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.2
+- The Windows installer opens in a window: check the parts you need, choose the location for Entware and the VPN, and watch the progress. Removal is there too.
+- On Linux the installer shows a menu with checkboxes right in the terminal. `-gui` opens the same window as on Windows.
+- The installer warns in advance if the selection may not fit in the memory of the router.
+
 ## 1.5.1
 - The new “Wi-Fi” section: up to four networks, each with its own name, password and security. The name can be hidden and the devices of a network isolated from each other.
 - An additional network can be separated from the home one: internet only (for guests), internet without access to home (for cameras and smart home), no internet (for cameras with a recorder), or separate from everything.

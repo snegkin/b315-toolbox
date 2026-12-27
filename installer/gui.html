@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="{{if .En}}en{{else}}ru{{end}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>B315 Toolbox {{.Version}}</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--tx:#1f2a37;--mut:#64707f;--line:#e1e6ec;--acc:#0a7cc4;--acctx:#fff;--soft:#e6f2fa;--ok:#1b8a4b;--bad:#c0362c}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--card:#1b232c;--tx:#e4eaf0;--mut:#94a2b1;--line:#2c3743;--acc:#3ba3e6;--acctx:#08131c;--soft:#1d3547;--ok:#4cc27f;--bad:#f0776d}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:760px;margin:0 auto;padding:24px}
+h1{font-size:22px;font-weight:600;margin:0 0 2px}h2{font-size:16px;font-weight:600;margin:0 0 12px}p{margin:0 0 12px}
+.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+section,.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin-top:16px}
+.ask{border-color:var(--acc);background:var(--soft)}.warn{border-color:var(--bad)}
+button,input,select{font:inherit;color:inherit}
+button,a.b{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 16px;cursor:pointer;text-decoration:none;color:inherit;display:inline-block}
+button:hover{border-color:var(--acc)}.p,a.b{background:var(--acc);border-color:var(--acc);color:var(--acctx)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=password],select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row input[type=text],.row input[type=password]{flex:1;min-width:180px}
+.part{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.part:first-child{border:0;padding-top:0}
+.part label{flex:1;min-width:0}@media(max-width:560px){.part{flex-wrap:wrap}.part label{flex-basis:70%}.part select{margin-left:30px}}.part small.bad{color:var(--bad)}.part small{display:block;color:var(--mut);font-size:13px}.part.off{opacity:.6}
+.st{width:20px;flex:none;text-align:center;font-weight:700}.run{animation:b 1s infinite alternate;color:var(--acc)}@keyframes b{to{opacity:.3}}
+progress{width:100%;height:8px;accent-color:var(--acc);margin:0 0 10px}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,ui-monospace,monospace;max-height:260px;overflow:auto}
+label.c{display:flex;gap:10px;margin:0 0 14px}
+</style></head><body><main>
+<h1>B315 Toolbox {{.Version}}</h1><p class="mut" id="sub">{{T "Установка на роутер Huawei B315s-22"}}</p>
+<div class="box warn" id="zip" hidden>{{T "Рядом с программой нет папки files. Распакуйте архив целиком и запустите программу из распакованной папки."}}</div>
+
+<section id="connect" hidden>
+<h2>{{T "Адрес роутера"}}</h2>
+<form class="row" id="fc"><input type="text" id="host" aria-label="{{T "Адрес роутера"}}" spellcheck="false" autocomplete="off"><button class="p" id="go">{{T "Подключиться"}}</button></form>
+</section>
+
+<section id="parts" hidden>
+<h2>{{T "Что установить"}}</h2>
+<div id="list"></div>
+<p class="mut" id="free" style="margin-top:12px"></p>
+<p class="bad" id="tight" role="status" hidden></p>
+<div class="row"><button class="p" id="inst">{{T "Установить выбранное"}}</button><button id="del">{{T "Удалить Toolbox…"}}</button><button id="back">{{T "Другой роутер"}}</button></div>
+</section>
+<div class="box warn" id="rm" hidden>
+<h2>{{T "Удалить всё, что поставила программа?"}}</h2>
+<p>{{T "Заводские файлы страницы вернутся на место."}}</p>
+<label class="c"><input type="checkbox" id="rmset"><span>{{T "Стереть и настройки: пароли, правила, подписки VPN"}}</span></label>
+<div class="row"><button id="rmyes" class="bad">{{T "Удалить"}}</button><button id="rmno">{{T "Отмена"}}</button></div>
+</div>
+
+<section id="work" hidden><h2 id="wt" role="status"></h2><div id="marks"></div>
+<div class="row" id="end" style="margin-top:14px"><a class="b" id="url" target="_blank" rel="noreferrer">{{T "Открыть страницу управления"}}</a><button id="again">{{T "Назад к списку"}}</button><button id="quit">{{T "Закрыть"}}</button></div>
+</section>
+
+<form class="box ask" id="ask" hidden><p id="q" style="white-space:pre-wrap"></p><div class="row">
+<input id="a" autocomplete="off" aria-labelledby="q"><button class="p" id="yes"></button><button type="button" id="no">{{T "Нет"}}</button></div></form>
+<div class="box" id="lb" hidden><progress id="bar" max="100"></progress><pre id="log"></pre></div>
+<div class="box warn" id="gone" hidden>{{T "Программа завершила работу, окно можно закрыть."}}</div>
+</main><script>
+const L={up:{{T "уже стоит, будет обновлено"}},no:{{T "нет файла в папке files"}},must:{{T "нужна всегда"}},auto:{{T "Место: авто"}},int:{{T "Внутренняя память"}},usb:{{T "Флешка"}},
+free:{{T "Свободно: "}},router:{{T "Роутер: "}},ver:{{T "Установлено: "}},none:{{T "ничего"}},work:{{T "Идёт установка, не выключайте роутер"}},workrm:{{T "Идёт удаление, не выключайте роутер"}},
+ok:{{T "Установлено"}},okrm:{{T "Удалено"}},fail:{{T "Установлено не всё"}},failrm:{{T "Удалить не удалось"}},yes:{{T "Да"}},cont:{{T "Продолжить"}},tight:{{T "Выбранное может не поместиться во внутреннюю память. Снимите лишнее или выберите флешку для Entware и VPN."}}}
+const $=i=>document.getElementById(i),tok=new URLSearchParams(location.search).get('t')
+let S={},shown='',pid=0,rm=false
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const post=(u,b)=>fetch('/api/'+u,{method:'POST',headers:{'X-Token':tok},body:JSON.stringify(b||{})})
+function list(){
+  $('list').replaceChildren(...S.parts.map(p=>{
+    const d=el('div','part'+(p.missing?' off':'')),c=el('input'),l=el('label'),i='p-'+p.id
+    c.type='checkbox';c.id=l.htmlFor=i;c.checked=p.on;c.disabled=p.missing||p.id=='base'
+    l.append(p.title,el('small','',[p.missing?L.no:p.have?L.up:p.id=='base'?L.must:'',p.size].filter(Boolean).join(', ')))
+    d.append(c,l)
+    if(p.placed&&!p.missing){
+      const s=el('select');s.id='w-'+p.id;s.setAttribute('aria-label',p.title)
+      const o=S.places.length>1?S.places.map(x=>[x.id,x.name]):[['int',L.int],['usb',L.usb]]
+      for(const[v,n]of[['',L.auto],...o]){const e=el('option','',n);e.value=v;s.append(e)}
+      s.value=p.at&&o.some(x=>x[0]==p.at)?p.at:'';d.append(s)
+    }
+    return d}))
+  $('free').textContent=S.places.length?L.free+S.places.map(x=>x.name+' '+x.free).join(', '):'';tight()
+}
+function tight(){
+  let n=8192;const i=S.places.find(x=>x.id=='int')
+  for(const p of S.parts)if(!p.have&&$('p-'+p.id).checked&&['','int',undefined].includes($('w-'+p.id)?.value))n+=p.kb
+  $('tight').textContent=L.tight;$('tight').hidden=!i||n<=i.kb
+}
+function draw(){
+  const work=S.screen=='work'||S.screen=='done',rmv=S.op=='remove'
+  if(shown!=S.screen){
+    if(S.screen=='parts'){list();rm=false}
+    if(S.screen=='connect')$('host').value=S.host
+    shown=S.screen
+  }
+  $('zip').hidden=S.unpacked
+  $('sub').textContent=S.model&&S.screen!='connect'?L.router+S.model+(work?'':'. '+L.ver+(S.ver||L.none)):$('sub').textContent
+  $('connect').hidden=S.screen!='connect';$('parts').hidden=S.screen!='parts';$('work').hidden=!work;$('rm').hidden=!rm||S.screen!='parts'
+  $('go').disabled=$('host').disabled=S.busy
+  if(work){
+    $('wt').textContent=S.busy?(rmv?L.workrm:L.work):S.ok?(rmv?L.okrm:L.ok):(rmv?L.failrm:L.fail)
+    $('wt').className=S.busy?'':S.ok?'ok':'bad'
+    $('marks').replaceChildren(...S.parts.filter(p=>S.marks&&S.marks[p.id]).map(p=>{
+      const m=S.marks[p.id],d=el('div','part'),t=el('label','',p.title)
+      if(m.why)t.append(el('small','bad',m.why))
+      d.append(el('span','st '+m.state,{ok:'✓',bad:'✕',run:'●',wait:'·'}[m.state]),t);return d}))
+    $('end').hidden=S.busy;$('url').hidden=!S.url
+    if(/^http:\/\/[0-9.]+:5080$/.test(S.url))$('url').href=S.url;else $('url').hidden=true
+  }
+  const q=S.prompt;$('ask').hidden=!q
+  if(q&&q.id!=pid){
+    pid=q.id;$('q').textContent=q.text;$('a').value='';$('a').type=q.kind=='pass'?'password':'text'
+    $('a').hidden=$('no').hidden=false;if(q.kind=='yes')$('a').hidden=true;else $('no').hidden=true
+    $('yes').textContent=q.kind=='yes'?L.yes:L.cont
+    if(q.kind!='yes')$('a').focus();$('ask').scrollIntoView({block:'nearest'})
+  }
+  $('lb').hidden=!S.log||S.screen=='parts'
+  const g=$('log');if(g.textContent!=S.log){g.textContent=S.log;g.scrollTop=g.scrollHeight}
+  const m=/(\d+)%\s*$/.exec(S.log);$('bar').hidden=!S.busy||!!q
+  if(m)$('bar').value=+m[1];else $('bar').removeAttribute('value')
+}
+$('list').onchange=tight
+$('fc').onsubmit=e=>{e.preventDefault();post('probe',{Host:$('host').value.trim()})}
+$('inst').onclick=()=>{
+  const on=S.parts.filter(p=>$('p-'+p.id).checked),w={}
+  for(const p of on)if($('w-'+p.id))w[p.id]=$('w-'+p.id).value
+  post('install',{Parts:on.map(p=>p.id),Places:w})
+}
+$('del').onclick=()=>{rm=true;draw();$('rm').scrollIntoView({block:'nearest'});$('rmno').focus()}
+$('rmno').onclick=()=>{rm=false;draw()}
+$('rmyes').onclick=()=>{rm=false;post('remove',{Settings:$('rmset').checked})}
+$('back').onclick=()=>{S.screen='connect';S.log='';draw();$('host').focus()}
+$('again').onclick=()=>post('probe',{Host:S.host})
+$('quit').onclick=()=>post('quit').then(()=>window.close())
+const reply=a=>post('answer',{ID:pid,Answer:a})
+$('ask').onsubmit=e=>{e.preventDefault();reply(S.prompt.kind=='yes'?'y':$('a').value)}
+$('no').onclick=()=>reply('n')
+async function loop(){
+  for(let bad=0;bad<3;)try{
+    const r=await fetch('/api/state?n='+(S.n??-1),{headers:{'X-Token':tok}});if(!r.ok)throw 0
+    S=await r.json();S.parts??=[];S.places??=[];bad=0;draw()
+  }catch(e){bad++;await new Promise(r=>setTimeout(r,500))}
+  for(const e of document.querySelectorAll('section,.box'))e.hidden=true
+  $('gone').hidden=false
+}
+loop()
+</script></body></html>

@@ -14,6 +14,9 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
+	"runtime"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -41,7 +44,25 @@ var parts = []part{
 
 var in = bufio.NewReader(os.Stdin)
 
+// out — весь вывод программы: в консоль или в журнал окна
+func out(s string) {
+	if win != nil {
+		win.print(s)
+		return
+	}
+	fmt.Print(percentRe.ReplaceAllStringFunc(s, func(p string) string { // полоска вместо голых процентов
+		n, _ := strconv.Atoi(strings.TrimSuffix(strings.TrimSpace(p), "%"))
+		n = min(n/5, 20)
+		return strings.Repeat("█", n) + strings.Repeat("░", 20-n) + " " + p
+	}))
+}
+
+var percentRe = regexp.MustCompile(`\d+% $`)
+
 func ask(q string) string {
+	if win != nil {
+		return win.ask(q, "text")
+	}
 	fmt.Print(q)
 	s, err := in.ReadString('\n')
 	if err != nil && s == "" {
@@ -50,7 +71,19 @@ func ask(q string) string {
 	return strings.TrimSpace(s)
 }
 
+// askPass — как ask, но окно прячет введённое
+func askPass(q string) string {
+	if win != nil {
+		return win.ask(q, "pass")
+	}
+	defer hideInput()()
+	return ask(q)
+}
+
 func yes(q string) bool {
+	if win != nil {
+		return win.ask(q, "yes") == "y"
+	}
 	a := strings.ToLower(ask(q + T(" (д/н): ")))
 	return a == "д" || a == "да" || a == "y" || a == "yes"
 }
@@ -58,6 +91,9 @@ func yes(q string) bool {
 var auto bool
 
 func finish(code int) {
+	if win != nil {
+		panic(exitCode(code)) // конец работы, а не программы: ловит window.job
+	}
 	if !auto {
 		ask(T("\nНажмите Enter, чтобы закрыть. "))
 	}
@@ -66,7 +102,7 @@ func finish(code int) {
 
 func must(err error, what string) {
 	if err != nil {
-		fmt.Printf("\n%s: %v\n", what, err)
+		out(fmt.Sprintf("\n%s: %v\n", what, err))
 		finish(1)
 	}
 }
@@ -89,60 +125,25 @@ func main() {
 	where = flag.String("place", "", T("куда ставить Entware и VPN: int (внутренняя память) или usb (флешка); по умолчанию выбирается сама"))
 	pw := flag.String("pass", "", T("пароль telnet, если он включён"))
 	flag.String("lang", "", "ru / en")
+	useGUI := flag.Bool("gui", runtime.GOOS == "windows", T("окно с галочками вместо вопросов в консоли; -gui=false выключает"))
 	flag.Parse()
 	auto = *sel != "" || *del
 	if *where != "" && *where != "int" && *where != "usb" {
 		must(errors.New(*where), T("Неизвестное место, нужно int или usb"))
 	}
+	if *useGUI && !auto {
+		err := runGUI(*host, *pw)
+		if err == nil {
+			return
+		}
+		say("Окно не открылось (%v), продолжаем здесь.\n\n", err)
+	}
 	say("B315 Toolbox %s — установка на Huawei B315s-22\n\n", version)
-
-	tries := 0
-	login := func() string {
-		if tries++; *pw != "" && tries == 1 {
-			return *pw
-		}
-		return ask(T("Пароль страницы управления: "))
-	}
-	r, err := connect(*host, login)
-	if errors.Is(err, errAuth) {
-		must(err, T("Не удалось войти в роутер"))
-	}
-	if err != nil {
-		offerUnlock(*host, err)
-		r, err = connect(*host, login)
-		must(err, T("Прошивка записана, но telnet не открылся. Перезагрузите роутер и запустите программу снова"))
-	}
-	_, err = r.run("/system/bin/busybox mkdir -p "+up+"; /system/bin/busybox chmod 700 "+up, 10*time.Second)
-	must(err, T("Нет связи с роутером"))
-	_, err = r.send(bytes.NewReader(script), int64(len(script)), up+"/install.sh", "")
-	must(err, T("Не удалось передать файлы"))
-	info, err := r.step("check", 30*time.Second)
-	if err != nil && strings.Contains(err.Error(), T("Нужна модифицированная")) && !auto {
-		// прошивка уже открыта, не хватает только модифицированной страницы
-		offerUnlock(*host, err)
-		say("Запустите программу ещё раз, чтобы поставить B315 Toolbox.\n")
-		finish(0)
-	}
-	if err != nil {
-		r.run("/system/bin/busybox rm -rf "+up, 10*time.Second)
-	}
-	must(err, T("Роутер не подходит"))
-	v := map[string]string{}
-	for _, l := range strings.Split(info, "\n") {
-		k, x, _ := strings.Cut(strings.TrimSpace(l), " ")
-		v[k] = x
-	}
-	if !strings.Contains(v["MODEL"], "B315") {
-		say("Модель роутера: %q. Программа проверена только на B315s-22.\n", v["MODEL"])
-		if auto || !yes(T("Продолжить на свой страх и риск?")) {
-			finish(1)
-		}
-	}
-	say("Роутер: %s. Установлено: %s\n", v["MODEL"], strings.TrimSpace(or(v["VER"], T("ничего"))+" "+v["HAVE"]))
+	r, v := prepare(*host, pw)
 
 	todo := map[string]bool{}
 	if *del {
-		remove(r)
+		remove(r, false)
 		return
 	}
 	if auto {
@@ -155,6 +156,17 @@ func main() {
 				must(errors.New(x), T("Неизвестная часть"))
 			}
 			todo[x] = true
+		}
+	} else if act, ok := runTUI(r, v, todo); ok { // меню с галочками, если терминал его умеет
+		switch act {
+		case "remove":
+			if yes(T("Удалить всё, что поставила программа?")) {
+				remove(r, yes(T("Стереть и настройки страницы: пароль, правила, подписки VPN?")))
+			}
+			return
+		case "quit":
+			r.step("finish", time.Minute)
+			return
 		}
 	} else {
 		say("\n1  Установить или обновить всё\n2  Выбрать части\n3  Удалить и вернуть заводские файлы\n0  Выход\n")
@@ -170,7 +182,7 @@ func main() {
 			}
 		case "3":
 			if yes(T("Удалить всё, что поставила программа?")) {
-				remove(r)
+				remove(r, yes(T("Стереть и настройки страницы: пароль, правила, подписки VPN?")))
 			}
 			return
 		default:
@@ -178,6 +190,64 @@ func main() {
 			return
 		}
 	}
+	needs(todo, v)
+	install(r, todo)
+}
+
+// prepare — войти в роутер, передать install.sh и узнать, что стоит. pass запоминает подошедший пароль.
+func prepare(host string, pass *string) (*router, map[string]string) {
+	tries := 0
+	login := func() string {
+		if tries++; *pass == "" || tries > 1 {
+			*pass = askPass(T("Пароль страницы управления: "))
+		}
+		return *pass
+	}
+	r, err := connect(host, login)
+	if errors.Is(err, errAuth) {
+		*pass = ""
+		must(err, T("Не удалось войти в роутер"))
+	}
+	if err != nil {
+		offerUnlock(host, err)
+		r, err = connect(host, login)
+		must(err, T("Прошивка записана, но telnet не открылся. Перезагрузите роутер и запустите программу снова"))
+	}
+	_, err = r.run("/system/bin/busybox mkdir -p "+up+"; /system/bin/busybox chmod 700 "+up, 10*time.Second)
+	must(err, T("Нет связи с роутером"))
+	_, err = r.send(bytes.NewReader(script), int64(len(script)), up+"/install.sh", "")
+	must(err, T("Не удалось передать файлы"))
+	info, err := r.step("check", 30*time.Second)
+	if err != nil && strings.Contains(err.Error(), T("Нужна модифицированная")) && !auto {
+		// прошивка уже открыта, не хватает только модифицированной страницы
+		offerUnlock(host, err)
+		say("Запустите программу ещё раз, чтобы поставить B315 Toolbox.\n")
+		finish(0)
+	}
+	if err != nil {
+		r.clean()
+	}
+	must(err, T("Роутер не подходит"))
+	v := map[string]string{}
+	for _, l := range strings.Split(info, "\n") {
+		k, x, _ := strings.Cut(strings.TrimSpace(l), " ")
+		v[k] = x
+	}
+	if !strings.Contains(v["MODEL"], "B315") {
+		say("Модель роутера: %q. Программа проверена только на B315s-22.\n", v["MODEL"])
+		if auto || !yes(T("Продолжить на свой страх и риск?")) {
+			finish(1)
+		}
+	}
+	say("Роутер: %s. Установлено: %s\n", v["MODEL"], strings.TrimSpace(or(v["VER"], T("ничего"))+" "+v["HAVE"]))
+	return r, v
+}
+
+// clean — убрать с роутера временную папку установщика
+func (r *router) clean() { r.run("/system/bin/busybox rm -rf "+up, 10*time.Second) }
+
+// needs добавляет части, без которых выбранные не заработают
+func needs(todo map[string]bool, v map[string]string) {
 	if todo["entware"] { // нужны свежие службы, а старая поддержка дисков занимает /opt
 		if v["VER"] != version {
 			todo["base"] = true
@@ -186,7 +256,6 @@ func main() {
 			todo["usb"] = true
 		}
 	}
-	install(r, todo)
 }
 
 // offerUnlock — telnet закрыт или страница заводская: объяснить почему и предложить подготовить роутер
@@ -225,8 +294,17 @@ func or(a, b string) string {
 	return b
 }
 
+// mark — состояние части для окна
+func mark(id, state, why string) {
+	if win != nil {
+		win.mark(id, state, why)
+	}
+}
+
+var pageURL string // адрес страницы управления после установки
+
 func install(r *router, todo map[string]bool) {
-	fmt.Println()
+	out("\n")
 	bad, noBase := 0, false
 	var plan map[string]choice
 	for _, p := range parts {
@@ -236,10 +314,12 @@ func install(r *router, todo map[string]bool) {
 		if placed(p.id) && plan == nil { // после поддержки дисков: без неё флешку не видно
 			plan = choose(r, todo)
 		}
-		fmt.Println(p.title)
+		out(p.title + "\n")
+		mark(p.id, "run", "")
 		var err error
 		if c := plan[p.id]; placed(p.id) && c.err != nil {
 			bad++
+			mark(p.id, "bad", c.err.Error())
 			say("  Не установлено: %v\n", c.err)
 			continue
 		}
@@ -273,18 +353,21 @@ func install(r *router, todo map[string]bool) {
 		}
 		if err != nil {
 			bad++
+			mark(p.id, "bad", err.Error())
 			say("  Не установлено: %v\n", err)
 			if noBase = p.id == "base"; noBase {
 				break
 			}
 			continue
 		}
+		mark(p.id, "ok", "")
 		say("  Готово\n")
 	}
 	s, err := r.step("finish", 2*time.Minute)
 	must(err, T("Не удалось завершить установку"))
 	for _, l := range strings.Split(s, "\n") {
 		if u, ok := strings.CutPrefix(strings.TrimSpace(l), "URL "); ok && !noBase {
+			pageURL = u
 			say("\nОткройте %s и войдите с паролем от заводской страницы роутера. Дополнения и VPN включаются там же.\n", u)
 			say("Telnet пока открыт для всех в домашней сети: закройте его или поставьте пароль в разделе «Доступ».\n")
 		}
@@ -334,9 +417,9 @@ func core(r *router, p part, c choice) error {
 	return err
 }
 
-func remove(r *router) {
+func remove(r *router, settings bool) {
 	all := ""
-	if !auto && yes(T("Стереть и настройки страницы: пароль, правила, подписки VPN?")) {
+	if settings {
 		all = " all"
 	}
 	_, err := r.step("remove"+all, 2*time.Minute)
