@@ -1,8 +1,9 @@
 # Changelog
 
 ## 1.5.2
-- The Windows installer opens in a window: check the parts you need, choose the location for Entware and the VPN, and watch the progress. Removal is there too. If there is no browser, a menu with checkboxes appears in the console.
+- The Windows installer opens in a window: check the parts you need, choose the location for Entware and the VPN, and see what the program is doing and how many percent are done. Removal is there too. If there is no browser, a menu with checkboxes appears in the console.
 - On Linux the installer shows a menu with checkboxes right in the terminal. `-gui` opens the same window as on Windows.
+- If the router address was changed, the installer finds it by itself or asks for it instead of closing.
 - The installer warns in advance if the selection may not fit in the memory of the router.
 
 ## 1.5.1

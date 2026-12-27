@@ -56,6 +56,8 @@ type state struct {
 	Busy     bool              `json:"busy"`
 	OK       bool              `json:"ok"`
 	Op       string            `json:"op"`
+	Step     string            `json:"step"` // что делается сейчас
+	Pct      int               `json:"pct"`  // готово всего, -1 = неизвестно
 	Log      string            `json:"log"`
 	Prompt   *prompt           `json:"prompt"`
 	Model    string            `json:"model"`
@@ -155,6 +157,7 @@ func (w *window) job(op, screen string, f func()) bool {
 			return
 		}
 		started = true
+		s.Step, s.Pct = "", -1
 		w.line = ""
 		s.Busy, s.OK, s.Op, s.Screen, s.Log, s.Marks, s.URL = true, false, op, screen, "", nil, ""
 	})
@@ -182,10 +185,15 @@ func (w *window) job(op, screen string, f func()) bool {
 	return started
 }
 
-func (w *window) probe(host string) bool {
+func (w *window) probe(host string, given bool) bool {
 	return w.job("probe", "connect", func() {
 		w.set(func(s *state) { s.Host = host })
-		say("Ищу роутер %s…\n", host)
+		host, ok := locate(host, given)
+		w.set(func(s *state) { s.Host = host })
+		if !ok {
+			say("Роутер %s не отвечает. Проверьте, что компьютер подключён к нему.\n", host)
+			finish(1)
+		}
 		r, v := prepare(host, &w.pass)
 		defer r.c.Close()
 		items, spots := survey(r, v)
@@ -274,7 +282,7 @@ func (w *window) ServeHTTP(o http.ResponseWriter, q *http.Request) {
 	ok := false
 	switch q.URL.Path {
 	case "/api/probe":
-		ok = hostRe.MatchString(a.Host) && w.probe(a.Host)
+		ok = hostRe.MatchString(a.Host) && w.probe(a.Host, true)
 	case "/api/install":
 		todo := map[string]bool{"base": true}
 		for _, x := range a.Parts {
@@ -368,7 +376,7 @@ func (w *window) url() string {
 
 var guiPage = template.Must(template.New("gui").Funcs(template.FuncMap{"T": T}).Parse(guiHTML))
 
-func runGUI(host, pass string) error {
+func runGUI(host, pass string, given bool) error {
 	l, err := net.Listen("tcp", "127.0.0.1:"+guiPort)
 	if err != nil {
 		q, _ := http.NewRequest("POST", "http://127.0.0.1:"+guiPort+"/show", nil)
@@ -408,7 +416,7 @@ func runGUI(host, pass string) error {
 			if win == nil { // страница ответила, теперь консоль не нужна
 				win = w
 				hideConsole()
-				w.probe(host)
+				w.probe(host, given)
 			}
 			if w.away(15 * time.Second) {
 				return nil

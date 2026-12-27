@@ -25,6 +25,7 @@ type fakeRouter struct {
 	cmds []string // шаги install.sh
 	sums map[string]string
 	ver  string
+	slow time.Duration // сколько роутер думает над каждым шагом
 }
 
 var (
@@ -100,6 +101,9 @@ func (f *fakeRouter) answer(x string, recv *sync.WaitGroup) string {
 		return ""
 	}
 	recv.Wait()
+	if m := stepRe.FindStringSubmatch(x); m != nil && m[1] != "check" && m[1] != "place" {
+		time.Sleep(f.slow)
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if strings.Contains(x, "sha256sum") {
@@ -160,7 +164,7 @@ func TestFake(t *testing.T) {
 	if a == "" {
 		t.Skip()
 	}
-	(&fakeRouter{ver: os.Getenv("B315_FAKE_VER")}).serve(t, a)
+	(&fakeRouter{ver: os.Getenv("B315_FAKE_VER"), slow: 3 * time.Second}).serve(t, a)
 	time.Sleep(time.Minute)
 }
 
@@ -248,7 +252,7 @@ func TestGUI(t *testing.T) {
 	if x.Screen != "done" || x.OK || x.Marks["agh"].State != "bad" || x.Marks["agh"].Why == "" || x.Marks["xray"].State != "ok" || x.Marks["base"].State != "ok" || x.URL != "http://192.168.8.1:5080" {
 		t.Errorf("итог: %+v", x)
 	}
-	if c := strings.Join(f.cmds, "\n"); !strings.Contains(c, "entware sda1") || !strings.Contains(c, "xray int") || strings.Contains(x.Log, "\r") || strings.Contains(x.Log, " 50%") {
+	if c := strings.Join(f.cmds, "\n"); !strings.Contains(c, "entware sda1") || !strings.Contains(c, "xray int") || strings.Contains(x.Log, "\r") || strings.Contains(x.Log, " 50%") || x.Pct < 99 || x.Step == "" {
 		t.Errorf("шаги:\n%s\n%s", c, x.Log)
 	}
 	f.cmds = nil
@@ -325,5 +329,50 @@ func TestForm(t *testing.T) {
 	in = bufio.NewReader(strings.NewReader("й"))
 	if readKey() != "quit" {
 		t.Error("й")
+	}
+}
+
+func TestAskHost(t *testing.T) {
+	f := &fakeRouter{}
+	f.serve(t, "127.0.0.1:0")
+	in = bufio.NewReader(strings.NewReader("\nплохой адрес\n127.0.0.1\n"))
+	if h := askHost("127.0.0.2", false); h != "127.0.0.1" {
+		t.Error(h)
+	}
+	if h, ok := locate("127.0.0.2", true); ok || h != "127.0.0.2" {
+		t.Error("названный адрес заменён:", h)
+	}
+	ip := func(s string) net.Addr { i, n, _ := net.ParseCIDR(s); n.IP = i; return n }
+	if l := gateways([]net.Addr{ip("127.0.0.1/8"), ip("192.168.1.100/24"), ip("192.168.1.7/24"), ip("10.0.3.15/24"), ip("8.8.8.8/24"), ip("fe80::1/64")}); strings.Join(l, " ") != "192.168.1.1 10.0.3.1" {
+		t.Error(l)
+	}
+	for body, want := range map[string]bool{"<response><SesInfo>a</SesInfo><TokInfo>b</TokInfo></response>": true, "<html>": false} {
+		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, body) }))
+		if huawei(strings.TrimPrefix(s.URL, "http://")) != want {
+			t.Error(body)
+		}
+		s.Close()
+	}
+}
+
+func TestMeter(t *testing.T) {
+	defer func() { job = meter{pct: -1} }()
+	job.plan(2, 100)
+	var got []int
+	see := func() { got = append(got, job.pct) }
+	job.next("a", 80)
+	job.stage("x", 0, 50, true)
+	job.tick(0.5)
+	see()
+	job.tick(0.1) // повтор передачи не откатывает проценты
+	see()
+	job.stage("y", 50, 100, true)
+	see()
+	job.next("b", 20)
+	see()
+	job.finish("z")
+	see()
+	if fmt.Sprint(got) != "[20 20 40 80 99]" {
+		t.Error(got)
 	}
 }

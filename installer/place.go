@@ -173,7 +173,7 @@ func choose(r *router, todo map[string]bool) map[string]choice {
 			continue
 		}
 		need := func(a string) int64 { n, _ := size(p, a); return n }
-		title, _, _ := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(p.title, "VPN: "), T(" (рекомендуется)")), ":")
+		title := short(p.title)
 		c := pick(title, need, spots, at[p.id], or(wants[p.id], *where), q)
 		plan[p.id] = c
 		for i := range spots { // следующая часть считает место уже без этой

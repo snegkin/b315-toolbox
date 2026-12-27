@@ -1097,14 +1097,12 @@ B315 Toolbox уже стоит, но telnet закрыт. Включите ег�
 Подготовить роутер?	Prepare the router?
 Подготовка не выполнена	The preparation failed
 Не установлено: %	Not installed: %
-файлы	files
 Распаковка, это может занять несколько минут	Unpacking, this may take a few minutes
 Готово	Done
 Не удалось завершить установку	Could not finish the installation
 Откройте % и войдите с паролем от заводской страницы роутера. Дополнения и VPN включаются там же.	Open % and log in with the password of the router’s stock page. Extras and the VPN are turned on there too.
 Telnet пока открыт для всех в домашней сети: закройте его или поставьте пароль в разделе «Доступ».	Telnet is still open to everyone in the home network: close it or set a password in the “Access” section.
 роутер не нашёл место для программы	the router found no place for the program
-программа	program
 Место: %	Location: %
 Стереть и настройки страницы: пароль, правила, подписки VPN?	Also erase the page settings: password, rules, VPN subscriptions?
 Не удалось удалить	Could not remove
@@ -1141,7 +1139,6 @@ Telnet пока открыт для всех в домашней сети: за�
 роутер вернул ошибку %	the router returned error %
 нет ключа для загрузки, повторите вход	there is no upload key, log in again
 заводская страница не приняла файл, прошивка роутера не изменилась	the stock page did not accept the file, the router’s firmware has not changed
-передача: %%%	transfer: %%%
 Роутер записывает прошивку. Не выключайте его и не закрывайте программу, это займёт до 10 минут.	The router is writing the firmware. Do not turn it off or close the program, it takes up to 10 minutes.
 Если компьютер подключён по Wi-Fi, после перезагрузки подключитесь к роутеру снова.	If the computer is connected over Wi-Fi, join the router’s network again after it restarts.
 роутер отклонил прошивку и остался на прежней	the router rejected the firmware and kept the old one
@@ -1161,6 +1158,11 @@ Telnet пока открыт для всех в домашней сети: за�
 Ищу роутер %…	Looking for the router %…
 Установщик открывается в отдельном окне. Если его не видно, откройте в браузере:\n%	The installer is opening in a separate window. If you do not see it, open this in a browser:\n%
 окно с галочками вместо вопросов в консоли; -gui=false выключает	a window with checkboxes instead of questions in the console; -gui=false turns it off
+По адресу % роутера нет, нашёлся по адресу %	There is no router at %, found one at %
+Роутер % не отвечает. Проверьте, что компьютер подключён к нему.	The router % does not respond. Check that the computer is connected to it.
+Адрес роутера (Enter: попробовать ещё раз, 0: выход):	Router address (Enter: try again, 0: exit):
+Нужен адрес вида 192.168.1.1	An address like 192.168.1.1 is needed
+По адресу % отвечает не роутер Huawei. Проверьте адрес.	The device at % is not a Huawei router. Check the address.
 браузер не показал страницу	the browser did not show the page
 не найден подходящий браузер	no suitable browser found
 Окно не открылось (%), продолжаем здесь.	The window did not open (%), continuing here.
@@ -1205,3 +1207,23 @@ Telnet пока открыт для всех в домашней сети: за�
 Удалить не удалось	Could not remove
 Да	Yes
 Продолжить	Continue
+% из %, всего %%%: %	% of %, total %%%: %
+% с	% s
+% из %. %: %	% of %. %: %
+передаю файлы	sending the files
+передаю программу	sending the program
+передаю прошивку	sending the firmware
+передаю прошивку: %%%	sending the firmware: %%%
+распаковываю	unpacking
+распаковываю и устанавливаю	unpacking and installing
+распаковываю, это может занять несколько минут	unpacking, this may take a few minutes
+ставлю страницу и перезапускаю службы	installing the page and restarting the services
+проверяю и включаю программу	verifying and enabling the program
+смотрю, где сколько места	checking the free space
+смотрю, что установлено и сколько места	checking what is installed and the free space
+завершаю установку и убираю временные файлы	finishing and removing temporary files
+останавливаю службы и возвращаю заводские файлы	stopping the services and restoring the factory files
+передаю установщик и проверяю прошивку	sending the installer and checking the firmware
+вхожу в роутер	logging in to the router
+роутер записывает прошивку и перезагружается	the router is writing the firmware and restarting
+с	s

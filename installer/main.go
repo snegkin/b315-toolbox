@@ -50,19 +50,21 @@ func out(s string) {
 		win.print(s)
 		return
 	}
-	fmt.Print(percentRe.ReplaceAllStringFunc(s, func(p string) string { // полоска вместо голых процентов
+	stopClock()
+	fmt.Print(percentRe.ReplaceAllStringFunc(s, func(p string) string { // полоска перед процентами
 		n, _ := strconv.Atoi(strings.TrimSuffix(strings.TrimSpace(p), "%"))
 		n = min(n/5, 20)
 		return strings.Repeat("█", n) + strings.Repeat("░", 20-n) + " " + p
 	}))
 }
 
-var percentRe = regexp.MustCompile(`\d+% $`)
+var percentRe = regexp.MustCompile(`\d+% \n?$`)
 
 func ask(q string) string {
 	if win != nil {
 		return win.ask(q, "text")
 	}
+	stopClock()
 	fmt.Print(q)
 	s, err := in.ReadString('\n')
 	if err != nil && s == "" {
@@ -127,18 +129,23 @@ func main() {
 	flag.String("lang", "", "ru / en")
 	useGUI := flag.Bool("gui", runtime.GOOS == "windows", T("окно с галочками вместо вопросов в консоли; -gui=false выключает"))
 	flag.Parse()
+	given := false
+	flag.Visit(func(f *flag.Flag) { given = given || f.Name == "host" })
 	auto = *sel != "" || *del
 	if *where != "" && *where != "int" && *where != "usb" {
 		must(errors.New(*where), T("Неизвестное место, нужно int или usb"))
 	}
 	if *useGUI && !auto {
-		err := runGUI(*host, *pw)
+		err := runGUI(*host, *pw, given)
 		if err == nil {
 			return
 		}
 		say("Окно не открылось (%v), продолжаем здесь.\n\n", err)
 	}
 	say("B315 Toolbox %s — установка на Huawei B315s-22\n\n", version)
+	if !auto {
+		*host = askHost(locate(*host, given))
+	}
 	r, v := prepare(*host, pw)
 
 	todo := map[string]bool{}
@@ -196,6 +203,8 @@ func main() {
 
 // prepare — войти в роутер, передать install.sh и узнать, что стоит. pass запоминает подошедший пароль.
 func prepare(host string, pass *string) (*router, map[string]string) {
+	job = meter{pct: -1}
+	job.stage(T("вхожу в роутер"), 0, 0, false)
 	tries := 0
 	login := func() string {
 		if tries++; *pass == "" || tries > 1 {
@@ -213,6 +222,7 @@ func prepare(host string, pass *string) (*router, map[string]string) {
 		r, err = connect(host, login)
 		must(err, T("Прошивка записана, но telnet не открылся. Перезагрузите роутер и запустите программу снова"))
 	}
+	job.stage(T("передаю установщик и проверяю прошивку"), 0, 0, false)
 	_, err = r.run("/system/bin/busybox mkdir -p "+up+"; /system/bin/busybox chmod 700 "+up, 10*time.Second)
 	must(err, T("Нет связи с роутером"))
 	_, err = r.send(bytes.NewReader(script), int64(len(script)), up+"/install.sh", "")
@@ -275,6 +285,10 @@ func offerUnlock(host string, why error) {
 		finish(1)
 	}
 	x.Body.Close()
+	if !huawei(host) {
+		say("По адресу %s отвечает не роутер Huawei. Проверьте адрес.\n", host)
+		finish(1)
+	}
 	say("Роутер работает на заводской прошивке или telnet в нём закрыт.\n")
 	if auto {
 		say("Подготовка роутера возможна только с вопросами: запустите программу без параметров.\n")
@@ -307,14 +321,22 @@ func install(r *router, todo map[string]bool) {
 	out("\n")
 	bad, noBase := 0, false
 	var plan map[string]choice
+	of, total := 0, int64(0)
+	for _, p := range parts {
+		if todo[p.id] {
+			of, total = of+1, total+weight(p)
+		}
+	}
+	job.plan(of, total)
 	for _, p := range parts {
 		if !todo[p.id] {
 			continue
 		}
 		if placed(p.id) && plan == nil { // после поддержки дисков: без неё флешку не видно
+			job.stage(T("смотрю, где сколько места"), 100, 100, false)
 			plan = choose(r, todo)
 		}
-		out(p.title + "\n")
+		job.next(p.title, weight(p))
 		mark(p.id, "run", "")
 		var err error
 		if c := plan[p.id]; placed(p.id) && c.err != nil {
@@ -325,23 +347,27 @@ func install(r *router, todo map[string]bool) {
 		}
 		switch p.id {
 		case "base":
-			if _, err = r.send(bytes.NewReader(base), int64(len(base)), up+"/base.tgz", T("файлы")); err == nil {
+			if _, err = r.send(bytes.NewReader(base), int64(len(base)), up+"/base.tgz", T("передаю файлы")); err == nil {
+				job.stage(T("распаковываю"), 60, 70, false)
 				_, err = r.run("cd "+up+" && /system/bin/busybox gzip -dc base.tgz | /system/bin/busybox tar x -f - ; cd /", time.Minute)
 			}
 			if err == nil {
+				job.stage(T("ставлю страницу и перезапускаю службы"), 70, 100, false)
 				_, err = r.step("base "+version, 2*time.Minute)
 			}
 		case "agh", "usb", "entware":
 			var f *os.File
 			if f, err = os.Open(filepath.Join(filesDir(), p.file)); err == nil {
 				st, _ := f.Stat()
-				if _, err = r.send(f, st.Size(), up+"/"+p.file, T("файлы")); err == nil {
+				if _, err = r.send(f, st.Size(), up+"/"+p.file, T("передаю файлы")); err == nil {
 					t := 3 * time.Minute
 					cmd := p.id
 					if p.id == "entware" {
-						say("  Распаковка, это может занять несколько минут\n")
 						t = 15 * time.Minute
 						cmd += " " + plan[p.id].at
+						job.stage(T("распаковываю, это может занять несколько минут"), 60, 100, false)
+					} else {
+						job.stage(T("распаковываю и устанавливаю"), 60, 100, false)
 					}
 					_, err = r.step(cmd, t)
 				}
@@ -363,6 +389,7 @@ func install(r *router, todo map[string]bool) {
 		mark(p.id, "ok", "")
 		say("  Готово\n")
 	}
+	job.finish(T("завершаю установку и убираю временные файлы"))
 	s, err := r.step("finish", 2*time.Minute)
 	must(err, T("Не удалось завершить установку"))
 	for _, l := range strings.Split(s, "\n") {
@@ -402,10 +429,11 @@ func core(r *router, p part, c choice) error {
 	if d == "" || strings.ContainsAny(d, "'\" ") {
 		return errors.New(T("роутер не нашёл место для программы"))
 	}
-	sum, err := r.send(bytes.NewReader(b), int64(len(b)), d+"/"+p.id+".new", T("программа"))
+	sum, err := r.send(bytes.NewReader(b), int64(len(b)), d+"/"+p.id+".new", T("передаю программу"))
 	if err != nil {
 		return err
 	}
+	job.stage(T("проверяю и включаю программу"), 60, 100, false)
 	move := ""
 	if c.move {
 		move = " move"
@@ -422,6 +450,7 @@ func remove(r *router, settings bool) {
 	if settings {
 		all = " all"
 	}
+	job.stage(T("останавливаю службы и возвращаю заводские файлы"), 0, 0, false)
 	_, err := r.step("remove"+all, 2*time.Minute)
 	must(err, T("Не удалось удалить"))
 	say("Удалено. Выключите и включите роутер. Папку b315 на флешке можно стереть вручную.\n")

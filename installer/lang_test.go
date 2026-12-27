@@ -16,11 +16,11 @@ func TestLang(t *testing.T) {
 	defer func(o bool) { english = o }(english)
 	english = true
 	for a, b := range map[string]string{
-		"\r  передача: %d%% ":       "\r  transfer: %d%% ",
-		"\nКуда поставить %s?\n":    "\nWhere to put %s?\n",
-		"%s: свободно %s, нужно %s": "%s: %s free, %s needed",
-		"%.1f ГБ":                   "%.1f GB",
-		"чего нет в словаре":        "чего нет в словаре",
+		"\r  передаю прошивку: %d%% ": "\r  sending the firmware: %d%% ",
+		"\nКуда поставить %s?\n":      "\nWhere to put %s?\n",
+		"%s: свободно %s, нужно %s":   "%s: %s free, %s needed",
+		"%.1f ГБ":                     "%.1f GB",
+		"чего нет в словаре":          "чего нет в словаре",
 	} {
 		if got := T(a); got != b {
 			t.Errorf("%q: %q", a, got)

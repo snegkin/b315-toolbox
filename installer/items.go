@@ -23,6 +23,7 @@ type item struct {
 
 // survey — что стоит на роутере, что можно поставить и сколько где места
 func survey(r *router, v map[string]string) ([]item, []spot) {
+	job.stage(T("смотрю, что установлено и сколько места"), 0, 0, false)
 	s, _ := r.step("space", time.Minute)
 	spots, at := parseSpace(s)
 	if len(spots) == 0 { // Toolbox ещё не стоит, и считать место на флешке нечем

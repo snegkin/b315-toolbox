@@ -137,6 +137,9 @@ func (r *router) send(src io.ReadSeeker, size int64, dst, title string) (string,
 
 func (r *router) sendOnce(src io.ReadSeeker, size int64, dst, title string) error {
 	src.Seek(0, io.SeekStart)
+	if title != "" {
+		job.stage(title, 0, 60, true)
+	}
 	port := strconv.Itoa(20000 + (os.Getpid()+r.n*7)%20000)
 	if _, err := r.run("( /system/bin/busybox nc -l -p "+port+" > '"+dst+"' < /dev/null 2>/dev/null & )", 10*time.Second); err != nil {
 		return err
@@ -163,9 +166,12 @@ func (r *router) sendOnce(src io.ReadSeeker, size int64, dst, title string) erro
 				return fmt.Errorf(T("передача прервалась: %w"), err)
 			}
 			done += int64(n)
-			if p := done * 10 / size; size > 1<<20 && p != shown {
+			if title != "" {
+				job.tick(float64(done) / float64(size))
+			}
+			if p := done * 100 / size; size > 1<<20 && p != shown {
 				shown = p
-				out(fmt.Sprintf("\r  %s: %d%% ", title, p*10))
+				out(fmt.Sprintf("\r  %s: %d%% ", title, p))
 			}
 		}
 		if e == io.EOF {
@@ -182,7 +188,7 @@ func (r *router) sendOnce(src io.ReadSeeker, size int64, dst, title string) erro
 		return err
 	}
 	if size > 1<<20 {
-		say("\r  %s: передано\n", title)
+		out(fmt.Sprintf("\r  %s: 100%% \n", title))
 	}
 	return nil
 }

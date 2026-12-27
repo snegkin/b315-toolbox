@@ -143,7 +143,7 @@ The installer uses the language of the system; to choose it yourself, add `-lang
 
 Updating: the “Update” section at the bottom of the menu (in 1.4.4, a card in “Extras”). **Automatic updates are on by default**: once a month, at 03:00. You can change the interval and time, “Never” turns them off. The page and its services are updated this way, while AdGuard, xray, sing-box, Samba and Entware are updated by the installer. If GitHub is blocked by a whitelist, turn on the VPN. From versions older than 1.4.4, run the new installer, your settings will be kept. Removal: the button in the installer window or the item in its menu. It restores the saved factory files.
 
-Without questions: `b315-setup-linux -parts base,agh,usb,entware,xray,sing-box`, `b315-setup-linux -remove`. Location for Entware and the VPN: `-place int` or `-place usb`. Another router address: `-host 192.168.1.1`.
+Without questions: `b315-setup-linux -parts base,agh,usb,entware,xray,sing-box`, `b315-setup-linux -remove`. Location for Entware and the VPN: `-place int` or `-place usb`. If the router address was changed, the installer looks for it in the networks of the computer and asks if it is not found. To set it right away: `-host 192.168.1.1` (there is no search with `-parts` and `-remove`).
 
 ## A router with stock firmware
 

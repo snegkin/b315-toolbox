@@ -21,7 +21,7 @@ input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ac
 .part{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.part:first-child{border:0;padding-top:0}
 .part label{flex:1;min-width:0}@media(max-width:560px){.part{flex-wrap:wrap}.part label{flex-basis:70%}.part select{margin-left:30px}}.part small.bad{color:var(--bad)}.part small{display:block;color:var(--mut);font-size:13px}.part.off{opacity:.6}
 .st{width:20px;flex:none;text-align:center;font-weight:700}.run{animation:b 1s infinite alternate;color:var(--acc)}@keyframes b{to{opacity:.3}}
-progress{width:100%;height:8px;accent-color:var(--acc);margin:0 0 10px}
+#now{justify-content:space-between;flex-wrap:nowrap;margin-bottom:8px}#pct{font-size:18px}progress{width:100%;height:8px;accent-color:var(--acc);margin:0 0 10px}
 pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,ui-monospace,monospace;max-height:260px;overflow:auto}
 label.c{display:flex;gap:10px;margin:0 0 14px}
 </style></head><body><main>
@@ -53,14 +53,14 @@ label.c{display:flex;gap:10px;margin:0 0 14px}
 
 <form class="box ask" id="ask" hidden><p id="q" style="white-space:pre-wrap"></p><div class="row">
 <input id="a" autocomplete="off" aria-labelledby="q"><button class="p" id="yes"></button><button type="button" id="no">{{T "Нет"}}</button></div></form>
-<div class="box" id="lb" hidden><progress id="bar" max="100"></progress><pre id="log"></pre></div>
+<div class="box" id="lb" hidden><div class="row" id="now"><span><b id="step" role="status"></b> <span class="mut" id="sec"></span></span><b id="pct"></b></div><progress id="bar" max="100"></progress><pre id="log"></pre></div>
 <div class="box warn" id="gone" hidden>{{T "Программа завершила работу, окно можно закрыть."}}</div>
 </main><script>
 const L={up:{{T "уже стоит, будет обновлено"}},no:{{T "нет файла в папке files"}},must:{{T "нужна всегда"}},auto:{{T "Место: авто"}},int:{{T "Внутренняя память"}},usb:{{T "Флешка"}},
 free:{{T "Свободно: "}},router:{{T "Роутер: "}},ver:{{T "Установлено: "}},none:{{T "ничего"}},work:{{T "Идёт установка, не выключайте роутер"}},workrm:{{T "Идёт удаление, не выключайте роутер"}},
-ok:{{T "Установлено"}},okrm:{{T "Удалено"}},fail:{{T "Установлено не всё"}},failrm:{{T "Удалить не удалось"}},yes:{{T "Да"}},cont:{{T "Продолжить"}},tight:{{T "Выбранное может не поместиться во внутреннюю память. Снимите лишнее или выберите флешку для Entware и VPN."}}}
+ok:{{T "Установлено"}},okrm:{{T "Удалено"}},fail:{{T "Установлено не всё"}},failrm:{{T "Удалить не удалось"}},yes:{{T "Да"}},cont:{{T "Продолжить"}},sec:{{T " с"}},tight:{{T "Выбранное может не поместиться во внутреннюю память. Снимите лишнее или выберите флешку для Entware и VPN."}}}
 const $=i=>document.getElementById(i),tok=new URLSearchParams(location.search).get('t')
-let S={},shown='',pid=0,rm=false
+let step='',since=0,S={},shown='',pid=0,rm=false
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 const post=(u,b)=>fetch('/api/'+u,{method:'POST',headers:{'X-Token':tok},body:JSON.stringify(b||{})})
 function list(){
@@ -93,6 +93,7 @@ function draw(){
   $('zip').hidden=S.unpacked
   $('sub').textContent=S.model&&S.screen!='connect'?L.router+S.model+(work?'':'. '+L.ver+(S.ver||L.none)):$('sub').textContent
   $('connect').hidden=S.screen!='connect';$('parts').hidden=S.screen!='parts';$('work').hidden=!work;$('rm').hidden=!rm||S.screen!='parts'
+  if(S.busy)$('host').value=S.host
   $('go').disabled=$('host').disabled=S.busy
   if(work){
     $('wt').textContent=S.busy?(rmv?L.workrm:L.work):S.ok?(rmv?L.okrm:L.ok):(rmv?L.failrm:L.fail)
@@ -113,9 +114,12 @@ function draw(){
   }
   $('lb').hidden=!S.log||S.screen=='parts'
   const g=$('log');if(g.textContent!=S.log){g.textContent=S.log;g.scrollTop=g.scrollHeight}
-  const m=/(\d+)%\s*$/.exec(S.log);$('bar').hidden=!S.busy||!!q
-  if(m)$('bar').value=+m[1];else $('bar').removeAttribute('value')
+  $('bar').hidden=$('now').hidden=!S.busy||!!q
+  if(step!=S.step){step=S.step;since=Date.now();$('step').textContent=step;$('sec').textContent=''}
+  $('pct').textContent=S.pct>=0?S.pct+'%':''
+  if(S.pct>=0)$('bar').value=S.pct;else $('bar').removeAttribute('value')
 }
+setInterval(()=>{const n=Math.floor((Date.now()-since)/1000);$('sec').textContent=S.busy&&!S.prompt&&n>1?n+L.sec:''},1000)
 $('list').onchange=tight
 $('fc').onsubmit=e=>{e.preventDefault();post('probe',{Host:$('host').value.trim()})}
 $('inst').onclick=()=>{

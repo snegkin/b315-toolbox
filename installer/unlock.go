@@ -235,9 +235,10 @@ type progress struct {
 func (p *progress) Read(b []byte) (int, error) {
 	n, err := p.r.Read(b)
 	p.done += int64(n)
-	if x := p.done * 10 / max(p.size, 1); n > 0 && x != p.shown {
+	job.tick(float64(p.done) / float64(max(p.size, 1)))
+	if x := p.done * 100 / max(p.size, 1); n > 0 && x != p.shown {
 		p.shown = x
-		say("\r  передача: %d%% ", x*10)
+		say("\r  передаю прошивку: %d%% ", x)
 	}
 	return n, err
 }
@@ -246,6 +247,7 @@ var tick = 5 * time.Second
 
 // waitUpdate — роутер записывает прошивку, перезагружается и снова отвечает
 func (s *stock) waitUpdate() error {
+	job.stage(T("роутер записывает прошивку и перезагружается"), 30, 100, false)
 	say("  Роутер записывает прошивку. Не выключайте его и не закрывайте программу, это займёт до 10 минут.\n")
 	say("  Если компьютер подключён по Wi-Fi, после перезагрузки подключитесь к роутеру снова.\n")
 	down := false
@@ -279,7 +281,7 @@ func portOf(base string) string {
 }
 
 func telnetOpen(host string) bool {
-	c, err := net.DialTimeout("tcp", net.JoinHostPort(host, "23"), 3*time.Second)
+	c, err := net.DialTimeout("tcp", net.JoinHostPort(host, telnetPort), 3*time.Second)
 	if err == nil {
 		c.Close()
 	}
@@ -342,13 +344,16 @@ func unlock(host string) error {
 	if a := ask(T("Напишите ДА, чтобы продолжить: ")); a != "ДА" && a != "YES" {
 		return errors.New(T("отменено, роутер не изменён"))
 	}
+	job.plan(len(steps), int64(len(steps)))
 	for i, x := range steps {
-		say("\nШаг %d из %d: %s\n", i+1, len(steps), x.title)
+		out("\n")
+		job.next(x.title, 1)
 		if i > 0 {
 			if err := s.signIn(&pass); err != nil {
 				return err
 			}
 		}
+		job.stage(T("передаю прошивку"), 0, 30, true)
 		if err := s.upload(files[i]); err != nil {
 			return err
 		}

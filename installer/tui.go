@@ -228,6 +228,7 @@ func runTUI(r *router, v map[string]string, todo map[string]bool) (act string, o
 	if back, err = termMode(true); err != nil {
 		return "", false
 	}
+	stopClock()
 	fmt.Print("\x1b[?1049h\x1b[?25l") // отдельный экран, курсор спрятан
 	for act == "" {
 		w := termWidth()
