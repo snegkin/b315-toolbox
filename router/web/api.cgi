@@ -389,9 +389,19 @@ a=ussd|a=ussdend|a=apn|a=apnuse|a=apndel|a=apnadd|a=ant|a=antset|a=dhcp|a=dhcpse
   out "$(printf '%s' "$BODY" | $CTL modem ${QUERY_STRING#a=})" ;;
 
 a=sig) # polled every second or two while an antenna is being aimed
-  need; g=$(hl /api/device/signal); j=""
-  for k in rsrp sinr rsrq rssi pci cell_id mode; do j="$j\"$k\":\"$(tag "$g" $k)\","; done
+  need; g=$(hl /api/device/signal); j=""; read -r l z < /proc/uptime; t=${l%%.*}
+  for k in rsrp sinr rsrq rssi pci cell_id mode; do
+    v=$(tag "$g" $k); j="$j\"$k\":\"$v\","
+    case $k in rsrq|rssi) ;; *) l="$l ${v:--}" ;; esac
+  done
+  # the last minutes are kept in memory, so the chart survives a page reload
+  [ -z "$g" ] || echo "$l" >> $RUN/sig
+  [ $((t % 30)) -gt 2 ] || { $BB tail -n 400 $RUN/sig > $RUN/sig.$$ && mv $RUN/sig.$$ $RUN/sig; } 2>/dev/null
   out "{${j%,}}" ;;
+
+a=sigh) # those points: uptime rsrp sinr pci cell mode
+  need; l=$($BB tail -n 400 $RUN/sig 2>/dev/null | tr '\n' '|' | tr -cd '0-9.| -'); read -r u z < /proc/uptime
+  out "{\"up\":$u,\"l\":\"$l\"}" ;;
 
 a=mon) # polled every two seconds while the page is open
   need; [ -x /data/monitor.sh ] || err "Обновите страницу установщиком с компьютера"

@@ -70,7 +70,9 @@ IPv4 и IPv6	IPv4 and IPv6
 Добавить	Add
 Сигнал сейчас	Signal now
 Пауза	Pause
-На графиках последние три минуты. Поворачивайте антенну понемногу и ждите 10–15 секунд: показания всё время немного скачут. Сначала добейтесь лучшего SINR, он сильнее влияет на скорость, затем RSRP.	The charts show the last three minutes. Turn the antenna a little at a time and wait 10–15 seconds: the readings always jump a bit. Aim for the best SINR first, it affects speed more, then RSRP.
+Это два показателя одного общего сигнала, а не две антенны: по каждой антенне отдельно роутер сигнал не показывает. Чем выше линия, тем лучше.	These are two readings of the same overall signal, not two antennas: the router does not report the signal of each antenna. The higher the line, the better.
+Пунктир: роутер перешёл на другую соту. Номера сот (PCI) по порядку:	Dashed line: the router switched to another cell. Cell numbers (PCI) in order:
+На графике последние пять минут. Поворачивайте антенну понемногу и ждите 10–15 секунд: показания всё время немного скачут. Сначала добейтесь лучшего SINR, он сильнее влияет на скорость, затем RSRP.	The chart shows the last five minutes. Turn the antenna a little at a time and wait 10–15 seconds: the readings always jump a bit. Aim for the best SINR first, it affects speed more, then RSRP.
 Сравнение мест	Compare spots
 Запоминает средний сигнал за последние 15 секунд. Записи хранятся в этом браузере.	Remembers the average signal over the last 15 seconds. Records are kept in this browser.
 Место или положение антенны	Antenna spot or position
@@ -434,8 +436,7 @@ RSRP, мощность сигнала	RSRP, signal power
 : сейчас	: now
 , лучший	, best
 , худший	, worst
-3 мин назад	3 min ago
-1,5 мин	1.5 min
+2,5 мин	2.5 min
 сейчас	now
 Продолжить	Resume
 Лучшее	Best
