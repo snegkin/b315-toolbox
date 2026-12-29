@@ -1,11 +1,13 @@
 #!/system/bin/busybox sh
 # Places of large programs on B315s-22: the internal memory (int) or a USB drive (sda1).
-#   space                        free space, places and sizes in KB: INT free | USB dev free | SIZE place total | AT name place size
+#   space                        free space, places and sizes in KB: INT free | USB dev free | SIZE place total | AT name place size | JUNK size
 #                                (installers count the fields of INT and USB: do not add any there)
+#   junk                         firmware images left in the memory, one path a line
 #   entware int|DEV|"" [ARCHIVE] put Entware there: moved with all packages or unpacked from ARCHIVE
 #   core xray|sing-box int|DEV   move a VPN core
 #   add agh|usb|entware|xray|sing-box int|DEV   download from the GitHub release and install
 #   del agh|usb|entware|xray|sing-box           remove with its data
+#   del junk                                    remove those firmware images
 #   format sda                                  erase the whole drive, one FAT32 partition
 #   job NAME int|DEV [add] | job NAME - del|format     any of these from the page; /var/move: job, result, error, pct
 # The source is removed only after the copy is checked.
@@ -47,8 +49,18 @@ cached() { # NAME FOLDER: du is slow, keep its answer
   [ -n "$(find $R/size.$1 -mmin -60 2>/dev/null)" ] || used $2 > $R/size.$1
   echo "AT $1 int $(cat $R/size.$1)"
 }
+# Firmware images left in the memory, by an upgrade or by hand: any folder and name, known by the signature inside.
+# The same function is in install.sh and move.sh, build.sh compares them.
+junk() {
+  $BB find /online /data -xdev -type f -size +1000k ! -path '/online/b315/*' ! -path '/online/b315up/*' ! -path '/online/opt/*' ! -path '/online/entware/*' ! -path '/online/agh/*' 2>/dev/null | while read -r f; do
+    case "$f" in /online/*/*) ;; /online/firmware*.bin) echo "$f"; continue ;; esac # the names of the stock updater
+    [ "$($BB dd if="$f" bs=1 skip=92 count=4 2>/dev/null | $BB od -A n -t x1 | $BB tr -d ' \n')" = 55aa5aa5 ] && echo "$f"
+  done
+}
+junkkb() { junk | while read -r f; do ls -l "$f"; done | awk '{s+=$5} END{print int(s / 1024)}'; }
 space() {
   echo "INT $(free /online)"; echo "SIZE int $(total /online)"
+  j=$(junkkb); [ "$j" = 0 ] || echo "JUNK $j"
   for d in /mnt/usb/*; do
     [ -d $d ] && grep -q " $d .*rw" /proc/mounts || continue
     echo "USB ${d##*/} $(free $d)"; echo "SIZE ${d##*/} $(total $d)"
@@ -198,6 +210,15 @@ del() {
       rm -f $I.ok; rm -rf $I $E
       for f in /mnt/usb/*/b315/entware.img /mnt/usb/*/b315/entware.img.new; do [ -f $f ] && rm $f; done
       rm -f /var/entware/hold $R/size ;;
+    junk)
+      junk > $R/junk; [ -s $R/junk ] || fail "Остатков перепрошивки нет"
+      # an upgrade may be running: without a SIM the clock says 1970, so files "from the future" are old ones
+      : > $R/now; ls -l /proc/[0-9]*/fd > $R/fds 2>/dev/null
+      while read -r f; do
+        grep -qF -- "-> $f" $R/fds || [ -n "$(find "$f" -mmin -60 ! -newer $R/now)" ] && fail "Похоже, идёт обновление прошивки: файл $f открыт или записан меньше часа назад"
+      done < $R/junk
+      while read -r f; do rm -f "$f"; done < $R/junk
+      rm -f $R/now $R/fds $R/junk; [ -z "$(junk)" ] || fail "Файлы не удалились" ;;
     *) fail "Неизвестная программа" ;;
   esac
   sync
@@ -222,6 +243,7 @@ format() {
 $BB mkdir -p $R
 case "$1" in
   space) space ;;
+  junk) junk ;;
   entware) entware "$2" "$3"; echo OK ;;
   core) core "$2" "$3"; echo OK ;;
   add) add "$2" "$3"; echo OK ;;

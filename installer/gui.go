@@ -224,6 +224,9 @@ func (w *window) install(todo map[string]bool, places map[string]string) bool {
 				mark(p.id, "wait", "")
 			}
 		}
+		if todo[junk] {
+			mark(junk, "wait", "")
+		}
 		install(r, todo)
 	})
 }
@@ -286,6 +289,9 @@ func (w *window) ServeHTTP(o http.ResponseWriter, q *http.Request) {
 	case "/api/install":
 		todo := map[string]bool{"base": true}
 		for _, x := range a.Parts {
+			if x == junk {
+				todo[x] = true
+			}
 			for _, p := range parts {
 				if p.id == x {
 					todo[x] = true

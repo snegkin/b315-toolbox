@@ -85,6 +85,8 @@ if ! (cd vendor 2> /dev/null && sha256sum --quiet -c ../vendor.sha256 > /dev/nul
 fi
 
 echo "Проверка"
+junk() { sed -n '/^junk() {/,/^junkkb/p' "$1"; }
+[ -n "$(junk router/install.sh)" ] && [ "$(junk router/install.sh)" = "$(junk router/scripts/move.sh)" ] || die "функция junk в install.sh и move.sh разная"
 for f in router/scripts/*.sh router/install.sh router/web/api.cgi; do sh -n "$f"; done
 D=$(grep -oE ' id="[^"]+"' router/web/index.html | sort | uniq -d); [ -z "$D" ] || { echo "Повторяются id на странице:$D"; exit 1; }
 # английская страница и словарь установщика; строка без перевода останавливает сборку

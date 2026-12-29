@@ -80,7 +80,7 @@ func newForm(v map[string]string, items []item, spots []spot) *form {
 func (f *form) tight() bool {
 	n := int64(reserve)
 	for _, x := range f.items {
-		if p := f.places[f.want[x.ID]]; x.On && !x.Have && (p == "" || p == "int") {
+		if p := f.places[f.want[x.ID]]; x.On && !x.Have && (p == "" || p == "int") { // у уборки размер отрицательный
 			n += x.KB
 		}
 	}

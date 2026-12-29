@@ -112,8 +112,8 @@ Measured on the router, already unpacked:
 | **Everything** | **154 MB** |
 
 - **More than 165 MB free in the partition**: by calculation everything fits in the internal memory, no USB drive is needed.
-- **Leftovers of firmware updates in the partition** (`/online/firmware1*.bin`, about 80 MB): about 97 MB is free. The page, AdGuard and one more part fit: either xray or drive support. If you need both drives and the VPN, the VPN program goes to a USB drive.
-- The installer shows how much space is free and how much is needed, and asks where to put Entware, xray and sing-box. If only one place fits, it chooses it and tells you. It does not delete files that are not its own.
+- **Leftovers of firmware updates in the partition** (usually `/online/firmware1*.bin`, about 80 MB): about 97 MB is free. The page, AdGuard and one more part fit: either xray or drive support. If you need both drives and the VPN, the VPN program goes to a USB drive. The leftovers can be removed: there is an item in the installer and on the page (“Extras”, the “Programs” card). The router needs them only while the firmware is being upgraded.
+- The installer shows how much space is free and how much is needed, and lets you choose the internal memory or a USB drive for Entware, xray and sing-box; otherwise the place is chosen automatically. It does not delete files that are not its own.
 - Later you can move them from the internal memory to a USB drive and back: “Extras”, the “Programs” card, the “⋮” menu. Entware moves together with its packages.
 - Programs are also installed and removed there without a computer: the router downloads them from GitHub (5–14 MB each) and verifies the checksum. If GitHub is blocked by a whitelist, you need a working VPN or the installer on a computer.
 - A USB drive can be erased and formatted to FAT32 there too: the “⋮” menu of the drive. Everything on it will be lost.
@@ -143,7 +143,7 @@ The installer uses the language of the system; to choose it yourself, add `-lang
 
 Updating: the “Update” section at the bottom of the menu (in 1.4.4, a card in “Extras”). **Automatic updates are on by default**: once a month, at 03:00. You can change the interval and time, “Never” turns them off. The page and its services are updated this way, while AdGuard, xray, sing-box, Samba and Entware are updated by the installer. If GitHub is blocked by a whitelist, turn on the VPN. From versions older than 1.4.4, run the new installer, your settings will be kept. Removal: the button in the installer window or the item in its menu. It restores the saved factory files.
 
-Without questions: `b315-setup-linux -parts base,agh,usb,entware,xray,sing-box`, `b315-setup-linux -remove`. Location for Entware and the VPN: `-place int` or `-place usb`. If the router address was changed, the installer looks for it in the networks of the computer and asks if it is not found. To set it right away: `-host 192.168.1.1` (there is no search with `-parts` and `-remove`).
+Without questions: `b315-setup-linux -parts base,agh,usb,entware,xray,sing-box`, `b315-setup-linux -remove`. Location for Entware and the VPN: `-place int` or `-place usb`. To remove the firmware upgrade leftovers: `-parts junk`. If the router address was changed, the installer looks for it in the networks of the computer and asks if it is not found. To set it right away: `-host 192.168.1.1` (there is no search with `-parts` and `-remove`).
 
 ## A router with stock firmware
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.3
+- A firmware upgrade leaves its files in the memory of the router, about 80 MB. They are now shown in “Extras”, the “Programs” card, and can be removed there. Firmware files are found in any folder and under any name, the list is shown before the removal. The installer has this item too.
+
 ## 1.5.2
 - The Windows installer opens in a window: check the parts you need, choose the location for Entware and the VPN, and see what the program is doing and how many percent are done. Removal is there too. If there is no browser, a menu with checkboxes appears in the console.
 - On Linux the installer shows a menu with checkboxes right in the terminal. `-gui` opens the same window as on Windows.

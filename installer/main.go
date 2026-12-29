@@ -159,7 +159,12 @@ func main() {
 			for _, p := range parts {
 				known = known || p.id == x
 			}
-			if !known {
+			if x == junk && v["JUNK"] == "" {
+				say("Остатков перепрошивки нет\n")
+				continue
+			}
+			if known = known || x == junk; !known {
+				r.clean()
 				must(errors.New(x), T("Неизвестная часть"))
 			}
 			todo[x] = true
@@ -186,6 +191,9 @@ func main() {
 			todo["base"] = true
 			for _, p := range parts[1:] {
 				todo[p.id] = yes(p.title)
+			}
+			if v["JUNK"] != "" {
+				todo[junk] = yes(T("Удалить остатки перепрошивки"))
 			}
 		case "3":
 			if yes(T("Удалить всё, что поставила программа?")) {
@@ -258,6 +266,9 @@ func (r *router) clean() { r.run("/system/bin/busybox rm -rf "+up, 10*time.Secon
 
 // needs добавляет части, без которых выбранные не заработают
 func needs(todo map[string]bool, v map[string]string) {
+	if todo[junk] && v["VER"] != version { // удаляет служба, а в старой версии она не умеет
+		todo["base"] = true
+	}
 	if todo["entware"] { // нужны свежие службы, а старая поддержка дисков занимает /opt
 		if v["VER"] != version {
 			todo["base"] = true
@@ -327,8 +338,37 @@ func install(r *router, todo map[string]bool) {
 			of, total = of+1, total+weight(p)
 		}
 	}
+	if todo[junk] {
+		of, total = of+1, total+junkWeight
+	}
 	job.plan(of, total)
+	sweep := func() { // после страницы, но до остального: ему нужно место
+		if !todo[junk] {
+			return
+		}
+		todo[junk] = false
+		job.next(T("Удалить остатки перепрошивки"), junkWeight)
+		mark(junk, "run", "")
+		job.stage(T("удаляю"), 0, 100, false)
+		s, err := r.step("junk", 2*time.Minute)
+		for _, l := range strings.Split(s, "\n") {
+			if f, ok := strings.CutPrefix(strings.TrimSpace(l), "FILE "); ok {
+				out("    " + f + "\n")
+			}
+		}
+		if err != nil {
+			bad++
+			mark(junk, "bad", err.Error())
+			say("  Не удалено: %v\n", err)
+			return
+		}
+		mark(junk, "ok", "")
+		say("  Готово\n")
+	}
 	for _, p := range parts {
+		if p.id != "base" {
+			sweep()
+		}
 		if !todo[p.id] {
 			continue
 		}

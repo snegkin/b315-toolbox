@@ -1,6 +1,6 @@
 #!/system/bin/busybox sh
 # Runs on the router, started by the installer from /online/b315up.
-#   check | base VERSION | agh | usb | core NAME | finish | remove [all]
+#   check | base VERSION | agh | usb | core NAME | junk | finish | remove [all]
 export PATH=/system/bin:/system/xbin:/app/bin:/bin:/sbin
 BB=/system/bin/busybox
 for a in awk sed grep tr head cut cp cat rm mv mkdir rmdir sleep sync chmod tar gzip df tail ls sha256sum pgrep wc; do eval "$a() { $BB $a \"\$@\"; }"; done
@@ -38,6 +38,15 @@ startall() {
   for s in firewall_web extras usb_share vpn entware monitor; do ( /data/$s.sh watch < /dev/null > /dev/null 2>&1 & ); done
   ( /data/dhcp_static.sh < /dev/null > /dev/null 2>&1 & )
 }
+# Firmware images left in the memory, by an upgrade or by hand: any folder and name, known by the signature inside.
+# The same function is in install.sh and move.sh, build.sh compares them.
+junk() {
+  $BB find /online /data -xdev -type f -size +1000k ! -path '/online/b315/*' ! -path '/online/b315up/*' ! -path '/online/opt/*' ! -path '/online/entware/*' ! -path '/online/agh/*' 2>/dev/null | while read -r f; do
+    case "$f" in /online/*/*) ;; /online/firmware*.bin) echo "$f"; continue ;; esac # the names of the stock updater
+    [ "$($BB dd if="$f" bs=1 skip=92 count=4 2>/dev/null | $BB od -A n -t x1 | $BB tr -d ' \n')" = 55aa5aa5 ] && echo "$f"
+  done
+}
+junkkb() { junk | while read -r f; do ls -l "$f"; done | awk '{s+=$5} END{print int(s / 1024)}'; }
 case "$1" in
 check)
   [ -d $W ] && [ -f $W/webui_init.sh ] && grep -q 'httpd -p 5080' $W/webui_init.sh || die "Нужна модифицированная прошивка rust3028: на этом роутере нет веб-сервера на порту 5080"
@@ -47,6 +56,7 @@ check)
   echo "VER $(cat /online/b315/version 2>/dev/null)"
   echo "HAVE$([ -x /online/agh/AdGuardHome ] && echo ' agh')$([ -x /online/opt/sbin/smbd ] && echo ' usb')$([ -x /online/b315/ew/fuse2fs ] && echo ' entware')"
   [ -f /online/opt/.obt ] && echo "OBT 1"
+  j=$(junkkb); [ "$j" = 0 ] || echo "JUNK $j"
   echo "OK" ;;
 base)
   B=$UP/base
@@ -149,6 +159,8 @@ core) # name dir sha256 [move]: the copy in the other place is removed
   fi
   rm -f /var/vpn/sum.ok; sync
   echo OK ;;
+junk) # images left by a firmware upgrade; the page is installed by now
+  /data/move.sh junk | sed "s/^/FILE /"; /data/move.sh del junk ;;
 finish)
   rm -rf $UP
   [ -x /data/usb_share.sh ] && /data/usb_share.sh apply > /dev/null 2>&1

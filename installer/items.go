@@ -21,6 +21,9 @@ type item struct {
 	On      bool   `json:"on"`
 }
 
+// junk — не часть, а уборка: файлы прошивки, оставшиеся в памяти роутера после прошлого обновления
+const junk = "junk"
+
 // survey — что стоит на роутере, что можно поставить и сколько где места
 func survey(r *router, v map[string]string) ([]item, []spot) {
 	job.stage(T("смотрю, что установлено и сколько места"), 0, 0, false)
@@ -52,6 +55,9 @@ func listParts(v, at map[string]string) []item {
 			x.On = !x.Missing && (x.Have || v["VER"] == "" && (p.id == "agh" || p.id == "usb" || p.id == "xray"))
 		}
 		l = append(l, x)
+	}
+	if kb, _ := strconv.ParseInt(v["JUNK"], 10, 64); kb > 0 { // удалять чужое решает человек, поэтому не отмечено
+		l = append(l, item{ID: junk, Title: T("Удалить остатки перепрошивки"), Size: T("освободит ") + mb(kb), KB: -kb})
 	}
 	return l
 }

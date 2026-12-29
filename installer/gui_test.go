@@ -25,6 +25,7 @@ type fakeRouter struct {
 	cmds []string // шаги install.sh
 	sums map[string]string
 	ver  string
+	junk bool          // остатки перепрошивки
 	slow time.Duration // сколько роутер думает над каждым шагом
 }
 
@@ -117,6 +118,9 @@ func (f *fakeRouter) answer(x string, recv *sync.WaitGroup) string {
 	switch m[1] {
 	case "check":
 		r := "MODEL B315s-22\nFREE 60000 900 900\nVER " + f.ver
+		if f.junk {
+			r += "\nJUNK 81432"
+		}
 		if f.ver != "" {
 			r += "\nHAVE agh usb\nOBT 1"
 		}
@@ -134,6 +138,12 @@ func (f *fakeRouter) answer(x string, recv *sync.WaitGroup) string {
 		return "URL http://192.168.8.1:5080\nOK"
 	case "base":
 		f.ver = version
+	case "junk":
+		if !f.junk {
+			return "ERR Остатков перепрошивки нет"
+		}
+		f.junk = false
+		return "FILE /online/firmware1.bin\nOK"
 	}
 	return "OK"
 }
@@ -164,13 +174,13 @@ func TestFake(t *testing.T) {
 	if a == "" {
 		t.Skip()
 	}
-	(&fakeRouter{ver: os.Getenv("B315_FAKE_VER"), slow: 3 * time.Second}).serve(t, a)
+	(&fakeRouter{ver: os.Getenv("B315_FAKE_VER"), slow: 3 * time.Second, junk: true}).serve(t, a)
 	time.Sleep(time.Minute)
 }
 
 func TestGUI(t *testing.T) {
 	fakeFiles(t)
-	f := &fakeRouter{}
+	f := &fakeRouter{junk: true}
 	f.serve(t, "127.0.0.1:0")
 	w := newWindow("127.0.0.1", "")
 	s := httptest.NewServer(w)
@@ -243,14 +253,17 @@ func TestGUI(t *testing.T) {
 	x = wait("пароль", asked)
 	post("/api/answer", fmt.Sprintf(`{"ID":%d,"Answer":"secret"}`, x.Prompt.ID))
 	x = wait("список", idle)
-	if x.Screen != "parts" || len(x.Parts) != len(parts) || !x.Parts[5].Missing || !x.Parts[1].On || x.Parts[3].On || len(x.Places) != 1 {
+	if x.Screen != "parts" || len(x.Parts) != len(parts)+1 || x.Parts[6].ID != junk || x.Parts[6].On || x.Parts[6].KB != -81432 || !x.Parts[5].Missing || !x.Parts[1].On || x.Parts[3].On || len(x.Places) != 1 {
 		t.Errorf("список: %+v", x)
 	}
 	f.cmds = nil
-	post("/api/install", `{"Parts":["agh","entware","xray"],"Places":{"entware":"usb","xray":"int"}}`)
+	post("/api/install", `{"Parts":["agh","entware","xray","junk"],"Places":{"entware":"usb","xray":"int"}}`)
 	x = wait("установка", idle)
 	if x.Screen != "done" || x.OK || x.Marks["agh"].State != "bad" || x.Marks["agh"].Why == "" || x.Marks["xray"].State != "ok" || x.Marks["base"].State != "ok" || x.URL != "http://192.168.8.1:5080" {
 		t.Errorf("итог: %+v", x)
+	}
+	if i, j := slices.Index(f.cmds, "junk"), slices.Index(f.cmds, "agh"); i < 0 || i > j || x.Marks[junk].State != "ok" || !strings.Contains(x.Log, "/online/firmware1.bin") {
+		t.Error("уборка не до установки:", f.cmds)
 	}
 	if c := strings.Join(f.cmds, "\n"); !strings.Contains(c, "entware sda1") || !strings.Contains(c, "xray int") || strings.Contains(x.Log, "\r") || strings.Contains(x.Log, " 50%") || x.Pct < 99 || x.Step == "" {
 		t.Errorf("шаги:\n%s\n%s", c, x.Log)

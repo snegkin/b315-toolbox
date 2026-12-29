@@ -70,7 +70,7 @@ func (m *meter) tick(f float64) {
 
 // finish — все части пройдены
 func (m *meter) finish(text string) {
-	m.done, m.weight, m.title = m.total*99/100, 0, ""
+	m.done, m.weight, m.title = (m.total*99+99)/100, 0, "" // вверх, иначе выйдет 98
 	m.stage(text, 0, 0, false)
 }
 
@@ -116,6 +116,8 @@ func stopClock() {
 		fmt.Println()
 	}
 }
+
+const junkWeight = 1024
 
 // weight — вес части в КБ: файл плюс постоянная работа на роутере
 func weight(p part) int64 {

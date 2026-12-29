@@ -764,7 +764,14 @@ WPA и WPA2	WPA and WPA2
 отдельно от всех	separate from everything
 Нет ни интернета, ни домашней сети. Устройства видят только друг друга, например камеры и видеорегистратор.	No internet and no home network. The devices see only each other, for example cameras and a video recorder.
 Устройства видят домашнюю сеть, как в основной.	Devices see the home network, the same as on the main one.
+Остатки перепрошивки	Firmware upgrade leftovers
+Удалить остатки перепрошивки? Освободится	Remove the firmware upgrade leftovers? This frees
+. Это файлы прошивки, оставшиеся после прошлого обновления. Настройки и сама прошивка не изменятся.	. These are firmware files left after the last upgrade. The settings and the firmware itself do not change.
+, роутеру больше не нужны	, no longer needed by the router
 [router]
+Остатков перепрошивки нет	There are no firmware upgrade leftovers
+Похоже, идёт обновление прошивки: файл % открыт или записан меньше часа назад	A firmware upgrade seems to be running: the file % is open or was written less than an hour ago
+Файлы не удалились	The files were not removed
 Не удалось прочитать настройки сети	Could not read the network settings
 Доступ только из домашней сети	Access is allowed only from the home network
 Откройте страницу по адресу http://%:5080	Open the page at http://%:5080
@@ -1227,3 +1234,7 @@ Telnet пока открыт для всех в домашней сети: за�
 вхожу в роутер	logging in to the router
 роутер записывает прошивку и перезагружается	the router is writing the firmware and restarting
 с	s
+Удалить остатки перепрошивки	Remove firmware upgrade leftovers
+освободит	frees
+удаляю	removing
+Не удалено: %	Not removed: %

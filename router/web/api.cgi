@@ -495,8 +495,9 @@ a=places)
   # флешка вставлена, но не подключена
   p=0; for x in /dev/block/sd[a-z]*; do [ -b "$x" ] && p=1; done
   [ -n "$m" ] || q=$($CTL part list)
-  [ -n "$m" ] || w=$(/data/move.sh space | awk '{gsub(/[^A-Za-z0-9 -]/,"")} $1=="INT"{f=$2+0} $1=="USB"{u=(u?u ",":"") "{\"dev\":\"" $2 "\",\"free\":" $3+0 "}"} $1=="SIZE"{z=(z?z ",":"") "\"" $2 "\":" $3+0} $1=="AT"{i[$2]="{\"n\":\"" $2 "\",\"at\":\"" $3 "\",\"size\":" $4+0 "}"} END{for(k in i) l=(l?l ",":"") i[k]; printf ",\"free\":%d,\"total\":{%s},\"usb\":[%s],\"items\":[%s]",f,z,u,l}')
-  out "{\"parts\":${q:-null},\"disks\":[$k],\"pct\":\"$(head -n 1 /var/move/pct 2>/dev/null | tr -cd 0-9)\",\"plug\":$p,\"job\":\"$m\",\"result\":\"$(head -n 1 /var/move/result 2>/dev/null)\",\"error\":\"$(head -n 1 /var/move/error 2>/dev/null | tr -d '"\\')\"$w}" ;;
+  [ -n "$m" ] || w=$(/data/move.sh space | awk '{gsub(/[^A-Za-z0-9 -]/,"")} $1=="INT"{f=$2+0} $1=="USB"{u=(u?u ",":"") "{\"dev\":\"" $2 "\",\"free\":" $3+0 "}"} $1=="JUNK"{jk=$2+0} $1=="SIZE"{z=(z?z ",":"") "\"" $2 "\":" $3+0} $1=="AT"{i[$2]="{\"n\":\"" $2 "\",\"at\":\"" $3 "\",\"size\":" $4+0 "}"} END{for(k in i) l=(l?l ",":"") i[k]; printf ",\"free\":%d,\"total\":{%s},\"junk\":%d,\"usb\":[%s],\"items\":[%s]",f,z,jk,u,l}')
+  [ -n "$m" ] || jf=$(/data/move.sh junk | tr -d '"\\\000-\011\013-\037' | awk '{printf "%s\"%s\"", (NR>1?",":""), $0}')
+  out "{\"parts\":${q:-null},\"jf\":[$jf],\"disks\":[$k],\"pct\":\"$(head -n 1 /var/move/pct 2>/dev/null | tr -cd 0-9)\",\"plug\":$p,\"job\":\"$m\",\"result\":\"$(head -n 1 /var/move/result 2>/dev/null)\",\"error\":\"$(head -n 1 /var/move/error 2>/dev/null | tr -d '"\\')\"$w}" ;;
 
 a=placemount)
   csrf; lock; /data/usb_share.sh mount < /dev/null > /dev/null 2>&1; out '{"ok":1}' ;;
@@ -506,7 +507,7 @@ a=move)
   w=$(arg what); case "$w" in ""|add|del|format) ;; *) err "Неизвестное действие" ;; esac
   if [ "$w" = format ]; then
     case "$n" in sd[a-z]) [ -d /sys/block/$n ] ;; *) false ;; esac || err "Флешка не найдена"
-  else case "$n" in entware|xray|sing-box) ;; agh|usb) [ -n "$w" ] || err "Эта программа работает только из внутренней памяти"; [ $w = del ] || [ "$t" = int ] || err "Эта программа работает только из внутренней памяти" ;; *) err "Неизвестная программа" ;; esac; fi
+  else case "$n" in entware|xray|sing-box) ;; junk) [ "$w" = del ] || err "Неизвестное действие" ;; agh|usb) [ -n "$w" ] || err "Эта программа работает только из внутренней памяти"; [ $w = del ] || [ "$t" = int ] || err "Эта программа работает только из внутренней памяти" ;; *) err "Неизвестная программа" ;; esac; fi
   case "$w" in del|format) t=- ;; esac
   case "$t" in -) ;; ""|*[!a-z0-9]*) err "Неизвестное место" ;; esac
   [ -f /var/update/job ] && [ -d "/proc/$(cat /var/update/job)" ] && err "Дождитесь окончания обновления"
