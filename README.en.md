@@ -22,7 +22,7 @@ The page and the installer are in Russian and English. The page takes the langua
 - **VPN**: xray or sing-box, Happ subscriptions and regular links (vless, vmess, trojan, ss, hysteria2), WireGuard from a `.conf` file or `wireguard://` links (xray only; AmneziaWG is not supported). It can turn on only when the carrier enables whitelists (when only approved sites open), for all or selected devices.
 - **Entware**: Linux programs in the internal memory or on a USB drive (file managers, SSH, Python and more); search, install and remove packages right on the page.
 - **Extras**: AdGuard Home, fixed TTL, USB drive sharing (NTFS, exFAT, FAT32), scheduled restart, installing, moving and removing programs.
-- **Update**: with a button or automatically, with a changelog.
+- **Update**: with a button or automatically, with a changelog. It also shows whether the dangerous stock firmware updates are turned off.
 - **Access**: telnet and ADB can be turned off completely, and telnet can also be protected with a password.
 
 Everything that changes how the router works can be turned off on the page. AdGuard, VPN, Entware and drive sharing are off after installation.
@@ -161,7 +161,7 @@ The program writes the modified firmware through the regular update of the stock
 3. Connect the router **by cable**, run the program and agree to prepare the router. You will need the password of the stock page.
 4. Do not turn off the router until the program finishes: there will be three writes and three restarts. If something is interrupted, run it again and it will continue from the right place.
 
-Before writing, the program checks the model, the version and the checksums of the files. If something does not match, the router stays as it was. The program does not change the carrier lock or the IMEI. You can remove the lock later on the page, in the “Modem” section (not yet tested on a locked router).
+Before writing, the program checks the model, the version and the checksums of the files. If something does not match, the router stays as it was. The program does not change the carrier lock or the IMEI. You can remove the lock later on the page, in the “Modem” section.
 
 ## Good to know
 

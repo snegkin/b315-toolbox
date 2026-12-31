@@ -165,6 +165,13 @@ USSD-код	USSD code
 Версия	Version
 Обновить	Update
 Обновлять само	Automatic updates
+Обновление заводской прошивки	Stock firmware updates
+Обновлять прошивку автоматически	Update the firmware automatically
+Разрешить принудительное обновление с сервера	Allow updates forced by the server
+Оба флажка должны быть выключены. Заводское обновление заменяет модифицированную прошивку: могут пропасть Toolbox и telnet, а роутер может перестать загружаться. К обновлению самого Toolbox это не относится.	Both boxes should be unticked. A stock update replaces the modified firmware: Toolbox and telnet may disappear, and the router may stop booting. This does not apply to updates of Toolbox itself.
+Включено, это опасно	On, this is dangerous
+Выключено, так и должно быть	Off, as it should be
+ВНИМАНИЕ: роутер может перестать загружаться! Заводское обновление может установиться без вашего участия, даже ночью. Оно заменит модифицированную прошивку, а вместе с ней могут пропасть Toolbox, VPN и telnet. Если роутер не запустится, оживить его можно будет только со вскрытием корпуса и прошивкой по USB. Всё равно включить?	WARNING: the router may stop booting! A stock update can install itself without asking you, even at night. It will replace the modified firmware, and Toolbox, VPN and telnet may disappear with it. If the router does not start, the only way to revive it is to open the case and flash it over USB. Turn it on anyway?
 Как часто	How often
 Никогда	Never
 Раз в неделю	Once a week
@@ -1005,6 +1012,9 @@ USSD: только цифры, * и #, например *100#	USSD: only digits,
 Логин и пароль: латиница, до 32 символов	Login and password: Latin letters, up to 32 characters
 Точка доступа с таким названием уже есть	An access point with this name already exists
 Неверная настройка антенны	Invalid antenna setting
+Не удалось прочитать настройки обновления	Could not read the update settings
+Эта прошивка не даёт менять настройки обновления	This firmware does not allow changing the update settings
+Роутер не сохранил настройку обновления	The router did not save the update setting
 ответ %	reply %
 Не удалось создать файл	Could not create the file
 файл больше ожидаемого	the file is larger than expected

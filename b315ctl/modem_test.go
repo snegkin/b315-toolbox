@@ -108,3 +108,63 @@ func TestModem(t *testing.T) {
 		t.Error("принят неверный тип антенны")
 	}
 }
+
+func TestStockUpd(t *testing.T) {
+	auto, force, last, stuck, old := "1", "1", "", false, false
+	h := fakeStock(t, func(path, body string) string {
+		if old {
+			return "<error><code>100002</code></error>"
+		}
+		if body != "" {
+			last = body
+			if !stuck {
+				for k, p := range map[string]*string{"auto_update": &auto, "server_force_enable": &force} {
+					if _, v, ok := strings.Cut(body, "<"+k+">"); ok {
+						*p = v[:1]
+					}
+				}
+			}
+			return "<response>OK</response>"
+		}
+		if strings.HasSuffix(path, "autoupdate-config") {
+			return "<response><auto_update>" + auto + "</auto_update><ui_download>0</ui_download></response>"
+		}
+		return "<response><autoUpdateInterval>7</autoUpdateInterval><server_force_enable>" + force + "</server_force_enable></response>"
+	})
+	if r, err := stockUpd(h, "stock", nil); err != nil || r["auto"] != 1 || r["force"] != 1 || last != "" {
+		t.Fatal(r, err, last)
+	}
+	if r, err := stockUpd(h, "stockset", url.Values{"auto": {"1"}, "force": {"0"}}); err != nil || r["auto"] != 1 || r["force"] != 0 || !strings.Contains(last, "<autoUpdateInterval>7</autoUpdateInterval><server_force_enable>0<") {
+		t.Fatal(r, err, last)
+	}
+	if r, err := stockUpd(h, "stockset", url.Values{"auto": {"0"}, "force": {"0"}}); err != nil || r["auto"] != 0 || !strings.Contains(last, "<auto_update>0</auto_update><ui_download>0<") {
+		t.Fatal(r, err, last)
+	}
+	if _, err := stockUpd(h, "stockset", url.Values{"auto": {"5"}}); err == nil {
+		t.Error("принято неверное значение")
+	}
+	stuck = true
+	if _, err := stockUpd(h, "stockset", url.Values{"force": {"1"}}); err == nil {
+		t.Error("не замечено, что роутер не сохранил настройку")
+	}
+	force = ""
+	if r, err := stockUpd(h, "stock", nil); err != nil || r["auto"] != 0 || r["force"] != -1 {
+		t.Error(r, err)
+	}
+	old = true
+	if _, err := stockUpd(h, "stock", nil); err == nil {
+		t.Error("прошивка без таких настроек")
+	}
+}
+
+func fakeStock(t *testing.T, f func(path, body string) string) *hilink {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		w.Header().Set("__RequestVerificationToken", "t")
+		io.WriteString(w, f(r.URL.Path, string(b)))
+	}))
+	u, p, ho := hlURL, hlSess, hlHost
+	hlURL, hlSess, hlHost = s.URL, filepath.Join(t.TempDir(), "s"), ""
+	t.Cleanup(func() { s.Close(); hlURL, hlSess, hlHost = u, p, ho })
+	return &hilink{Cookie: "SessionID=x", Tokens: []string{"a", "b", "c", "d", "e", "f", "g", "h"}}
+}

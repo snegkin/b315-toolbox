@@ -163,7 +163,12 @@ button.dots{font-size:20px;line-height:1;padding:7px 14px}#mn{position:absolute;
 <div class="log" id="upn" hidden></div><div class="act"><button type="button" id="upk">Проверить</button><button type="button" class="p" id="upi" hidden>Обновить</button></div></div>
 <form class="card" id="upf"><h2>Обновлять само</h2><label for="upd" style="margin-top:0">Как часто</label><select id="upd"><option value="0">Никогда</option><option value="7">Раз в неделю</option><option value="30">Раз в месяц</option></select>
 <label for="upm">Время</label><input id="upm" type="time" required><p class="mut" id="uph"></p>
-<div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form></div>
+<div class="act"><button class="p">Сохранить</button></div><p class="msg bad" role="alert"></p></form>
+<form class="card" id="skf"><h2>Обновление заводской прошивки</h2><p class="big" id="sks">Загрузка…</p><p class="mut" id="skl" hidden></p><div id="skb" hidden>
+<label id="ska" style="display:flex;gap:9px;align-items:center;color:var(--tx);margin-top:0"><input type="checkbox" id="skc">Обновлять прошивку автоматически</label>
+<label id="skg" style="display:flex;gap:9px;align-items:center;color:var(--tx)"><input type="checkbox" id="skd">Разрешить принудительное обновление с сервера</label>
+<p class="mut">Оба флажка должны быть выключены. Заводское обновление заменяет модифицированную прошивку: могут пропасть Toolbox и telnet, а роутер может перестать загружаться. К обновлению самого Toolbox это не относится.</p>
+<div class="act"><button class="p" id="sko" disabled>Сохранить</button></div><p class="msg bad" role="alert"></p></div></form></div>
 <div class="card log" style="margin-top:22px"><h2>Список изменений</h2><div id="upl">Загрузка…</div></div></section>
 <section id="ext" hidden><h1>Дополнения</h1><div class="cards">
 <form class="card" id="tf"><h2>Блокировка рекламы</h2><p class="big" id="gs">Загрузка…</p>
@@ -260,7 +265,7 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t)
 const size=b=>{const u=['Б','КБ','МБ','ГБ','ТБ'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toFixed(i>1?1:0).replace('.',DP)+' '+u[i]};
 const dur=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+' дн. ':'')+(d||h?h+' ч ':'')+m+' мин'};
 const plur=(n,a,b,c)=>n+' '+(EN?n===1?a:c:n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
-async function load(){if(busy)return;busy=true;try{if(tab==='ver'){await updLoad();logLoad();busy=false;return}if(tab==='ext'){extra(await api('extra'));disks(await api('usb'));try{places(await api('places'))}catch(x){$('mf').hidden=false;$('mf').className='mut bad';$('mf').textContent='Не удалось узнать, где лежат программы: '+x.message;throw x};busy=false;return}if(tab==='ent'){entw(await api('ent'));busy=false;return}if(tab==='sys'){access(await api('access'));busy=false;return}if(tab==='sms'){if(!ed.sms)await smsLoad();busy=false;return}if(tab==='atc'){atList();busy=false;return}if(tab==='ant'||tab==='mon'){busy=false;return}if(tab==='wifi'){if(!$('wd').open)await wifiLoad();busy=false;return}if(tab==='modem'){modem(await api('modem'));busy=false;return}net=await api('clients');render();if(tab==='net'&&!hEd&&!hWas)await dhcpLoad();if(tab==='fw')fwall(await api('fw'));if(tab==='vpn')vpn(await api('vpn'));if(tab==='home'){const s=await api('status');
+async function load(){if(busy)return;busy=true;try{if(tab==='ver'){await updLoad();logLoad();stockLoad();busy=false;return}if(tab==='ext'){extra(await api('extra'));disks(await api('usb'));try{places(await api('places'))}catch(x){$('mf').hidden=false;$('mf').className='mut bad';$('mf').textContent='Не удалось узнать, где лежат программы: '+x.message;throw x};busy=false;return}if(tab==='ent'){entw(await api('ent'));busy=false;return}if(tab==='sys'){access(await api('access'));busy=false;return}if(tab==='sms'){if(!ed.sms)await smsLoad();busy=false;return}if(tab==='atc'){atList();busy=false;return}if(tab==='ant'||tab==='mon'){busy=false;return}if(tab==='wifi'){if(!$('wd').open)await wifiLoad();busy=false;return}if(tab==='modem'){modem(await api('modem'));busy=false;return}net=await api('clients');render();if(tab==='net'&&!hEd&&!hWas)await dhcpLoad();if(tab==='fw')fwall(await api('fw'));if(tab==='vpn')vpn(await api('vpn'));if(tab==='home'){const s=await api('status');
  $('inet').textContent=s.wan?'Подключён':'Нет подключения';$('inet').className='big '+(s.wan?'ok':'bad');
  $('sim').textContent={ready:'Готова',pin:'Нужен PIN-код',puk:'Нужен PUK-код',none:'Не вставлена или не читается'}[s.sim]||'Нет данных';
  $('snum').textContent=s.sim!=='ready'?'—':s.num?s.num.replace(/^\+7(\d{3})(\d{3})(\d\d)(\d\d)$/,'+7 $1 $2-$3-$4'):'не записан на карте';$('sne').hidden=s.sim!=='ready';$('sne').textContent=s.num?'Изменить':'Записать';$('sne').dataset.n=s.num;
@@ -639,6 +644,16 @@ async function updLoad(){try{updView(await api('update'))}catch(x){if(upRun){cle
 async function updGo(w){$('upk').disabled=$('upi').disabled=true;try{await api('updrun',{what:w});upRun=true;await updLoad()}catch(x){toast(x.message);$('upk').disabled=false}$('upi').disabled=false}
 $('upk').onclick=()=>updGo('check');$('upi').onclick=()=>{if(confirm('Обновить страницу и службы? Интернет не пропадёт, VPN может прерваться на несколько секунд. Не выключайте роутер, это около минуты.'))updGo('install')};
 $('upf').oninput=()=>{ed.upf=true;$('upm').disabled=$('upd').value==='0'};
+// обновление заводской прошивки: опасно для модифицированной, но решает владелец
+let skW=null,skN=false;
+const skCh=()=>!!skW&&(skW.auto>=0&&$('skc').checked!==!!skW.auto||skW.force>=0&&$('skd').checked!==!!skW.force);
+function stockView(d){$('skb').hidden=!!d.login;$('sks').hidden=!!d.login;if(needHl($('skl'),d))return;skW=d;const on=d.auto>0||d.force>0;$('ska').hidden=d.auto<0;$('skg').hidden=d.force<0;$('ska').style.display=d.auto<0?'none':'flex';$('skg').style.display=d.force<0?'none':'flex';
+ $('skc').checked=d.auto>0;$('skd').checked=d.force>0;$('sks').className='big '+(on?'bad':'ok');$('sks').textContent=on?'Включено, это опасно':'Выключено, так и должно быть';$('sko').disabled=true}
+async function stockLoad(){if(skN||skCh())return;skN=true;try{const d=await api('stock',{});if(!skCh())stockView(d)}catch(x){if(!skW){$('sks').hidden=true;$('skl').hidden=false;$('skl').textContent=x.message}}skN=false}
+$('skf').onchange=()=>$('sko').disabled=!skCh();
+$('skf').onsubmit=async e=>{e.preventDefault();if(!skCh())return;const a=$('skc').checked,f=$('skd').checked,m=$('skf').querySelector('.msg');m.textContent='';
+ if((a&&!skW.auto||f&&!skW.force)&&!confirm('ВНИМАНИЕ: роутер может перестать загружаться! Заводское обновление может установиться без вашего участия, даже ночью. Оно заменит модифицированную прошивку, а вместе с ней могут пропасть Toolbox, VPN и telnet. Если роутер не запустится, оживить его можно будет только со вскрытием корпуса и прошивкой по USB. Всё равно включить?')){stockView(skW);return}
+ $('sko').disabled=true;const o={};if(skW.auto>=0)o.auto=a?1:0;if(skW.force>=0)o.force=f?1:0;try{stockView(await api('stockset',o));toast('Сохранено')}catch(x){m.textContent=x.message;$('sko').disabled=false}};
 let mt=null;
 // полоса занятого места: цвет закреплён за программой, серое — всё остальное
 function storage(d){const g=$('mg');g.textContent='';if(!d.total)return;for(const[at,name,free]of[['int','Внутренняя память',d.free],...d.usb.map(u=>[u.dev,'Флешка '+u.dev,u.free])]){const all=d.total[at];if(!all)continue;

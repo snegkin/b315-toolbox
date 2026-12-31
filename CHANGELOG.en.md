@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.4
+- The Update section now shows whether stock firmware updates are allowed, both automatic ones and those forced by the server, and lets you turn them off. Keep both boxes unticked: a stock update replaces the modified firmware, and the router may stop booting.
+
 ## 1.5.3
 - A firmware upgrade leaves its files in the memory of the router, about 80 MB. They are now shown in “Extras”, the “Programs” card, and can be removed there. Firmware files are found in any folder and under any name, the list is shown before the removal. The installer has this item too.
 - In “Antennas”, SINR and RSRP are now on one chart, in different colors and with a legend. A note explains that these are two readings of the same signal, not two antennas. Point at the chart to see the readings and the cell at that moment next to the cursor. The chart shows the last five minutes and no longer starts from scratch after a page reload.

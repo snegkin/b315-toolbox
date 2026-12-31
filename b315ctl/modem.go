@@ -253,6 +253,95 @@ func antenna(h *hilink, a string, f url.Values) (M, error) {
 	return M{"type": s.Type, "ext": []int{s.A1, s.A2}}, nil
 }
 
+type stockAuto struct {
+	XMLName xml.Name `xml:"request"`
+	Auto    int      `xml:"auto_update"`
+	UI      int      `xml:"ui_download"`
+}
+
+type stockForce struct {
+	XMLName xml.Name `xml:"request"`
+	Days    int      `xml:"autoUpdateInterval"`
+	Force   int      `xml:"server_force_enable"`
+}
+
+// Обновление заводской прошивки: само (auto) и по команде сервера (force). -1 — прошивка такой настройки не знает.
+func stockUpd(h *hilink, a string, f url.Values) (M, error) {
+	read := func() (auto, force, days int, err error) {
+		s := struct {
+			Auto  string `xml:"auto_update"`
+			Force string `xml:"server_force_enable"`
+			Days  string `xml:"autoUpdateInterval"`
+		}{}
+		var miss error
+		for _, p := range []string{"autoupdate-config", "configuration"} {
+			b, e := h.call("/api/online-update/"+p, nil)
+			if c, ok := e.(hlErr); ok && (c == 100002 || c == 100006) { // такого запроса в этой прошивке нет
+				miss = e
+				continue
+			} else if e != nil {
+				return 0, 0, 0, e
+			}
+			if e = xml.Unmarshal(b, &s); e != nil {
+				return 0, 0, 0, hlMsg("Не удалось прочитать настройки обновления")
+			}
+		}
+		bit := func(v string) int {
+			if v != "0" && v != "1" {
+				return -1
+			}
+			return int(v[0] - '0')
+		}
+		auto, force = bit(s.Auto), bit(s.Force)
+		if days, e := strconv.Atoi(s.Days); e == nil && (auto >= 0 || force >= 0) {
+			return auto, force, days, nil
+		}
+		if auto < 0 {
+			if miss == nil {
+				return 0, 0, 0, hlMsg("Не удалось прочитать настройки обновления")
+			}
+			return 0, 0, 0, hlMsg("Эта прошивка не даёт менять настройки обновления")
+		}
+		return auto, -1, 0, nil // без срока вторую настройку не записать
+	}
+	auto, force, days, err := read()
+	if err != nil {
+		return nil, err
+	}
+	if a == "stockset" {
+		want := map[string]int{}
+		for _, k := range []string{"auto", "force"} {
+			switch v := f.Get(k); v {
+			case "":
+			case "0", "1":
+				want[k] = int(v[0] - '0')
+			default:
+				return nil, hlMsg("Неверная настройка")
+			}
+		}
+		if v, ok := want["auto"]; ok && auto >= 0 && v != auto {
+			if _, err = h.call("/api/online-update/autoupdate-config", stockAuto{Auto: v}); err != nil {
+				return nil, err
+			}
+		}
+		if v, ok := want["force"]; ok && force >= 0 && v != force {
+			if _, err = h.call("/api/online-update/configuration", stockForce{Days: days, Force: v}); err != nil {
+				return nil, err
+			}
+		}
+		if auto, force, _, err = read(); err != nil {
+			return nil, err
+		}
+		if v, ok := want["auto"]; ok && auto >= 0 && v != auto {
+			return nil, hlMsg("Роутер не сохранил настройку обновления")
+		}
+		if v, ok := want["force"]; ok && force >= 0 && v != force {
+			return nil, hlMsg("Роутер не сохранил настройку обновления")
+		}
+	}
+	return M{"auto": auto, "force": force}, nil
+}
+
 func modemMain(a string, f url.Values) {
 	if _, err := os.Stat(hlPass); err != nil {
 		out(M{"login": 1})
@@ -271,6 +360,8 @@ func modemMain(a string, f url.Values) {
 		r, err = apnMain(&h, a, f)
 	case "ant", "antset":
 		r, err = antenna(&h, a, f)
+	case "stock", "stockset":
+		r, err = stockUpd(&h, a, f)
 	case "dhcp", "dhcpset":
 		r, err = dhcpMain(&h, a, f)
 	case "wifi", "wifiset", "wifioff":

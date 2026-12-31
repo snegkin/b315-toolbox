@@ -361,7 +361,7 @@ a=smslist|a=smssend|a=smsdel|a=smsread)
   csrf; [ -x $CTL ] || err "Программа b315ctl не установлена"
   out "$(printf '%s' "$BODY" | $CTL sms ${QUERY_STRING#a=sms})" ;;
 
-a=ussd|a=ussdend|a=apn|a=apnuse|a=apndel|a=apnadd|a=ant|a=antset|a=dhcp|a=dhcpset|a=wifi|a=wifiset)
+a=ussd|a=ussdend|a=apn|a=apnuse|a=apndel|a=apnadd|a=ant|a=antset|a=stock|a=stockset|a=dhcp|a=dhcpset|a=wifi|a=wifiset)
   csrf; [ -x $CTL ] || err "Программа b315ctl не установлена"
   if [ "$QUERY_STRING" = a=dhcpset ] && [ "$(arg on)" = 1 ]; then # pinned addresses must stay inside
     f=$(arg from); t=$(arg to); case "$f$t" in *[!0-9]*) f=0; t=0 ;; esac
